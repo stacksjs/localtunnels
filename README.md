@@ -9,45 +9,49 @@
 
 # localtunnels
 
-> Open-source **localhost tunnels** (ngrok alternative), **WireGuard v1 VPN** (`BuddyVPN`), and **Remote Desk** (AnyDesk alternative) — powered by **Bun**, **Zig**, **Craft**, and **STX**.
+> Open-source **localhost tunnels**, **WireGuard v1 VPN** (`BuddyVPN`), and **Remote Desk** built with **Bun**, **Zig**, **Craft**, and **STX**.
 
 ---
 
 ## Screenshots
 
+<p align="center">
+  <img src=".github/art/screenshots/desktop-overview.png" alt="BuddyVPN Overview window on macOS showing Remote Desk, WireGuard VPN, and Local Tunnels" width="100%" />
+</p>
+
 <table>
   <tr>
     <td width="50%">
-      <strong>Remote Desk (AnyDesk Alternative)</strong><br />
-      <img src=".github/art/screenshots/desktop-remote-desk.png" alt="BuddyVPN Remote Desk desktop app with 9-digit Desk ID, unattended PIN, Address Book, and 1-click VPN sidebar widget" />
+      <strong>Remote Desk</strong><br />
+      <img src=".github/art/screenshots/desktop-remote-desk.png" alt="BuddyVPN Remote Desk desktop view with 9-digit Desk ID, unattended PIN, saved machines, and macOS permission status" />
     </td>
     <td width="50%">
-      <strong>Local Tunnels (ngrok Alternative)</strong><br />
-      <img src=".github/art/screenshots/desktop-tunnels.png" alt="BuddyVPN Local Tunnels desktop app with quick port presets, active tunnel card, QR code, and live request replay" />
+      <strong>WireGuard v1 VPN</strong><br />
+      <img src=".github/art/screenshots/desktop-vpn.png" alt="BuddyVPN WireGuard VPN desktop view with connect orb, exit locations, and QR phone pairing" />
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <strong>WireGuard v1 VPN (1-Click Full Tunnel)</strong><br />
-      <img src=".github/art/screenshots/desktop-vpn.png" alt="BuddyVPN WireGuard VPN desktop app with power orb, kill switch badges, exit locations, and QR phone pairing" />
+      <strong>Local Tunnels</strong><br />
+      <img src=".github/art/screenshots/desktop-tunnels.png" alt="BuddyVPN Local Tunnels desktop view with quick port expose, active tunnel URL, and live request replay" />
     </td>
     <td width="50%">
-      <strong>Built-in Web DevTools Inspector (<code>/devtools</code>)</strong><br />
-      <img src=".github/art/screenshots/web-devtools.png" alt="localtunnels Web DevTools inspector showing captured HTTP requests, status breakdown, syntax-highlighted JSON, Replay, and cURL export" />
+      <strong>Built-in Web DevTools (<code>/devtools</code>)</strong><br />
+      <img src=".github/art/screenshots/web-devtools.png" alt="Localtunnels Web DevTools showing captured HTTP requests, latency timeline, syntax-highlighted JSON, replay, and cURL export" />
     </td>
   </tr>
 </table>
 
 ---
 
-## Features
+## What It Includes
 
-- **Local Tunnels (ngrok alternative)** — Expose any localhost port over HTTPS with binary-safe forwarding, standard proxy headers (`X-Forwarded-For` / `-Host` / `-Proto`), smart `APP_NAME`-aware subdomains, automatic collision handling, and auto DNS-over-HTTPS resolution on macOS `.dev`.
-- **Built-in STX DevTools & Metrics** — Live `/devtools` HTTP traffic inspector with method/search filters, latency timeline, JSON syntax highlighting, cURL export, 1-click **Replay**, and Prometheus `/metrics` + `/status`.
-- **Remote Desk (AnyDesk alternative)** — Connect to remote Macs using a 9-digit Desk ID over a zero-storage WebSocket relay (`/desk/ws` or standalone `lt desk:relay`), with interactive host approval, scrypt-hashed unattended PIN access, mouse/keyboard/scroll control, clipboard sync, file transfer, view-only mode, and a persistent Address Book.
-- **WireGuard v1 VPN (`BuddyVPN`)** — True `Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s` protocol in a dependency-free Zig core (`libltvpn`), with full-tunnel routing, always-on packet-filter kill switch, peer-discovery coordinator, UDP hole punching + encrypted relay fallback, and 1-click macOS menu bar & mobile toggles.
-- **Native Desktop & Mobile Apps (STX + Craft)** — macOS desktop app (`packages/buddyvpn`) and iOS/Android native UIKit app (`packages/buddyvpn-mobile`) authored in `.stx` wrapping Craft — including **mobile Remote Desk computer navigation** (cursor pad, click/right-click/double-click, scroll, remote keystrokes, clipboard push, and 1-tap macOS shortcuts like `⌘ Space` and `⌘ Tab`).
-- **Self-Hostable Anywhere** — Run your own tunnel server + Desk relay anywhere Bun runs, or deploy to AWS EC2 / Hetzner Cloud in one command via [ts-cloud](https://github.com/stacksjs/ts-cloud).
+- **Local Tunnels**: Expose any localhost port over HTTPS with binary-safe forwarding, standard proxy headers (`X-Forwarded-For` / `-Host` / `-Proto`), `APP_NAME`-aware subdomains, automatic collision handling, and DNS-over-HTTPS resolution on macOS `.dev`.
+- **Built-in STX DevTools & Metrics**: Inspect live HTTP traffic at `/devtools` with method and text filters, latency timelines, JSON syntax highlighting, cURL export, one-click **Replay**, and Prometheus `/metrics` + `/status`.
+- **Remote Desk**: Reach remote Macs by a 9-digit Desk ID over a zero-storage WebSocket relay (`/desk/ws` or standalone `lt desk:relay`), with interactive host approval, scrypt-hashed unattended PINs, CoreGraphics mouse/keyboard/scroll injection, clipboard sync, file transfer, view-only mode, and a saved Address Book.
+- **WireGuard v1 VPN (`BuddyVPN`)**: Native `Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s` implementation in a dependency-free Zig core (`libltvpn`), with full-tunnel routing, packet-filter kill switch, peer-discovery coordinator, UDP hole punching with encrypted relay fallback, and one-click macOS menu bar and mobile toggles.
+- **Native Desktop & Mobile Apps (STX + Craft)**: macOS desktop app (`packages/buddyvpn`) using `@stacksjs/components` (`AppearancePicker`, `SettingsGroup`, `SettingsRow`, `Switch`) with section-toned windows, collapsible sidebar, and `⌘1..⌘4` navigation, plus an iOS/Android native UIKit app (`packages/buddyvpn-mobile`) with a 4-way pointer pad, scroll controls, remote keystrokes, clipboard push, and one-tap macOS shortcuts (`⌘ Space`, `⌘ Tab`, `Return`, `Esc`).
+- **Self-Hostable Anywhere**: Run the tunnel server and Remote Desk relay anywhere Bun runs, or deploy to AWS EC2 or Hetzner Cloud in one command via [ts-cloud](https://github.com/stacksjs/ts-cloud).
 
 ---
 
@@ -63,7 +67,7 @@ bun add -d localtunnels
 
 ---
 
-## Quick Start — Local Tunnels
+## Quick Start: Local Tunnels
 
 ### CLI
 

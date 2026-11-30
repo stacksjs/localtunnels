@@ -135,10 +135,16 @@ async function renderAppStx(): Promise<string | null> {
   if (cachedStxHtml && process.env.BUDDYVPN_DEV_RELOAD !== '1')
     return cachedStxHtml
 
-  const { renderTemplate } = await import('@stacksjs/stx')
+  const { loadStxConfig, renderTemplate } = await import('@stacksjs/stx')
+  const packageDir = path.resolve(viewsDir(), '..')
+  const stxConfig = await loadStxConfig(packageDir)
   const html = await renderTemplate(stxFile, {
     injectCSS: true,
     processClientScripts: true,
+    options: {
+      ...stxConfig,
+      componentsDir: path.join(viewsDir(), 'components'),
+    },
     context: {
       appName: 'BuddyVPN',
       version,

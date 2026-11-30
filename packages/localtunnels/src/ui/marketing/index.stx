@@ -1,6 +1,4 @@
 <script server>
-import { version as pkgVersion } from '../../../package.json'
-const appVersion = typeof version !== 'undefined' ? version : pkgVersion
 const year = new Date().getFullYear()
 </script>
 
@@ -9,11 +7,12 @@ const year = new Date().getFullYear()
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>localtunnels — Localhost Tunnels, WireGuard VPN &amp; Remote Desk</title>
-  <meta name="description" content="Open-source ngrok alternative with live DevTools replay, 1-click native WireGuard v1 VPN, and AnyDesk-style Remote Desk with desktop &amp; mobile Craft + STX apps.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Localtunnels - Remote Desk, WireGuard VPN, and Local Tunnels</title>
+  <meta name="description" content="Control remote Macs by 9-digit Desk ID, encrypt traffic over your own WireGuard nodes, and expose localhost over HTTPS with built-in request replay.">
+  @appearanceBootstrap({
+    storageKey: 'localtunnels-marketing-appearance',
+    colorMode: { key: 'colorMode', attribute: 'color-mode', default: 'system' },
+  })
   <style>
     @font-face {
       font-family: 'Lilex';
@@ -22,633 +21,1071 @@ const year = new Date().getFullYear()
       font-style: normal;
       font-display: swap;
     }
-    *, *::before, *::after { box-sizing: border-box; }
-    :root {
-      --bg-0: #07080c;
-      --bg-1: #0e1017;
-      --bg-2: #151822;
-      --bg-3: #1c202e;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --ink: #f8fafc;
-      --muted: #94a3b8;
-      --subtle: #64748b;
-      --green: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.12);
-      --blue: #3b82f6;
-      --blue-soft: rgba(59, 130, 246, 0.14);
-      --purple: #a78bfa;
-      --purple-soft: rgba(167, 139, 250, 0.14);
-      --mono: 'Lilex', ui-monospace, SFMono-Regular, Menlo, monospace;
-      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg-0);
+
+    :root {
+      color-scheme: light;
+      --page: #f4f4f7;
+      --surface: #ffffff;
+      --surface-soft: #ebebf0;
+      --surface-tint: #eef1f8;
+      --line: rgba(29, 29, 31, .1);
+      --line-strong: rgba(29, 29, 31, .18);
+      --ink: #1d1d1f;
+      --ink-secondary: #515158;
+      --ink-tertiary: #6e6e73;
+      --accent: #1d5bd6;
+      --accent-hover: #1749b3;
+      --r-stage: 28px;
+      --r-panel: 18px;
+      --r-pill: 999px;
+      --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+      --mono: 'Lilex', 'SF Mono', Menlo, ui-monospace, monospace;
+      --shadow-card: 0 12px 32px rgba(29, 29, 31, .06);
+      --shadow-window: 0 28px 64px rgba(0, 0, 0, .38);
+    }
+
+    :root.dark {
+      color-scheme: dark;
+      --page: #111113;
+      --surface: #1c1c1e;
+      --surface-soft: #262629;
+      --surface-tint: #1d2230;
+      --line: rgba(255, 255, 255, .1);
+      --line-strong: rgba(255, 255, 255, .18);
+      --ink: #f5f5f7;
+      --ink-secondary: #a1a1a8;
+      --ink-tertiary: #86868d;
+      --accent: #5ba4ff;
+      --accent-hover: #7bb6ff;
+      --shadow-card: 0 16px 38px rgba(0, 0, 0, .34);
+      --shadow-window: 0 32px 72px rgba(0, 0, 0, .58);
+    }
+
+    body {
+      background: var(--page);
       color: var(--ink);
       font-family: var(--sans);
-      line-height: 1.6;
+      font-size: 15px;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
-    }
-    [x-cloak] { display: none !important; }
-    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-
-    .hero-backdrop {
-      background:
-        radial-gradient(65% 42% at 50% 0%, rgba(59, 130, 246, 0.2), transparent 72%),
-        radial-gradient(45% 32% at 82% 8%, rgba(34, 197, 94, 0.14), transparent 70%),
-        radial-gradient(40% 28% at 15% 12%, rgba(167, 139, 250, 0.12), transparent 70%);
+      overflow-x: hidden;
     }
 
-    .sticky-nav {
+    a { color: inherit; text-decoration: none; }
+    code, pre, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+    img { display: block; max-width: 100%; height: auto; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .site-container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ---------- App Section Tone Ramps (exact match to BuddyVPN desktop app) ---------- */
+    [data-tone='overview'] {
+      --tone-a: #d27bff;
+      --tone-b: #7a2fe0;
+      --tone-glow: #c06bff;
+      --tone-bg1: #5a2aa8;
+      --tone-bg2: #311466;
+      --tone-bg3: #160830;
+    }
+    [data-tone='desk'] {
+      --tone-a: #6cb2ff;
+      --tone-b: #1c5ce0;
+      --tone-glow: #589eff;
+      --tone-bg1: #2a62d6;
+      --tone-bg2: #12327f;
+      --tone-bg3: #071842;
+    }
+    [data-tone='vpn'] {
+      --tone-a: #5ee38b;
+      --tone-b: #109a4b;
+      --tone-glow: #3cd876;
+      --tone-bg1: #1f8a52;
+      --tone-bg2: #0d4e2d;
+      --tone-bg3: #042415;
+    }
+    [data-tone='tunnels'] {
+      --tone-a: #63e6d6;
+      --tone-b: #0b8f99;
+      --tone-glow: #42d4c8;
+      --tone-bg1: #138a94;
+      --tone-bg2: #0a4a54;
+      --tone-bg3: #032328;
+    }
+
+    /* ---------- Sticky Navigation (single-line, 64px max) ---------- */
+    .site-nav-wrap {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(7, 8, 12, 0.76);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--page) 82%, transparent);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
     }
-
-    .glass-card {
-      background: linear-gradient(180deg, rgba(21, 24, 34, 0.92), rgba(14, 16, 23, 0.96));
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 16px 40px rgba(0, 0, 0, 0.35);
-      transition: border-color 150ms ease, transform 150ms ease;
-    }
-    .glass-card:hover { border-color: var(--border-strong); }
-
-    .pill-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      background: var(--green-soft);
-      border: 1px solid rgba(34, 197, 94, 0.28);
-      color: #4ade80;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-2);
-      color: var(--ink);
-      transition: background 140ms ease, border-color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
-    }
-    .btn:hover { background: var(--bg-3); }
-    .btn:active { transform: translateY(0.5px); }
-    .btn-primary {
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      border-color: rgba(96, 165, 250, 0.45);
-      color: #fff;
-      box-shadow: 0 6px 24px rgba(37, 99, 235, 0.38);
-    }
-    .btn-primary:hover {
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      box-shadow: 0 8px 28px rgba(37, 99, 235, 0.5);
-    }
-    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
-
-    .tab-pill {
-      padding: 8px 14px;
-      border-radius: 9px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 550;
-      cursor: pointer;
-      transition: all 130ms ease;
-    }
-    .tab-pill:hover { color: var(--ink); background: rgba(255, 255, 255, 0.05); }
-    .tab-pill.active {
-      background: var(--bg-3);
-      border-color: var(--border-strong);
-      color: var(--ink);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-    }
-
-    .window-frame {
-      background: #0a0c12;
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04);
-    }
-    .window-bar {
+    .site-nav {
       display: flex;
+      height: 64px;
       align-items: center;
-      gap: 8px;
-      padding: 12px 16px;
-      background: #12141d;
-      border-bottom: 1px solid var(--border);
+      justify-content: space-between;
+      gap: 20px;
     }
-    .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
-
-    .shot-thumb {
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1.5px solid var(--border);
-      background: var(--bg-1);
-      cursor: pointer;
-      padding: 0;
-      text-align: left;
-      transition: border-color 140ms ease, transform 140ms ease;
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      white-space: nowrap;
     }
-    .shot-thumb:hover { border-color: var(--border-strong); transform: translateY(-2px); }
-    .shot-thumb.active {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px var(--blue-soft);
-    }
-
-    .brand-mark {
+    .brand-tile {
+      display: grid;
       width: 30px;
       height: 30px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, #2563eb, #22c55e);
+      place-items: center;
+      border-radius: 8px;
+      background: linear-gradient(155deg, #6cb2ff, #1c5ce0);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .36), 0 3px 10px rgba(28, 92, 224, .32);
+    }
+    .brand-tile > span { width: 16px; height: 16px; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-link {
+      padding: 6px 11px;
+      border-radius: var(--r-pill);
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background .15s ease, color .15s ease;
+    }
+    .nav-link:hover { background: var(--surface-soft); color: var(--ink); }
+
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .icon-toggle {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: border-color .15s ease, color .15s ease;
+    }
+    .icon-toggle:hover { border-color: var(--line-strong); color: var(--ink); }
+    .icon-toggle > span { width: 15px; height: 15px; }
+
+    .button {
       display: inline-flex;
+      height: 36px;
       align-items: center;
       justify-content: center;
+      gap: 7px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: var(--r-pill);
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform .12s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .button > span[class*='i-f7-'] { width: 15px; height: 15px; flex: none; }
+    .button:active { transform: scale(.98); }
+    .button-primary {
+      background: var(--accent);
       color: #fff;
-      font-weight: 800;
-      font-size: 12px;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+    .button-primary:hover { background: var(--accent-hover); }
+    .button-secondary {
+      border-color: var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .button-secondary:hover { background: var(--surface-soft); }
+    .button-on-tone {
+      height: 42px;
+      padding: 0 22px;
+      background: #fff;
+      color: #14224a;
+      font-size: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+    }
+    .button-on-tone:hover { box-shadow: 0 12px 30px rgba(0, 0, 0, .3); }
+    .button-glass {
+      height: 42px;
+      padding: 0 20px;
+      border-color: rgba(255, 255, 255, .28);
+      background: rgba(255, 255, 255, .12);
+      color: #fff;
+      font-size: 14px;
+    }
+    .button-glass:hover { background: rgba(255, 255, 255, .2); }
+
+    /* ---------- Section-Toned Stage Panels (SystemCleaner .tone-panel) ---------- */
+    .tone-panel {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--r-stage);
+      background:
+        radial-gradient(64% 62% at 22% 18%, color-mix(in srgb, var(--tone-glow) 34%, transparent), transparent 68%),
+        radial-gradient(50% 48% at 88% 88%, color-mix(in srgb, var(--tone-a) 22%, transparent), transparent 72%),
+        linear-gradient(148deg in oklab, var(--tone-bg1) 0%, var(--tone-bg2) 48%, var(--tone-bg3) 100%);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 22px 54px rgba(0, 0, 0, .18);
     }
 
-    .cmp-table {
+    /* ---------- Hero Section ---------- */
+    .hero-wrap { padding-top: 28px; }
+    .hero-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 1.12fr);
+      align-items: center;
+      gap: 36px;
+      padding: 48px 0 48px 48px;
+    }
+    .hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+    .hero-title {
+      font-size: clamp(32px, 3.5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -.035em;
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+    .hero-sub {
+      max-width: 44ch;
+      color: rgba(255, 255, 255, .82);
+      font-size: 16.5px;
+      line-height: 1.5;
+    }
+    .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+
+    .hero-shot {
+      margin-right: -44px;
+      border-radius: 16px 0 0 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-right: 0;
+      box-shadow: var(--shadow-window);
+    }
+    .hero-shot img { width: 100%; height: auto; display: block; }
+
+    /* Factual requirements strip directly below the hero panel */
+    .chips-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px 0 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .chip > span:first-child { width: 14px; height: 14px; color: var(--accent); }
+
+    /* ---------- Sections Rhythm ---------- */
+    .section { padding: 56px 0 0; }
+    .section-head {
+      max-width: 62ch;
+      margin-bottom: 24px;
+    }
+    .section-head h2 {
+      font-size: clamp(26px, 3.2vw, 36px);
+      font-weight: 700;
+      letter-spacing: -.03em;
+      line-height: 1.14;
+      text-wrap: balance;
+    }
+    .section-head p {
+      margin-top: 10px;
+      color: var(--ink-secondary);
+      font-size: 15.5px;
+      line-height: 1.55;
+    }
+
+    /* ---------- CLI Command Strip ---------- */
+    .cli-card {
+      border: 1px solid var(--line);
+      border-radius: var(--r-panel);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .cli-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-soft);
+    }
+    .cli-tab-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cli-tab {
+      padding: 6px 13px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: transparent;
+      color: var(--ink-secondary);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease;
+    }
+    .cli-tab:hover { color: var(--ink); }
+    .cli-tab[data-active='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .08); }
+    .cli-body {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 22px;
+    }
+    .cli-code {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+    .cli-cmd {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .cli-note { color: var(--ink-secondary); font-size: 13px; }
+
+    /* ---------- Section Tour Panels ---------- */
+    .tour-stack { display: flex; flex-direction: column; gap: 24px; }
+    .tour-panel {
+      display: grid;
+      grid-template-columns: minmax(0, .92fr) minmax(0, 1.15fr);
+      align-items: center;
+      gap: 36px;
+      padding: 40px 44px;
+    }
+    .tour-panel-reverse { grid-template-columns: minmax(0, 1.15fr) minmax(0, .92fr); }
+    .tour-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+    .tone-tile-lg {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      border-radius: 13px;
+      background: linear-gradient(155deg, var(--tone-a), var(--tone-b));
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 8px 20px rgba(0, 0, 0, .24);
+    }
+    .tone-tile-lg > span { width: 24px; height: 24px; }
+    .tour-title {
+      font-size: clamp(24px, 2.8vw, 32px);
+      font-weight: 700;
+      letter-spacing: -.028em;
+      line-height: 1.14;
+    }
+    .tour-lede {
+      color: rgba(255, 255, 255, .82);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .glass-rows { display: flex; width: 100%; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .glass-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 11px 13px;
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 13px;
+      background: rgba(255, 255, 255, .08);
+    }
+    .glass-row > span:first-child { width: 17px; height: 17px; margin-top: 2px; flex: none; color: #fff; opacity: .92; }
+    .glass-row strong { display: block; font-size: 13.5px; font-weight: 650; }
+    .glass-row p { margin-top: 2px; color: rgba(255, 255, 255, .76); font-size: 12.5px; line-height: 1.45; }
+
+    .shot-frame {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .2);
+      box-shadow: var(--shadow-window);
+    }
+    .shot-frame img { width: 100%; height: auto; display: block; }
+
+    /* ---------- Asymmetric 2-Up Tunnels + DevTools Bento ---------- */
+    .bento-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .bento-card {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-stage);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+    .bento-card-teal {
+      border-color: rgba(255, 255, 255, .16);
+      background:
+        radial-gradient(70% 60% at 88% 12%, rgba(99, 230, 214, .28), transparent 65%),
+        linear-gradient(155deg in oklab, #138a94, #0a4a54 55%, #032328);
+      color: #fff;
+    }
+    .bento-card-dark {
+      border-color: rgba(255, 255, 255, .12);
+      background: linear-gradient(160deg, #161822, #0d0f16);
+      color: #f5f5f7;
+    }
+    .bento-card h3 { font-size: 22px; font-weight: 700; letter-spacing: -.025em; line-height: 1.2; }
+    .bento-card p { font-size: 14.5px; line-height: 1.55; opacity: .82; }
+    .bento-shot {
+      margin-top: auto;
+      border-radius: 13px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .16);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, .32);
+    }
+
+    /* ---------- 3-Column Capabilities Bento ---------- */
+    .bento-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .pillar {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-panel);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+    .pillar-tinted {
+      background: var(--surface-tint);
+      border-color: color-mix(in srgb, var(--accent) 22%, var(--line));
+    }
+    .pillar-tile {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(155deg, var(--tone-a, #6cb2ff), var(--tone-b, #1c5ce0));
+      color: #fff;
+    }
+    .pillar-tile > span { width: 19px; height: 19px; }
+    .pillar h3 { font-size: 17px; font-weight: 700; letter-spacing: -.018em; }
+    .pillar p { color: var(--ink-secondary); font-size: 14px; line-height: 1.55; }
+
+    /* ---------- Honest Comparison Table ---------- */
+    .compare-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--r-panel);
+      background: var(--surface);
+      box-shadow: var(--shadow-card);
+    }
+    .compare-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 13.5px;
     }
-    .cmp-table th, .cmp-table td {
-      padding: 13px 16px;
-      border-bottom: 1px solid var(--border);
+    .compare-table th, .compare-table td {
+      padding: 14px 18px;
       text-align: left;
+      border-bottom: 1px solid var(--line);
     }
-    .cmp-table th {
-      font-size: 11.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--subtle);
-      background: rgba(255, 255, 255, 0.02);
+    .compare-table tr:last-child td { border-bottom: 0; }
+    .compare-table thead th {
+      background: var(--surface-soft);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
     }
-    .cmp-table tr:last-child td { border-bottom: none; }
+    .compare-table thead th.col-ours { color: var(--accent); }
+    .compare-table tbody td:first-child { font-weight: 600; color: var(--ink); }
+    .compare-table tbody td { color: var(--ink-secondary); }
+    .compare-table tbody td.col-ours { color: var(--ink); font-weight: 600; }
 
-    .stat-num {
-      font-family: var(--mono);
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+    /* ---------- Final Download Stage ---------- */
+    .download-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      padding: 52px 32px;
+      text-align: center;
+    }
+    .download-stage h2 {
+      max-width: 24ch;
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 700;
+      letter-spacing: -.032em;
       line-height: 1.1;
+    }
+    .download-stage p {
+      max-width: 52ch;
+      color: rgba(255, 255, 255, .82);
+      font-size: 15.5px;
+    }
+    .download-cmd {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 8px 8px 16px;
+      border: 1px solid rgba(255, 255, 255, .24);
+      border-radius: var(--r-pill);
+      background: rgba(0, 0, 0, .28);
+      font-size: 13.5px;
+    }
+
+    /* ---------- Footer (SystemCleaner MarketingFooter) ---------- */
+    .site-footer {
+      margin-top: 68px;
+      border-top: 1px solid var(--line);
+      padding: 44px 0 36px;
+    }
+    .footer-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.7fr);
+      gap: 40px;
+    }
+    .footer-brand p {
+      margin-top: 12px;
+      max-width: 38ch;
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .footer-cols h3 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .footer-cols ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .footer-cols a { color: var(--ink-secondary); font-size: 13.5px; }
+    .footer-cols a:hover { color: var(--ink); }
+    .footer-base {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      color: var(--ink-tertiary);
+      font-size: 12.5px;
+    }
+
+    /* ---------- Responsive Collapse ---------- */
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .hero-panel { grid-template-columns: 1fr; padding: 36px 28px; }
+      .hero-shot { margin-right: 0; border-radius: 14px; border-right: 1px solid rgba(255, 255, 255, .22); }
+      .tour-panel, .tour-panel-reverse { grid-template-columns: 1fr; padding: 28px; }
+      .bento-2, .bento-3, .footer-inner { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <div class="hero-backdrop min-h-screen flex flex-col">
-    <!-- Sticky Header -->
-    <header class="sticky-nav">
-      <div class="w-full max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between gap-4">
-        <a href="/" class="flex items-center gap-2.5 text-[16px] font-bold tracking-tight" style="color:var(--ink);text-decoration:none;">
-          <span class="brand-mark mono">lt</span>
-          <span>localtunnels</span>
-          <span class="mono text-[11px] px-2 py-0.5 rounded-full" style="background:var(--bg-2);color:var(--muted);border:1px solid var(--border);">v{{ appVersion }}</span>
+  <header class="site-nav-wrap">
+    <nav class="site-container site-nav" aria-label="Primary navigation">
+      <a class="brand" href="#top">
+        <span class="brand-tile" aria-hidden="true">
+          <span class="i-f7-shield-lefthalf-fill"></span>
+        </span>
+        <span>Localtunnels</span>
+      </a>
+
+      <div class="nav-links">
+        <a class="nav-link" href="#remote-desk">Remote Desk</a>
+        <a class="nav-link" href="#vpn">WireGuard VPN</a>
+        <a class="nav-link" href="#tunnels">Tunnels &amp; DevTools</a>
+        <a class="nav-link" href="#compare">Compare</a>
+        <a class="nav-link" href="/docs/intro">Docs</a>
+      </div>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="icon-toggle"
+          aria-label="Toggle light or dark mode"
+          title="Toggle appearance"
+          @click="toggleTheme()"
+        >
+          <span :class="isDark() ? 'i-f7-sun-max-fill' : 'i-f7-moon-fill'" aria-hidden="true"></span>
+        </button>
+        <a class="button button-secondary" href="https://github.com/stacksjs/localtunnels" rel="noreferrer">
+          <span class="i-f7-logo-github" aria-hidden="true"></span>
+          <span>View source</span>
         </a>
-        <nav class="hidden md:flex items-center gap-6 text-[13px] font-medium" style="color:var(--muted);">
-          <a href="#screenshots" style="color:inherit;text-decoration:none;">Screenshots</a>
-          <a href="#suite" style="color:inherit;text-decoration:none;">Suite</a>
-          <a href="#cli" style="color:inherit;text-decoration:none;">CLI</a>
-          <a href="#mobile" style="color:inherit;text-decoration:none;">Mobile App</a>
-          <a href="#compare" style="color:inherit;text-decoration:none;">Compare</a>
-          <a href="/docs/" style="color:inherit;text-decoration:none;">Docs</a>
-        </nav>
-        <div class="flex items-center gap-2">
-          <a href="https://github.com/stacksjs/localtunnels" target="_blank" rel="noopener" class="btn btn-sm">GitHub</a>
-          <a href="/docs/" class="btn btn-primary btn-sm">Get Started</a>
-        </div>
+        <a class="button button-primary" href="https://github.com/stacksjs/localtunnels/releases" rel="noreferrer">
+          <span class="i-f7-cloud-download-fill" aria-hidden="true"></span>
+          <span>Download for macOS</span>
+        </a>
       </div>
-    </header>
+    </nav>
+  </header>
 
-    <!-- Hero -->
-    <section class="w-full max-w-6xl mx-auto px-6 pt-16 pb-12 text-center flex flex-col items-center">
-      <div class="pill-badge mb-6">
-        <span class="w-2 h-2 rounded-full" style="background:#22c55e;box-shadow:0 0 8px #22c55e;"></span>
-        <span>Open-Source · Self-Hostable · Built with Bun, Zig, Craft &amp; STX</span>
-      </div>
-
-      <h1 class="text-[40px] md:text-[62px] font-extrabold tracking-tight leading-[1.06] max-w-4xl m-0">
-        Localhost tunnels, WireGuard VPN &amp;
-        <span style="background:linear-gradient(90deg,#4ade80,#60a5fa,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">Remote Desk in one app.</span>
-      </h1>
-
-      <p class="text-[17px] md:text-[18px] max-w-2xl mt-5 mb-8" style="color:var(--muted);">
-        Expose local ports like <strong>ngrok</strong> with live DevTools replay, encrypt all traffic with a 1-click <strong>WireGuard v1</strong> Zig core, and view or control remote Macs by 9-digit Desk ID like <strong>AnyDesk</strong> — from macOS, iOS, or the CLI.
-      </p>
-
-      <!-- Install Bar + CTAs -->
-      <div class="flex flex-wrap items-center justify-center gap-3 mb-12">
-        <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl mono text-[13px]" style="background:var(--bg-1);border:1px solid var(--border-strong);">
-          <span style="color:#4ade80;">$</span>
-          <span>bun add -g localtunnels</span>
-          <button type="button" class="btn btn-sm" @click="copyInstall" x-cloak>{{ copiedInstall() ? 'Copied!' : 'Copy' }}</button>
+  <main id="top">
+    <!-- Hero Stage -->
+    <section class="site-container hero-wrap">
+      <div class="tone-panel hero-panel" data-tone="overview">
+        <div class="hero-copy">
+          <h1 class="hero-title">Your desks, VPN, and tunnels in one Mac app.</h1>
+          <p class="hero-sub">
+            Control remote Macs by 9-digit ID, encrypt traffic over WireGuard, and expose localhost over HTTPS from your own infrastructure.
+          </p>
+          <div class="hero-ctas">
+            <a class="button button-on-tone" href="https://github.com/stacksjs/localtunnels/releases" rel="noreferrer">
+              <span class="i-f7-cloud-download-fill" aria-hidden="true"></span>
+              <span>Download for macOS</span>
+            </a>
+            <a class="button button-glass" href="/docs/intro">
+              <span>Read the docs</span>
+            </a>
+          </div>
         </div>
-        <a href="#screenshots" class="btn btn-primary">See Live Screenshots</a>
-        <a href="/docs/" class="btn">Read Documentation</a>
-      </div>
 
-      <!-- Benchmark / Proof Strip -->
-      <div class="w-full max-w-4xl grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
-        <div class="glass-card p-4 text-center">
-          <div class="stat-num" style="color:#4ade80;">106 µs</div>
-          <div class="text-[12px] mt-1" style="color:var(--muted);">Avg tunnel forwarding</div>
-        </div>
-        <div class="glass-card p-4 text-center">
-          <div class="stat-num" style="color:#60a5fa;">324 µs</div>
-          <div class="text-[12px] mt-1" style="color:var(--muted);">Startup to tunnel ready</div>
-        </div>
-        <div class="glass-card p-4 text-center">
-          <div class="stat-num" style="color:#c084fc;">0 deps</div>
-          <div class="text-[12px] mt-1" style="color:var(--muted);">Zig WireGuard v1 core</div>
-        </div>
-        <div class="glass-card p-4 text-center">
-          <div class="stat-num" style="color:#f8fafc;">MIT</div>
-          <div class="text-[12px] mt-1" style="color:var(--muted);">100% self-hostable</div>
+        <div class="hero-shot">
+          <img
+            src="/images/desktop-overview.png"
+            alt="BuddyVPN Overview window on macOS showing Remote Desk, WireGuard VPN, and Local Tunnels"
+            width="1280"
+            height="800"
+          />
         </div>
       </div>
 
-      <!-- ═══════════════════════════════════════════════════════════ -->
-      <!-- INTERACTIVE LIVE SCREENSHOT GALLERY                         -->
-      <!-- ═══════════════════════════════════════════════════════════ -->
-      <div id="screenshots" class="w-full max-w-5xl text-left">
-        <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+      <div class="chips-strip" aria-label="Platform requirements">
+        <span class="chip"><span class="i-f7-device-laptop" aria-hidden="true"></span>macOS 14+ &amp; Linux</span>
+        <span class="chip"><span class="i-f7-bolt-fill" aria-hidden="true"></span>Apple Silicon &amp; x64</span>
+        <span class="chip"><span class="i-f7-lock-fill" aria-hidden="true"></span>Self-hosted or local relay</span>
+        <span class="chip"><span class="i-f7-checkmark-circle-fill" aria-hidden="true"></span>MIT Open Source</span>
+      </div>
+    </section>
+
+    <!-- Interactive CLI Quick Start -->
+    <section class="site-container section" aria-labelledby="cli-heading">
+      <div class="section-head">
+        <h2 id="cli-heading">Run from the desktop app or a single command</h2>
+        <p>Every capability in the macOS app ships in the open-source Bun CLI, so servers, CI runners, and laptops speak the same protocol.</p>
+      </div>
+
+      <div class="cli-card">
+        <div class="cli-tabs">
+          <div class="cli-tab-list" role="tablist" aria-label="CLI commands">
+            <button type="button" class="cli-tab" role="tab" :data-active="cliTab() === 'tunnel' ? 'true' : null" @click="cliTab.set('tunnel')">Expose port</button>
+            <button type="button" class="cli-tab" role="tab" :data-active="cliTab() === 'desk' ? 'true' : null" @click="cliTab.set('desk')">Remote Desk relay</button>
+            <button type="button" class="cli-tab" role="tab" :data-active="cliTab() === 'vpn' ? 'true' : null" @click="cliTab.set('vpn')">WireGuard VPN</button>
+            <button type="button" class="cli-tab" role="tab" :data-active="cliTab() === 'cloud' ? 'true' : null" @click="cliTab.set('cloud')">Self-host on AWS</button>
+          </div>
+          <button type="button" class="button button-secondary" @click="copyCli()">
+            <span class="i-f7-doc-on-doc" aria-hidden="true"></span>
+            <span :text="copiedKey() === 'cli' ? 'Copied' : 'Copy command'"></span>
+          </button>
+        </div>
+
+        <div class="cli-body">
+          <div class="cli-code">
+            <code class="cli-cmd" :text="activeCliCommand()"></code>
+            <span class="cli-note" :text="activeCliNote()"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section Tour: Remote Desk & WireGuard VPN -->
+    <section class="site-container section tour-stack">
+      <article id="remote-desk" class="tone-panel tour-panel" data-tone="desk">
+        <div class="tour-copy">
+          <span class="tone-tile-lg" aria-hidden="true"><span class="i-f7-desktopcomputer"></span></span>
+          <h2 class="tour-title">Reach any Mac by its 9-digit Desk ID</h2>
+          <p class="tour-lede">
+            Share a display for pair debugging or unattended server maintenance. Every session runs through your own WebSocket relay with zero recorded video.
+          </p>
+          <div class="glass-rows">
+            <div class="glass-row">
+              <span class="i-f7-hand-raised-fill" aria-hidden="true"></span>
+              <div>
+                <strong>Explicit approval or salted scrypt PIN</strong>
+                <p>Accept full control or view-only access per request, or set a local scrypt PIN for unattended machines.</p>
+              </div>
+            </div>
+            <div class="glass-row">
+              <span class="i-f7-keyboard" aria-hidden="true"></span>
+              <div>
+                <strong>Full input, clipboard sync, and file transfer</strong>
+                <p>CoreGraphics pointer and keystroke injection on macOS, plus adaptive quality presets and Downloads delivery.</p>
+              </div>
+            </div>
+            <div class="glass-row">
+              <span class="i-f7-device-phone-portrait" aria-hidden="true"></span>
+              <div>
+                <strong>Control your computer from your phone</strong>
+                <p>The STX mobile companion adds a 4-way pointer pad, scroll controls, and one-tap macOS shortcuts.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="shot-frame">
+          <img
+            src="/images/desktop-remote-desk.png"
+            alt="BuddyVPN Remote Desk view showing 9-digit Desk ID, saved machines, unattended PIN, and macOS permissions"
+            width="1280"
+            height="800"
+          />
+        </div>
+      </article>
+
+      <article id="vpn" class="tone-panel tour-panel tour-panel-reverse" data-tone="vpn">
+        <div class="shot-frame">
+          <img
+            src="/images/desktop-vpn.png"
+            alt="BuddyVPN WireGuard VPN view showing connect orb, exit locations, and mobile QR pairing"
+            width="1280"
+            height="800"
+          />
+        </div>
+
+        <div class="tour-copy">
+          <span class="tone-tile-lg" aria-hidden="true"><span class="i-f7-shield-lefthalf-fill"></span></span>
+          <h2 class="tour-title">Encrypt traffic through your own WireGuard nodes</h2>
+          <p class="tour-lede">
+            One click in the main window or the macOS menu bar popover connects a native Zig WireGuard v1 tunnel with local DNS and kill switch rules.
+          </p>
+          <div class="glass-rows">
+            <div class="glass-row">
+              <span class="i-f7-lock-shield-fill" aria-hidden="true"></span>
+              <div>
+                <strong>Native Zig WireGuard core and pf kill switch</strong>
+                <p>Installs a tiny privileged helper once so daily connects require no repeated password prompts.</p>
+              </div>
+            </div>
+            <div class="glass-row">
+              <span class="i-f7-qrcode" aria-hidden="true"></span>
+              <div>
+                <strong>Instant QR pairing for iOS and Android</strong>
+                <p>Generate a WireGuard pairing QR code for any configured exit region directly inside the app.</p>
+              </div>
+            </div>
+            <div class="glass-row">
+              <span class="i-f7-globe" aria-hidden="true"></span>
+              <div>
+                <strong>Honest coordinator health reporting</strong>
+                <p>Detects a stalled tunnel and updates the menu bar shield icon rather than showing a false green state.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Local Tunnels & Built-in DevTools Asymmetric 2-Up Bento -->
+    <section id="tunnels" class="site-container section" aria-labelledby="tunnels-heading">
+      <div class="section-head">
+        <h2 id="tunnels-heading">Expose localhost ports and inspect every request</h2>
+        <p>Start an HTTPS tunnel from the app or terminal, inspect headers and payloads live in the web DevTools, and replay webhooks with one click.</p>
+      </div>
+
+      <div class="bento-2">
+        <div class="bento-card bento-card-teal">
           <div>
-            <div class="mono text-[11.5px] font-semibold uppercase tracking-wider" style="color:#60a5fa;">Real Product UI · STX + Craft</div>
-            <h2 class="text-[26px] md:text-[32px] font-bold tracking-tight m-0 mt-1">One cohesive native app &amp; web inspector</h2>
+            <h3>One-click HTTPS tunnels</h3>
+            <p>Forward any local port over custom subdomains with WebSocket proxying, request counts, and instant stop controls.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-1 p-1 rounded-xl" style="background:var(--bg-1);border:1px solid var(--border);">
-            <button type="button" class="tab-pill" :class="activeShot() === 'desk' ? 'active' : ''" @click="activeShot.set('desk')">Remote Desk</button>
-            <button type="button" class="tab-pill" :class="activeShot() === 'tunnels' ? 'active' : ''" @click="activeShot.set('tunnels')">Local Tunnels</button>
-            <button type="button" class="tab-pill" :class="activeShot() === 'vpn' ? 'active' : ''" @click="activeShot.set('vpn')">WireGuard VPN</button>
-            <button type="button" class="tab-pill" :class="activeShot() === 'devtools' ? 'active' : ''" @click="activeShot.set('devtools')">Web DevTools</button>
-          </div>
-        </div>
-
-        <!-- Primary Window Preview -->
-        <div class="window-frame">
-          <div class="window-bar">
-            <span class="dot" style="background:#ff5f57;"></span>
-            <span class="dot" style="background:#ffbd2e;"></span>
-            <span class="dot" style="background:#28c840;"></span>
-            <span class="mono text-[12px] ml-3 truncate" style="color:var(--muted);" x-cloak>{{ shotMeta().title }}</span>
-            <span class="flex-1"></span>
-            <span class="mono text-[11px] px-2.5 py-0.5 rounded-full" style="background:var(--blue-soft);color:#93c5fd;" x-cloak>{{ shotMeta().badge }}</span>
-          </div>
-          <div style="background:#0c0d11;">
+          <div class="bento-shot">
             <img
-              :src="shotMeta().src"
-              :alt="shotMeta().alt"
-              class="w-full block"
-              style="aspect-ratio: 16 / 10; object-fit: cover; object-position: top;"
-            >
-          </div>
-          <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3" style="background:var(--bg-1);border-top:1px solid var(--border);">
-            <p class="m-0 text-[13.5px]" style="color:var(--muted);" x-cloak>{{ shotMeta().caption }}</p>
-            <a href="/docs/" class="text-[12.5px] font-semibold" style="color:#60a5fa;text-decoration:none;">Explore docs →</a>
+              src="/images/desktop-tunnels.png"
+              alt="BuddyVPN Local Tunnels screen showing active public HTTPS URL and live request inspector"
+              width="1280"
+              height="800"
+            />
           </div>
         </div>
 
-        <!-- Thumbnail Switcher Strip -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
-          <button type="button" class="shot-thumb" :class="activeShot() === 'desk' ? 'active' : ''" @click="activeShot.set('desk')">
-            <img src="/images/desktop-remote-desk.png" alt="BuddyVPN Remote Desk screenshot" class="w-full block" style="aspect-ratio:16/10;object-fit:cover;object-position:top;">
-            <div class="px-3 py-2 text-[12px] font-semibold" style="color:var(--ink);">Remote Desk</div>
-          </button>
-          <button type="button" class="shot-thumb" :class="activeShot() === 'tunnels' ? 'active' : ''" @click="activeShot.set('tunnels')">
-            <img src="/images/desktop-tunnels.png" alt="BuddyVPN Local Tunnels screenshot" class="w-full block" style="aspect-ratio:16/10;object-fit:cover;object-position:top;">
-            <div class="px-3 py-2 text-[12px] font-semibold" style="color:var(--ink);">Local Tunnels</div>
-          </button>
-          <button type="button" class="shot-thumb" :class="activeShot() === 'vpn' ? 'active' : ''" @click="activeShot.set('vpn')">
-            <img src="/images/desktop-vpn.png" alt="BuddyVPN WireGuard VPN screenshot" class="w-full block" style="aspect-ratio:16/10;object-fit:cover;object-position:top;">
-            <div class="px-3 py-2 text-[12px] font-semibold" style="color:var(--ink);">WireGuard VPN</div>
-          </button>
-          <button type="button" class="shot-thumb" :class="activeShot() === 'devtools' ? 'active' : ''" @click="activeShot.set('devtools')">
-            <img src="/images/web-devtools.png" alt="localtunnels Web DevTools screenshot" class="w-full block" style="aspect-ratio:16/10;object-fit:cover;object-position:top;">
-            <div class="px-3 py-2 text-[12px] font-semibold" style="color:var(--ink);">Web DevTools</div>
-          </button>
+        <div class="bento-card bento-card-dark">
+          <div>
+            <h3>Live Web DevTools with replay</h3>
+            <p>Open `/devtools` on any running tunnel to filter traffic, inspect JSON bodies, export cURL commands, and replay requests against localhost.</p>
+          </div>
+          <div class="bento-shot">
+            <img
+              src="/images/web-devtools.png"
+              alt="Localtunnels Web DevTools showing captured HTTP requests, latency timeline, and replay controls"
+              width="1280"
+              height="800"
+            />
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 3 Pillars Deep Dive -->
-    <section id="suite" class="w-full max-w-6xl mx-auto px-6 py-14">
-      <div class="text-center max-w-2xl mx-auto mb-10">
-        <div class="mono text-[11.5px] font-semibold uppercase tracking-wider" style="color:#4ade80;">Three Tools, Zero Bloat</div>
-        <h2 class="text-[28px] md:text-[36px] font-extrabold tracking-tight m-0 mt-1">Everything your dev &amp; remote workflow needs</h2>
+    <!-- Architecture & Mobile 3-Pillar Bento -->
+    <section class="site-container section" aria-labelledby="arch-heading">
+      <div class="section-head">
+        <h2 id="arch-heading">Built to stay fast and stay on your hardware</h2>
+        <p>Every component compiles to native binaries or static assets with Stacks STX, Craft, Bun, and Zig.</p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="glass-card p-6 flex flex-col gap-3">
-          <div class="mono text-[11.5px] font-semibold uppercase tracking-wider" style="color:#4ade80;">01 · Local Tunnels</div>
-          <h3 class="text-[20px] font-bold m-0">Instant HTTPS Tunnels &amp; DevTools</h3>
-          <p class="text-[14px] m-0" style="color:var(--muted);">
-            Expose any local port with binary-safe forwarding, automatic subdomain collision handling, QR codes, live HTTP inspection, cURL copy, and 1-click webhook replay.
-          </p>
-          <ul class="m-0 pl-4 text-[13px] flex flex-col gap-1.5 mt-1" style="color:var(--muted);">
-            <li>Quick port presets (<code class="mono">:3000</code>, <code class="mono">:5173</code>, <code class="mono">:8000</code>, <code class="mono">:8080</code>)</li>
-            <li>Built-in <code class="mono">/devtools</code> inspector &amp; Prometheus <code class="mono">/metrics</code></li>
-            <li>Auto DNS-over-HTTPS fallback on macOS <code class="mono">.dev</code></li>
+      <div class="bento-3">
+        <div class="pillar pillar-tinted" data-tone="desk">
+          <span class="pillar-tile" aria-hidden="true"><span class="i-f7-device-phone-portrait"></span></span>
+          <h3>Mobile remote navigation</h3>
+          <p>Connect to your Mac from the BuddyVPN mobile app over Craft UIKit with a 4-way pointer pad, fine and fast cursor speeds, scroll buttons, and macOS shortcuts.</p>
+        </div>
+
+        <div class="pillar" data-tone="vpn">
+          <span class="pillar-tile" aria-hidden="true"><span class="i-f7-layers-alt-fill"></span></span>
+          <h3>Zero-storage relay server</h3>
+          <p>The `/desk/ws` relay and tunnel proxy run inside one Bun server. Credentials stay on your devices and screen frames are never written to disk.</p>
+        </div>
+
+        <div class="pillar" data-tone="tunnels">
+          <span class="pillar-tile" aria-hidden="true"><span class="i-f7-bolt-fill"></span></span>
+          <h3>Self-host in one command</h3>
+          <p>Run `lt deploy:tunnel` or `lt desk:relay` on your own EC2 instance or VPS to own your subdomains, bandwidth, and WireGuard keys.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honest Comparison Table -->
+    <section id="compare" class="site-container section" aria-labelledby="compare-heading">
+      <div class="section-head">
+        <h2 id="compare-heading">How Localtunnels compares</h2>
+        <p>One open-source toolchain replacing separate subscriptions for localhost sharing, remote desktop access, and WireGuard routing.</p>
+      </div>
+
+      <div class="compare-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th class="col-ours">Localtunnels</th>
+              <th>ngrok</th>
+              <th>AnyDesk</th>
+              <th>Tailscale</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Public HTTPS localhost tunnels</td>
+              <td class="col-ours">Built-in, custom subdomains</td>
+              <td>Built-in (paid custom domains)</td>
+              <td>Not included</td>
+              <td>Funnel (limited ports)</td>
+            </tr>
+            <tr>
+              <td>Web request inspector &amp; replay</td>
+              <td class="col-ours">Built-in `/devtools` UI</td>
+              <td>Local port 4040</td>
+              <td>Not included</td>
+              <td>Not included</td>
+            </tr>
+            <tr>
+              <td>Remote screen sharing &amp; control</td>
+              <td class="col-ours">9-digit Desk ID + mobile pad</td>
+              <td>Not included</td>
+              <td>Built-in (closed source)</td>
+              <td>Not included</td>
+            </tr>
+            <tr>
+              <td>WireGuard exit VPN + kill switch</td>
+              <td class="col-ours">Native Zig core + macOS app</td>
+              <td>Not included</td>
+              <td>Not included</td>
+              <td>Exit nodes</td>
+            </tr>
+            <tr>
+              <td>Self-hosted server &amp; license</td>
+              <td class="col-ours">MIT, single Bun + Zig stack</td>
+              <td>Proprietary cloud</td>
+              <td>Proprietary relay</td>
+              <td>Partially open source</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Final Download CTA -->
+    <section class="site-container section">
+      <div class="tone-panel download-stage" data-tone="desk">
+        <h2>Ready on your Mac in under a minute</h2>
+        <p>Install the native macOS app for Remote Desk, WireGuard VPN, and Local Tunnels, or start exposing a port directly from your terminal.</p>
+        <div class="hero-ctas">
+          <a class="button button-on-tone" href="https://github.com/stacksjs/localtunnels/releases" rel="noreferrer">
+            <span class="i-f7-cloud-download-fill" aria-hidden="true"></span>
+            <span>Download for macOS</span>
+          </a>
+          <a class="button button-glass" href="https://github.com/stacksjs/localtunnels" rel="noreferrer">
+            <span class="i-f7-logo-github" aria-hidden="true"></span>
+            <span>View source</span>
+          </a>
+        </div>
+        <div class="download-cmd">
+          <code class="mono">bunx localtunnels --port 3000</code>
+          <button type="button" class="button button-glass" style="height: 30px; padding: 0 12px; font-size: 12px;" @click="copyInstall()">
+            <span :text="copiedKey() === 'install' ? 'Copied' : 'Copy'"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-container footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top">
+          <span class="brand-tile" aria-hidden="true">
+            <span class="i-f7-shield-lefthalf-fill"></span>
+          </span>
+          <span>Localtunnels</span>
+        </a>
+        <p>Open-source localhost tunnels, WireGuard VPN, and Remote Desk built with Stacks STX, Craft, Bun, and Zig.</p>
+      </div>
+
+      <div class="footer-cols">
+        <div>
+          <h3>Product</h3>
+          <ul>
+            <li><a href="#remote-desk">Remote Desk</a></li>
+            <li><a href="#vpn">WireGuard VPN</a></li>
+            <li><a href="#tunnels">Local Tunnels</a></li>
+            <li><a href="#compare">Compare</a></li>
           </ul>
         </div>
-
-        <div class="glass-card p-6 flex flex-col gap-3">
-          <div class="mono text-[11.5px] font-semibold uppercase tracking-wider" style="color:#60a5fa;">02 · BuddyVPN</div>
-          <h3 class="text-[20px] font-bold m-0">1-Click Native WireGuard v1 VPN</h3>
-          <p class="text-[14px] m-0" style="color:var(--muted);">
-            Always one click away in the macOS menu bar, sidebar quick-toggle, and iOS/Android Craft app — powered by a zero-dependency Zig WireGuard core (<code class="mono">libltvpn</code>).
-          </p>
-          <ul class="m-0 pl-4 text-[13px] flex flex-col gap-1.5 mt-1" style="color:var(--muted);">
-            <li>Full-tunnel routing &amp; packet-filter kill switch always on</li>
-            <li>Instant QR code phone pairing &amp; custom DNS presets</li>
-            <li>Self-host exit nodes on AWS EC2 or Hetzner Cloud</li>
+        <div>
+          <h3>Documentation</h3>
+          <ul>
+            <li><a href="/docs/intro">Getting started</a></li>
+            <li><a href="/docs/guide/self-hosting">Self-hosting</a></li>
+            <li><a href="/docs/guide/vpn">VPN setup</a></li>
+            <li><a href="https://stacksjs.com" rel="noreferrer">Built with Stacks</a></li>
           </ul>
         </div>
-
-        <div class="glass-card p-6 flex flex-col gap-3">
-          <div class="mono text-[11.5px] font-semibold uppercase tracking-wider" style="color:#c084fc;">03 · Remote Desk</div>
-          <h3 class="text-[20px] font-bold m-0">AnyDesk-Style Remote Control</h3>
-          <p class="text-[14px] m-0" style="color:var(--muted);">
-            Connect to any Mac over a zero-storage WebSocket relay using a 9-digit Desk ID — with interactive host approval or scrypt-hashed unattended PIN access.
-          </p>
-          <ul class="m-0 pl-4 text-[13px] flex flex-col gap-1.5 mt-1" style="color:var(--muted);">
-            <li>Mouse, keyboard, scroll, clipboard sync &amp; file transfer</li>
-            <li>Address Book with favorites, OS badges &amp; view-only mode</li>
-            <li>Embedded <code class="mono">/desk/ws</code> relay on every tunnel server</li>
+        <div>
+          <h3>Source</h3>
+          <ul>
+            <li><a href="https://github.com/stacksjs/localtunnels" rel="noreferrer">GitHub</a></li>
+            <li><a href="https://github.com/stacksjs/localtunnels/releases" rel="noreferrer">Releases</a></li>
+            <li><a href="https://github.com/stacksjs/localtunnels/issues" rel="noreferrer">Report an issue</a></li>
           </ul>
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- Mobile App Section -->
-    <section id="mobile" class="w-full max-w-6xl mx-auto px-6 py-12">
-      <div class="glass-card p-8 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-        <div class="flex flex-col gap-4">
-          <div class="mono text-[11.5px] font-semibold uppercase tracking-wider" style="color:#c084fc;">iOS &amp; Android · STX + Craft UIKit</div>
-          <h2 class="text-[26px] md:text-[32px] font-extrabold tracking-tight m-0">Navigate your computer right from your phone</h2>
-          <p class="text-[14.5px] m-0" style="color:var(--muted);">
-            The native <strong>BuddyVPN Mobile</strong> app (authored in STX wrapping Craft) brings your entire desktop toolkit to your pocket:
-          </p>
-          <ul class="m-0 pl-4 text-[13.5px] flex flex-col gap-2" style="color:var(--muted);">
-            <li><strong style="color:var(--ink);">Remote Desk Computer Navigation:</strong> live screen stream, precision/fast pointer D-pad, left/right/double click, scroll, remote keystrokes, clipboard push, and 1-tap macOS shortcuts (<code class="mono">⌘ Space</code>, <code class="mono">⌘ Tab</code>, <code class="mono">⌘ C/V</code>, <code class="mono">Esc</code>).</li>
-            <li><strong style="color:var(--ink);">1-Tap WireGuard VPN:</strong> pair with your Mac by scanning a single QR code, switch exit locations, and pick Cloudflare, Google, or Quad9 DNS.</li>
-            <li><strong style="color:var(--ink);">Local Tunnels Inspector:</strong> monitor live HTTP requests on your active tunnels and replay webhook payloads on the go.</li>
-          </ul>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="p-4 rounded-xl" style="background:var(--bg-0);border:1px solid var(--border);">
-            <div class="mono text-[11px] uppercase tracking-wider mb-1" style="color:#60a5fa;">Pointer Control</div>
-            <div class="text-[14px] font-semibold">Fine &amp; Fast Cursor</div>
-            <div class="text-[12px] mt-1" style="color:var(--subtle);">Directional pad + Click, 2× Click, Right Click &amp; Scroll</div>
-          </div>
-          <div class="p-4 rounded-xl" style="background:var(--bg-0);border:1px solid var(--border);">
-            <div class="mono text-[11px] uppercase tracking-wider mb-1" style="color:#c084fc;">macOS Shortcuts</div>
-            <div class="text-[14px] font-semibold">Spotlight &amp; Switcher</div>
-            <div class="text-[12px] mt-1" style="color:var(--subtle);">1-tap ⌘ Space, ⌘ Tab, Return, Delete, Esc &amp; Arrows</div>
-          </div>
-          <div class="p-4 rounded-xl" style="background:var(--bg-0);border:1px solid var(--border);">
-            <div class="mono text-[11px] uppercase tracking-wider mb-1" style="color:#4ade80;">QR Pairing</div>
-            <div class="text-[14px] font-semibold">Zero Config VPN</div>
-            <div class="text-[12px] mt-1" style="color:var(--subtle);">Point camera at BuddyVPN macOS Settings to enroll</div>
-          </div>
-          <div class="p-4 rounded-xl" style="background:var(--bg-0);border:1px solid var(--border);">
-            <div class="mono text-[11px] uppercase tracking-wider mb-1" style="color:#fbbf24;">Native UIKit</div>
-            <div class="text-[14px] font-semibold">Zero WebView Lag</div>
-            <div class="text-[12px] mt-1" style="color:var(--subtle);">Compiled directly from .stx screens into Craft native trees</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive CLI Showcase -->
-    <section id="cli" class="w-full max-w-5xl mx-auto px-6 py-12">
-      <div class="text-center max-w-2xl mx-auto mb-8">
-        <div class="mono text-[11.5px] font-semibold uppercase tracking-wider" style="color:#4ade80;">CLI &amp; TypeScript SDK</div>
-        <h2 class="text-[28px] md:text-[34px] font-extrabold tracking-tight m-0 mt-1">Simple commands, zero lock-in</h2>
-      </div>
-
-      <div class="window-frame">
-        <div class="window-bar flex-wrap">
-          <span class="dot" style="background:#ff5f57;"></span>
-          <span class="dot" style="background:#ffbd2e;"></span>
-          <span class="dot" style="background:#28c840;"></span>
-          <div class="flex flex-wrap items-center gap-1 ml-3">
-            <button type="button" class="tab-pill" :class="mode() === 'tunnel' ? 'active' : ''" @click="mode.set('tunnel')">Local Tunnels</button>
-            <button type="button" class="tab-pill" :class="mode() === 'vpn' ? 'active' : ''" @click="mode.set('vpn')">WireGuard VPN</button>
-            <button type="button" class="tab-pill" :class="mode() === 'desk' ? 'active' : ''" @click="mode.set('desk')">Remote Desk</button>
-            <button type="button" class="tab-pill" :class="mode() === 'deploy' ? 'active' : ''" @click="mode.set('deploy')">Self-Host (IaC)</button>
-          </div>
-          <div class="flex-1"></div>
-          <button type="button" class="btn btn-sm" @click="copyActiveCmd" x-cloak>{{ copiedCmd() ? 'Copied' : 'Copy CLI' }}</button>
-        </div>
-
-        <div class="p-6 mono text-[13px] leading-relaxed">
-          <div :if="mode() === 'tunnel'" x-cloak>
-            <div style="color:#4ade80;">$ lt start --port 3000 --subdomain myapp</div>
-            <div class="mt-3" style="color:var(--muted);">
-              <div>  <span style="color:#60a5fa;">Public URL</span>   https://myapp.localtunnel.dev</div>
-              <div>  <span style="color:#60a5fa;">Forwarding</span>   http://localhost:3000</div>
-              <div>  <span style="color:#60a5fa;">DevTools</span>     https://myapp.localtunnel.dev/devtools</div>
-              <div class="mt-3" style="color:#cbd5e1;">  POST  /api/webhooks/stripe   <span style="color:#4ade80;">200 OK</span>   1ms   [Replay ready]</div>
-              <div style="color:#cbd5e1;">  GET   /api/users/me          <span style="color:#4ade80;">200 OK</span>   1ms</div>
-            </div>
-          </div>
-
-          <div :if="mode() === 'vpn'" x-cloak>
-            <div style="color:#4ade80;">$ lt vpn:keygen &amp;&amp; lt vpn:selftest</div>
-            <div style="color:#4ade80;">$ sudo lt vpn:up --peer &lt;pubkey&gt; --endpoint &lt;host&gt;:51820</div>
-            <div class="mt-3" style="color:var(--muted);">
-              <div>  <span style="color:#60a5fa;">Crypto Core</span>  libltvpn (WireGuard v1 · Noise_IKpsk2 · Zig)</div>
-              <div>  <span style="color:#60a5fa;">Interface</span>    utun7 · Full-tunnel + packet-filter kill switch</div>
-              <div class="mt-3" style="color:#4ade80;">  ● Handshake verified — encrypted layer-3 tunnel active</div>
-            </div>
-          </div>
-
-          <div :if="mode() === 'desk'" x-cloak>
-            <div style="color:#4ade80;">$ lt desk:relay --port 4040</div>
-            <div class="mt-3" style="color:var(--muted);">
-              <div>  <span style="color:#60a5fa;">Desk Relay</span>   ws://0.0.0.0:4040 (zero-storage signaling)</div>
-              <div>  <span style="color:#60a5fa;">Auth</span>         Interactive approval or scrypt-hashed unattended PIN</div>
-              <div>  <span style="color:#60a5fa;">Controls</span>     Mouse · Keyboard · Scroll · Clipboard · File Transfer</div>
-              <div class="mt-3" style="color:#c084fc;">  ● Embedded automatically at /desk/ws on every TunnelServer</div>
-            </div>
-          </div>
-
-          <div :if="mode() === 'deploy'" x-cloak>
-            <div style="color:#4ade80;">$ lt deploy:tunnel --domain tunnel.yourdomain.com --enable-ssl</div>
-            <div style="color:#4ade80;">$ lt deploy:tunnel --provider hetzner --domain tunnel.yourdomain.com --enable-ssl</div>
-            <div class="mt-3" style="color:var(--muted);">
-              <div>  <span style="color:#60a5fa;">TLS Cert</span>     Wildcard Let's Encrypt (DNS-01) served by Bun native TLS</div>
-              <div>  <span style="color:#60a5fa;">Endpoints</span>    HTTPS Tunnels + /devtools + /metrics + /desk/ws relay</div>
-              <div>  <span style="color:#60a5fa;">VPN Exit</span>     bun run deploy:vpn (Hetzner or AWS EC2 via ts-cloud)</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Comparison Table -->
-    <section id="compare" class="w-full max-w-5xl mx-auto px-6 py-12">
-      <div class="text-center max-w-2xl mx-auto mb-8">
-        <div class="mono text-[11.5px] font-semibold uppercase tracking-wider" style="color:#60a5fa;">Why localtunnels</div>
-        <h2 class="text-[28px] md:text-[34px] font-extrabold tracking-tight m-0 mt-1">Replace three paid subscriptions with one open stack</h2>
-      </div>
-
-      <div class="glass-card overflow-hidden">
-        <div style="overflow-x:auto;">
-          <table class="cmp-table">
-            <thead>
-              <tr>
-                <th>Capability</th>
-                <th style="color:#4ade80;">localtunnels</th>
-                <th>ngrok</th>
-                <th>AnyDesk</th>
-                <th>Commercial VPN</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Localhost HTTPS Tunnels &amp; Replay</strong></td>
-                <td style="color:#4ade80;">✓ Built-in + STX DevTools</td>
-                <td>✓ Paid tiers</td>
-                <td style="color:var(--subtle);">—</td>
-                <td style="color:var(--subtle);">—</td>
-              </tr>
-              <tr>
-                <td><strong>Remote Desk (9-digit ID, PIN, Control)</strong></td>
-                <td style="color:#4ade80;">✓ Desktop + Mobile</td>
-                <td style="color:var(--subtle);">—</td>
-                <td>✓ Proprietary</td>
-                <td style="color:var(--subtle);">—</td>
-              </tr>
-              <tr>
-                <td><strong>WireGuard v1 VPN + Kill Switch</strong></td>
-                <td style="color:#4ade80;">✓ Native Zig core</td>
-                <td style="color:var(--subtle);">—</td>
-                <td style="color:var(--subtle);">—</td>
-                <td>✓ Subscription</td>
-              </tr>
-              <tr>
-                <td><strong>Self-Host on Your Own Server / AWS / Hetzner</strong></td>
-                <td style="color:#4ade80;">✓ One-command IaC</td>
-                <td style="color:var(--subtle);">✕ Cloud only</td>
-                <td style="color:var(--subtle);">Enterprise only</td>
-                <td style="color:var(--subtle);">✕ Provider-owned</td>
-              </tr>
-              <tr>
-                <td><strong>License</strong></td>
-                <td style="color:#4ade80;">MIT Open Source</td>
-                <td>Proprietary</td>
-                <td>Proprietary</td>
-                <td>Proprietary</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="w-full max-w-6xl mx-auto px-6 py-10 mt-12 flex flex-wrap items-center justify-between gap-4 text-[13px]" style="border-top:1px solid var(--border);color:var(--subtle);">
-      <div class="flex items-center gap-2.5">
-        <span class="brand-mark mono" style="width:22px;height:22px;font-size:10px;border-radius:6px;">lt</span>
-        <span>© {{ year }} Stacks.js · MIT License · Built with Bun, Zig, Craft &amp; STX</span>
-      </div>
-      <div class="flex items-center gap-5">
-        <a href="/docs/" style="color:var(--muted);text-decoration:none;">Documentation</a>
-        <a href="/docs/benchmarks" style="color:var(--muted);text-decoration:none;">Benchmarks</a>
-        <a href="https://github.com/stacksjs/localtunnels" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:none;">GitHub</a>
-        <a href="https://stacksjs.com/discord" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:none;">Discord</a>
-      </div>
-    </footer>
-  </div>
+    <div class="site-container footer-base">
+      <span>&copy; {{ year }} Localtunnels</span>
+      <span>MIT License</span>
+    </div>
+  </footer>
 
   <script client>
-    const activeShot = state('desk')
-    const mode = state('tunnel')
-    const copiedInstall = state(false)
-    const copiedCmd = state(false)
-
-    const shots = {
-      desk: {
-        title: 'BuddyVPN — Remote Desk (AnyDesk Alternative)',
-        badge: 'STX + Craft Desktop',
-        src: '/images/desktop-remote-desk.png',
-        alt: 'BuddyVPN Remote Desk desktop interface with 9-digit Desk ID, unattended PIN, macOS permissions, Address Book, and sidebar 1-click VPN toggle',
-        caption: 'Share or control any Mac with a 9-digit Desk ID, scrypt unattended PIN, Address Book, and an always-visible 1-click VPN switch in the sidebar.',
+    const STORAGE_KEY = 'localtunnels-marketing-appearance'
+    const CLI_ITEMS = {
+      tunnel: {
+        cmd: 'bunx localtunnels --port 3000 --subdomain api-preview',
+        note: 'Exposes localhost:3000 over HTTPS and opens live request inspection at /devtools.',
       },
-      tunnels: {
-        title: 'BuddyVPN — Local Tunnels (ngrok Alternative)',
-        badge: 'Live Request Inspector',
-        src: '/images/desktop-tunnels.png',
-        alt: 'BuddyVPN Local Tunnels desktop interface with quick port presets, active tunnel card, QR button, and live HTTP request inspector with Replay',
-        caption: 'Expose localhost ports with 1-click presets (:3000, :5173, :8000, :8080), QR codes, live traffic inspection, and instant request replay.',
+      desk: {
+        cmd: 'bunx localtunnels desk:relay --port 4443',
+        note: 'Starts a zero-storage WebSocket relay at /desk/ws for 9-digit Remote Desk sessions.',
       },
       vpn: {
-        title: 'BuddyVPN — WireGuard v1 VPN',
-        badge: 'Zig libltvpn Core',
-        src: '/images/desktop-vpn.png',
-        alt: 'BuddyVPN WireGuard VPN desktop interface with power orb, full-tunnel kill switch badges, exit location selector, and QR phone pairing',
-        caption: '1-click full-tunnel WireGuard v1 VPN with always-on kill switch, self-hostable US/EU exit locations, and instant QR phone pairing.',
+        cmd: 'bunx localtunnels vpn:keygen && bunx localtunnels vpn:connect',
+        note: 'Generates your local Curve25519 identity and brings up the WireGuard v1 tunnel.',
       },
-      devtools: {
-        title: 'localtunnels DevTools — /devtools',
-        badge: 'STX Web Inspector',
-        src: '/images/web-devtools.png',
-        alt: 'localtunnels Web DevTools inspector showing captured HTTP requests, status breakdown, syntax-highlighted JSON response, Replay, and cURL export',
-        caption: 'Inspect every request hitting your tunnel in real time with status breakdown, JSON highlighting, latency timeline, cURL export, and 1-click replay.',
+      cloud: {
+        cmd: 'bunx localtunnels deploy:tunnel --domain tunnels.example.com',
+        note: 'Provisions a self-hosted EC2 tunnel and Remote Desk relay with automatic TLS.',
       },
     }
 
-    const shotMeta = derived(() => shots[activeShot()] || shots.desk)
+    const cliTab = state('tunnel')
+    const copiedKey = state('')
+    const isDark = state(typeof document !== 'undefined' && document.documentElement.classList.contains('dark'))
+    let copyTimer = null
 
-    const commands = {
-      tunnel: 'lt start --port 3000 --subdomain myapp',
-      vpn: 'lt vpn:keygen && lt vpn:selftest',
-      desk: 'lt desk:relay --port 4040',
-      deploy: 'lt deploy:tunnel --domain tunnel.yourdomain.com --enable-ssl',
-    }
+    const activeCliCommand = derived(() => CLI_ITEMS[cliTab()]?.cmd || CLI_ITEMS.tunnel.cmd)
+    const activeCliNote = derived(() => CLI_ITEMS[cliTab()]?.note || CLI_ITEMS.tunnel.note)
 
-    async function copyInstall() {
+    function toggleTheme() {
+      const nextDark = !isDark()
+      isDark.set(nextDark)
+      if (typeof document !== 'undefined') {
+        document.documentElement.classList.toggle('dark', nextDark)
+        document.documentElement.setAttribute('data-color-mode', nextDark ? 'dark' : 'light')
+      }
       try {
-        await navigator.clipboard.writeText('bun add -g localtunnels')
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ colorMode: nextDark ? 'dark' : 'light' }))
       }
       catch {}
-      copiedInstall.set(true)
-      setTimeout(() => copiedInstall.set(false), 1800)
     }
 
-    async function copyActiveCmd() {
-      const cmd = commands[mode()] || commands.tunnel
-      try {
-        await navigator.clipboard.writeText(cmd)
-      }
-      catch {}
-      copiedCmd.set(true)
-      setTimeout(() => copiedCmd.set(false), 1800)
+    function flashCopied(key) {
+      copiedKey.set(key)
+      if (copyTimer) clearTimeout(copyTimer)
+      copyTimer = setTimeout(() => copiedKey.set(''), 1800)
+    }
+
+    function copyCli() {
+      const cmd = activeCliCommand()
+      if (navigator.clipboard?.writeText)
+        navigator.clipboard.writeText(cmd).finally(() => flashCopied('cli'))
+      else
+        flashCopied('cli')
+    }
+
+    function copyInstall() {
+      const cmd = 'bunx localtunnels --port 3000'
+      if (navigator.clipboard?.writeText)
+        navigator.clipboard.writeText(cmd).finally(() => flashCopied('install'))
+      else
+        flashCopied('install')
     }
   </script>
 </body>

@@ -67,7 +67,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@stacksjs/stx": "0.2.973",
+    "@stacksjs/stx": "0.2.974",
     "bunfig": "^0.15.6"
   },
   "devDependencies": {

@@ -1,0 +1,95 @@
+<div class="hub" data-tone="overview" :show="activeTab() === 'overview'">
+  <section class="hub-hero">
+    <div class="hub-ring" aria-hidden="true">
+      <svg viewBox="0 0 180 180">
+        <circle class="hub-ring-track" cx="90" cy="90" r="76" />
+        <circle
+          class="hub-ring-arc"
+          cx="90"
+          cy="90"
+          r="76"
+          :style="overviewRingStyle()"
+        />
+      </svg>
+      <div class="hub-ring-center">
+        <span class="hub-ring-value" :text="activeChannelCount()"></span>
+        <span class="hub-ring-label" :text="activeChannelCount() === 1 ? 'Active channel' : 'Active channels'"></span>
+      </div>
+    </div>
+
+    <div class="hub-hero-text">
+      <h1 class="hub-title" :text="overviewHeadline()"></h1>
+      <p class="hub-lede" :text="overviewLede()"></p>
+
+      <div class="hub-facts">
+        <span class="hub-fact">
+          <span class="i-f7-desktopcomputer" aria-hidden="true"></span>
+          <span :text="'Desk ' + deskFormattedId()"></span>
+        </span>
+        <span class="hub-fact">
+          <span class="i-f7-shield-lefthalf-fill" aria-hidden="true"></span>
+          <span :text="vpnConnected() ? 'VPN: ' + currentRegionLabel() : 'VPN ready'"></span>
+        </span>
+        <span class="hub-fact">
+          <span class="i-f7-link-circle-fill" aria-hidden="true"></span>
+          <span :text="runningTunnelsCount() + ' live ' + (runningTunnelsCount() === 1 ? 'tunnel' : 'tunnels')"></span>
+        </span>
+      </div>
+
+      <div class="hub-actions">
+        <button
+          type="button"
+          class="hub-cta hub-cta-primary"
+          :disabled="Boolean(vpnPhase())"
+          @click="toggleVpn()"
+        >
+          <span :class="vpnConnected() ? 'i-f7-stop-fill' : 'i-f7-shield-lefthalf-fill'" aria-hidden="true"></span>
+          <span :text="vpnPhase() === 'connecting' ? 'Connecting...' : vpnConnected() ? 'Disconnect VPN' : 'Connect VPN'"></span>
+        </button>
+        <button
+          type="button"
+          class="hub-cta hub-cta-ghost"
+          @click="selectTab('desk')"
+        >
+          <span class="i-f7-desktopcomputer" aria-hidden="true"></span>
+          <span :text="deskHosting() ? 'Manage Screen Share' : 'Open Remote Desk'"></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="hub-summary hub-summary-3">
+    <button type="button" class="hub-module" data-tone="desk" @click="selectTab('desk')">
+      <span class="hub-module-head">
+        <span class="hub-module-tile" aria-hidden="true"><span class="i-f7-desktopcomputer"></span></span>
+        <span class="hub-module-name">Remote Desk</span>
+      </span>
+      <span class="hub-module-orb" aria-hidden="true"><span class="i-f7-desktopcomputer"></span></span>
+      <span class="hub-module-value mono-num" :text="deskSessionActive() ? 'In session' : deskHosting() ? 'Sharing' : deskFormattedId()"></span>
+      <span class="hub-module-caption" :text="deskSummaryCaption()"></span>
+      <span class="hub-module-go">Open</span>
+    </button>
+
+    <button type="button" class="hub-module" data-tone="vpn" @click="selectTab('vpn')">
+      <span class="hub-module-head">
+        <span class="hub-module-tile" aria-hidden="true"><span class="i-f7-shield-lefthalf-fill"></span></span>
+        <span class="hub-module-name">WireGuard VPN</span>
+      </span>
+      <span class="hub-module-orb" aria-hidden="true"><span class="i-f7-shield-lefthalf-fill"></span></span>
+      <span class="hub-module-value" :text="vpnConnected() ? vpnTimerText() : currentRegionShort()"></span>
+      <span class="hub-module-caption" :text="vpnConnected() ? 'Encrypted exit via ' + currentRegionShort() : (configuredRegionCount() > 0 ? configuredRegionCount() + ' exit regions ready' : vpnRegions().length + ' exit regions available')"></span>
+      <span class="hub-module-go">Open</span>
+    </button>
+
+    <button type="button" class="hub-module" data-tone="tunnels" @click="selectTab('tunnels')">
+      <span class="hub-module-head">
+        <span class="hub-module-tile" aria-hidden="true"><span class="i-f7-link-circle-fill"></span></span>
+        <span class="hub-module-name">Local Tunnels</span>
+      </span>
+      <span class="hub-module-orb" aria-hidden="true"><span class="i-f7-link-circle-fill"></span></span>
+      <span class="hub-module-value" :text="runningTunnelsCount() > 0 ? runningTunnelsCount() + ' live' : 'Ready'"></span>
+      <span class="hub-module-caption" :text="tunnelsSummaryCaption()"></span>
+      <span class="hub-module-go">Open</span>
+    </button>
+  </div>
+</div>

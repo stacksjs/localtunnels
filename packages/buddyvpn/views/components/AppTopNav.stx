@@ -1,0 +1,85 @@
+<header class="topnav" :data-tone="activeTone()">
+  <div class="toolbar-nav">
+    <button
+      type="button"
+      class="toolbar-button"
+      aria-label="Toggle Sidebar"
+      aria-controls="app-sidebar"
+      :aria-expanded="!sidebarCollapsed() ? 'true' : 'false'"
+      title="Toggle Sidebar (⌥⌘S)"
+      @click="toggleSidebar()"
+    >
+      <span class="i-f7-sidebar-left" aria-hidden="true"></span>
+    </button>
+
+    <div class="toolbar-history" role="group" aria-label="Navigation history">
+      <button
+        type="button"
+        class="toolbar-button"
+        aria-label="Back"
+        title="Back (⌘[)"
+        :disabled="!canGoBack()"
+        @click="goBack()"
+      >
+        <span class="i-f7-chevron-left" aria-hidden="true"></span>
+      </button>
+      <button
+        type="button"
+        class="toolbar-button"
+        aria-label="Forward"
+        title="Forward (⌘])"
+        :disabled="!canGoForward()"
+        @click="goForward()"
+      >
+        <span class="i-f7-chevron-right" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="toolbar-title" aria-live="polite">
+    <span class="toolbar-crumb-current" :text="activeTitle()"></span>
+  </div>
+
+  <div class="profile" data-profile>
+    <button
+      type="button"
+      class="profile-chip"
+      aria-haspopup="menu"
+      :aria-expanded="profileMenuOpen() ? 'true' : 'false'"
+      @click="toggleProfileMenu()"
+    >
+      <span class="profile-avatar" aria-hidden="true">
+        <span class="i-f7-device-laptop"></span>
+      </span>
+      <span class="profile-name" :text="machineName()"></span>
+      <span class="profile-live-dot" :show="anyChannelLive()" aria-hidden="true"></span>
+      <span class="i-f7-chevron-down profile-caret" aria-hidden="true"></span>
+    </button>
+
+    <div class="profile-menu" role="menu" :show="profileMenuOpen()">
+      <div class="profile-menu-head">
+        <span class="profile-menu-title" :text="machineName()"></span>
+        <span class="profile-menu-sub" :text="'Desk ID ' + deskFormattedId()"></span>
+      </div>
+      <div class="profile-menu-sep" role="separator"></div>
+      <button type="button" class="profile-menu-item" role="menuitem" @click="copyDeskId(); closeProfileMenu()">
+        <span class="i-f7-doc-on-doc" aria-hidden="true"></span>
+        <span>Copy Desk ID</span>
+      </button>
+      <button type="button" class="profile-menu-item" role="menuitem" @click="toggleDeskHosting(); closeProfileMenu()">
+        <span class="i-f7-desktopcomputer" aria-hidden="true"></span>
+        <span :text="deskHosting() ? 'Stop Sharing Screen' : 'Share This Desk'"></span>
+      </button>
+      <button type="button" class="profile-menu-item" role="menuitem" @click="toggleVpn(); closeProfileMenu()">
+        <span class="i-f7-shield-lefthalf-fill" aria-hidden="true"></span>
+        <span :text="vpnConnected() ? 'Disconnect VPN' : 'Connect WireGuard VPN'"></span>
+      </button>
+      <div class="profile-menu-sep" role="separator"></div>
+      <button type="button" class="profile-menu-item" role="menuitem" @click="selectTab('settings'); closeProfileMenu()">
+        <span class="i-f7-gear-alt-fill" aria-hidden="true"></span>
+        <span>Settings</span>
+        <kbd class="profile-menu-kbd">⌘,</kbd>
+      </button>
+    </div>
+  </div>
+</header>

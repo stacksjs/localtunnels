@@ -251,9 +251,9 @@ const windowProcess = spawnCraft([
   ...frameAutosave,
   ...appName,
   '--width',
-  '1080',
+  '1140',
   '--height',
-  '720',
+  '760',
 ])
 
 /**

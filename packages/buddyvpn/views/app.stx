@@ -3,531 +3,1854 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ appName || 'BuddyVPN' }}</title>
+  <title>{{ appName }}</title>
+  @appearanceBootstrap({
+    storageKey: 'buddyvpn-appearance',
+    colorMode: { key: 'colorMode', attribute: 'color-mode', default: 'system' },
+  })
   <style>
     :root {
       color-scheme: light;
-      --app-bg: #f3f4f8;
-      --sidebar-bg: rgba(244, 245, 250, 0.88);
+      --app-bg: #f5f5f7;
+      --sidebar-bg: #e7e7ec;
+      --material-opacity: 94%;
       --surface: #ffffff;
-      --surface-soft: #f2f3f7;
-      --surface-inset: #e9ebf2;
-      --line: rgba(15, 23, 42, 0.11);
-      --line-soft: rgba(15, 23, 42, 0.06);
-      --ink: #0f172a;
-      --secondary: #475569;
-      --tertiary: #64748b;
-      --hover: rgba(15, 23, 42, 0.045);
-      --accent: #2563eb;
-      --accent-2: #3b82f6;
-      --accent-soft: rgba(37, 99, 235, 0.11);
-      --green: #16a34a;
-      --green-soft: rgba(22, 163, 74, 0.12);
-      --orange: #d97706;
-      --orange-soft: rgba(217, 119, 6, 0.12);
-      --red: #dc2626;
-      --red-soft: rgba(220, 38, 38, 0.11);
-      --purple: #7c3aed;
-      --purple-soft: rgba(124, 58, 237, 0.11);
-      --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 8px 24px rgba(15, 23, 42, 0.04);
-      --ambient-bg: radial-gradient(75% 42% at 50% 0%, rgba(37, 99, 235, 0.09), transparent 72%);
+      --surface-soft: #eeeef1;
+      --surface-inset: #e9e9ed;
+      --line: rgba(60, 60, 67, .14);
+      --line-soft: rgba(60, 60, 67, .08);
+      --ink: #1d1d1f;
+      --secondary: #55555b;
+      --tertiary: #606067;
+      --track: #d8d8dd;
+      --hover: rgba(0, 0, 0, .035);
+      --pressed: rgba(0, 0, 0, .075);
+      --accent: #1d5bd6;
+      --accent-fill: #1d5bd6;
+      --green: #176f30;
+      --orange: #984700;
+      --red: #bd0013;
+      --shadow: 0 10px 30px rgba(0, 0, 0, .12);
+      --space-half: 2px;
+      --space-1: 4px;
+      --space-tight: 6px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --rail-width: 222px;
+      --chrome-band: max(
+        calc(
+          var(--craft-window-buttons-y, var(--craft-window-controls-inset-y, 12px))
+          + var(--craft-window-buttons-height, 14px)
+          + 14px
+        ),
+        44px
+      );
     }
 
-    @media (prefers-color-scheme: dark) {
-      :root {
-        color-scheme: dark;
-        --app-bg: #0c0d11;
-        --sidebar-bg: rgba(16, 17, 22, 0.92);
-        --surface: #14161d;
-        --surface-soft: #1d202a;
-        --surface-inset: #0f1117;
-        --line: rgba(255, 255, 255, 0.09);
-        --line-soft: rgba(255, 255, 255, 0.05);
-        --ink: #f8fafc;
-        --secondary: #94a3b8;
-        --tertiary: #64748b;
-        --hover: rgba(255, 255, 255, 0.055);
-        --accent: #3b82f6;
-        --accent-2: #60a5fa;
-        --accent-soft: rgba(59, 130, 246, 0.16);
-        --green: #22c55e;
-        --green-soft: rgba(34, 197, 94, 0.14);
-        --orange: #f59e0b;
-        --orange-soft: rgba(245, 158, 11, 0.15);
-        --red: #ef4444;
-        --red-soft: rgba(239, 68, 68, 0.15);
-        --purple: #a78bfa;
-        --purple-soft: rgba(167, 139, 250, 0.15);
-        --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 12px 30px rgba(0, 0, 0, 0.34);
-        --ambient-bg:
-          radial-gradient(62% 38% at 24% 0%, rgba(59, 130, 246, 0.14), transparent 70%),
-          radial-gradient(48% 34% at 82% 0%, rgba(34, 197, 94, 0.09), transparent 70%);
-      }
+    :root.dark {
+      color-scheme: dark;
+      --app-bg: #1a1a1c;
+      --sidebar-bg: #111113;
+      --surface: #242426;
+      --surface-soft: #2c2c2e;
+      --surface-inset: #202022;
+      --line: rgba(255, 255, 255, .1);
+      --line-soft: rgba(255, 255, 255, .055);
+      --ink: #f5f5f7;
+      --secondary: #b8b8bf;
+      --tertiary: #adadb5;
+      --track: #3a3a3c;
+      --hover: rgba(255, 255, 255, .045);
+      --pressed: rgba(255, 255, 255, .1);
+      --accent: #6cb2ff;
+      --accent-fill: #1c5ce0;
+      --green: #30d158;
+      --orange: #ff9f0a;
+      --red: #ff6961;
+      --shadow: 0 14px 38px rgba(0, 0, 0, .38);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
     html, body {
       height: 100%;
       overflow: hidden;
-      background: var(--app-bg);
+      background: var(--sidebar-bg);
       color: var(--ink);
       font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, system-ui, sans-serif;
       font-size: 13px;
-      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
-    }
-
-    :root[data-craft-native-sidebar] body {
-      background: transparent;
-    }
-
-    .mono {
-      font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .app-shell {
-      display: flex;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      background: var(--app-bg);
-    }
-
-    :root[data-craft-native-sidebar] .app-shell {
-      background: transparent;
-    }
-
-    .sidebar {
-      width: 244px;
-      flex: none;
-      display: flex;
-      flex-direction: column;
-      background: var(--sidebar-bg);
-      border-right: 1px solid var(--line);
       user-select: none;
     }
 
-    .drag-strip {
-      --band: calc(
-        2 * var(--craft-window-buttons-y, var(--craft-window-controls-inset-y, 0px))
-        + var(--craft-window-buttons-height, var(--craft-window-controls-height, 0px))
-      );
-      height: max(46px, var(--band));
-      flex: none;
-      display: flex;
-      align-items: center;
-      padding: 0 14px;
+    :root[data-craft-native-sidebar] body,
+    :root[data-craft-web-material='window'] body {
+      background: transparent;
     }
 
-    .content-pane {
+    input, textarea, select, .mono-num { user-select: text; }
+    .mono-num { font-family: 'SF Mono', Menlo, ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+    /* ---------- Section Tone Ramps (SystemCleaner palette system) ---------- */
+    [data-tone='overview'] {
+      --tone-a: #d27bff;
+      --tone-b: #7a2fe0;
+      --tone-glow: #c06bff;
+      --tone-bg1: #6a2fb8;
+      --tone-bg2: #3a1677;
+      --tone-bg3: #1a0837;
+    }
+    [data-tone='desk'] {
+      --tone-a: #6cb2ff;
+      --tone-b: #1c5ce0;
+      --tone-glow: #589eff;
+      --tone-bg1: #2a62d6;
+      --tone-bg2: #12327f;
+      --tone-bg3: #071842;
+    }
+    [data-tone='vpn'] {
+      --tone-a: #5ee38b;
+      --tone-b: #109a4b;
+      --tone-glow: #3cd876;
+      --tone-bg1: #1f8a52;
+      --tone-bg2: #0d4e2d;
+      --tone-bg3: #042415;
+    }
+    [data-tone='tunnels'] {
+      --tone-a: #63e6d6;
+      --tone-b: #0b8f99;
+      --tone-glow: #42d4c8;
+      --tone-bg1: #138a94;
+      --tone-bg2: #0a4a54;
+      --tone-bg3: #032328;
+    }
+
+    /* ---------- Shell Geometry ---------- */
+    .app-chrome { display: flex; width: 100vw; height: 100vh; overflow: hidden; }
+    .app-body {
+      position: relative;
+      display: flex;
       flex: 1;
       min-width: 0;
+      height: 100%;
+      background: var(--sidebar-bg);
+      transition: background .35s ease;
+    }
+
+    /* When a hub section is active, the entire window (sidebar + main) wears the tone */
+    .app-body[data-toned='true'] {
+      background:
+        radial-gradient(64% 62% at 24% 18%, color-mix(in srgb, var(--tone-glow) 34%, transparent), transparent 68%),
+        radial-gradient(52% 48% at 86% 88%, color-mix(in srgb, var(--tone-a) 22%, transparent), transparent 72%),
+        linear-gradient(148deg in oklab, var(--tone-bg1) 0%, var(--tone-bg2) 48%, var(--tone-bg3) 100%);
+      color: #fff;
+    }
+
+    .app-column {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      flex-direction: column;
+      overflow: hidden;
+      margin: 8px 8px 8px 0;
+      border: .5px solid var(--line);
+      border-radius: 14px;
+      background: var(--app-bg);
+      box-shadow: 0 2px 12px rgba(0, 0, 0, .06);
+      transition: margin .22s ease, border-radius .22s ease, background .25s ease;
+    }
+
+    .app-body[data-toned='true'] .app-column {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    html[data-sidebar-collapsed] .app-column { margin-left: 8px; }
+    html[data-sidebar-collapsed] .app-body[data-toned='true'] .app-column { margin-left: 0; }
+
+    /* ---------- Sidebar Rail (SystemCleaner AppRail) ---------- */
+    .rail {
+      display: flex;
+      flex: none;
+      width: var(--rail-width);
+      flex-direction: column;
+      padding: calc(var(--chrome-band) + 6px) 10px 12px;
+      border-right: .5px solid transparent;
+      overflow: hidden;
+      transition: width .22s cubic-bezier(.2, .8, .2, 1), padding .22s ease, opacity .18s ease;
+    }
+    .app-body[data-toned='true'] .rail {
+      background: rgb(0 0 0 / .14);
+      border-right-color: rgb(255 255 255 / .11);
+    }
+    html[data-sidebar-collapsed] .rail {
+      width: 0;
+      padding-left: 0;
+      padding-right: 0;
+      border-right-color: transparent;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .rail-sections {
       display: flex;
       flex-direction: column;
-      background: var(--ambient-bg), var(--app-bg);
-      overflow: hidden;
+      gap: 3px;
     }
 
-    .topbar {
-      --band: calc(
-        2 * var(--craft-window-buttons-y, var(--craft-window-controls-inset-y, 0px))
-        + var(--craft-window-buttons-height, var(--craft-window-controls-height, 0px))
-      );
-      height: max(52px, var(--band));
-      flex: none;
+    .side-row {
+      position: relative;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 22px;
-      border-bottom: 1px solid var(--line-soft);
-      background: rgba(20, 22, 29, 0.55);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      user-select: none;
-    }
-    @media (prefers-color-scheme: light) {
-      .topbar { background: rgba(255, 255, 255, 0.72); }
-    }
-
-    .scroll-area {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 22px 26px 32px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      box-shadow: var(--card-shadow);
-    }
-
-    .nav-btn {
-      display: flex;
+      width: 100%;
       align-items: center;
       gap: 10px;
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid transparent;
+      padding: 6px 8px;
+      border: 0;
       border-radius: 10px;
       background: transparent;
-      color: var(--secondary);
-      font: inherit;
-      font-weight: 500;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-    }
-    .nav-btn:hover { background: var(--hover); color: var(--ink); }
-    .nav-btn.active {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(59, 130, 246, 0.08));
-      border-color: rgba(59, 130, 246, 0.28);
-      color: var(--accent-2);
-      font-weight: 600;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 7px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--surface-soft);
-      color: var(--ink);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 550;
-      cursor: pointer;
-      transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
-      white-space: nowrap;
-    }
-    .btn:hover:not(:disabled) { background: var(--hover); border-color: rgba(255, 255, 255, 0.18); }
-    .btn:active:not(:disabled) { transform: translateY(0.5px); }
-    .btn:disabled { opacity: 0.45; cursor: default; }
-    .btn-primary {
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      border-color: rgba(96, 165, 250, 0.4);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
-    }
-    .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.09);
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
-      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.44);
-    }
-    .btn-danger {
-      background: var(--red-soft);
-      border-color: rgba(239, 68, 68, 0.28);
-      color: var(--red);
-    }
-    .btn-danger:hover:not(:disabled) { filter: brightness(1.06); background: var(--red-soft); }
-    .btn-success {
-      background: linear-gradient(135deg, #16a34a, #22c55e);
-      border-color: rgba(74, 222, 128, 0.4);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.28);
-    }
-    .btn-success:hover:not(:disabled) { filter: brightness(1.07); background: linear-gradient(135deg, #16a34a, #22c55e); }
-
-    .input {
-      width: 100%;
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--line);
-      background: var(--surface-inset);
       color: var(--ink);
       font: inherit;
       font-size: 13px;
-      outline: none;
-      transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background .14s ease, color .14s ease;
     }
-    .input:focus {
-      border-color: var(--accent);
-      background: var(--surface);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
+    .app-body[data-toned='true'] .side-row { color: rgb(255 255 255 / .86); }
+    .side-row:hover { background: var(--hover); }
+    .app-body[data-toned='true'] .side-row:hover { background: rgb(255 255 255 / .09); color: #fff; }
+    .side-row[data-active='true'] {
+      background: color-mix(in srgb, var(--accent) 13%, transparent);
+      color: var(--ink);
       font-weight: 600;
     }
-    .pill-green { background: var(--green-soft); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.22); }
-    .pill-orange { background: var(--orange-soft); color: var(--orange); border: 1px solid rgba(245, 158, 11, 0.22); }
-    .pill-red { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.22); }
-    .pill-blue { background: var(--accent-soft); color: var(--accent-2); border: 1px solid rgba(59, 130, 246, 0.25); }
-    .pill-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(167, 139, 250, 0.25); }
-    .pill-neutral { background: var(--surface-soft); color: var(--secondary); border: 1px solid var(--line-soft); }
-
-    .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-    .dot-green { background: var(--green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
-    .dot-orange { background: var(--orange); box-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
-    .dot-red { background: var(--red); }
-    .dot-gray { background: var(--tertiary); }
-
-    .brand-mark {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: linear-gradient(135deg, #2563eb, #22c55e);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    .app-body[data-toned='true'] .side-row[data-active='true'] {
+      background: rgb(255 255 255 / .16);
       color: #fff;
-      font-weight: 800;
-      font-size: 11px;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .22);
     }
 
-    .desk-card {
-      border: 1px solid var(--line-soft);
-      background: var(--surface-inset);
-      border-radius: 13px;
-      padding: 14px;
-      transition: border-color 0.16s ease, transform 0.14s ease, background 0.16s ease;
-    }
-    .desk-card:hover {
-      border-color: rgba(59, 130, 246, 0.36);
-      transform: translateY(-1px);
-    }
-
-    /* Tactile VPN Power Orb */
-    .power-btn {
-      position: relative;
+    .side-tile {
       display: grid;
-      place-items: center;
-      width: 158px;
-      height: 158px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(59, 130, 246, 0.35);
-      background: radial-gradient(circle at 35% 30%, var(--surface-soft), var(--surface-inset));
-      color: var(--accent-2);
-      cursor: pointer;
-      box-shadow: 0 0 0 12px rgba(59, 130, 246, 0.06), 0 16px 36px rgba(0, 0, 0, 0.28);
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
-    }
-    .power-btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 16px rgba(59, 130, 246, 0.12), 0 18px 40px rgba(37, 99, 235, 0.25);
-    }
-    .power-btn:active:not(:disabled) { transform: scale(0.96); }
-    .power-btn:disabled { opacity: 0.55; cursor: default; box-shadow: 0 0 0 10px rgba(148, 163, 184, 0.05); }
-    .power-btn.state-on {
-      background: radial-gradient(circle at 35% 30%, rgba(34, 197, 94, 0.24), rgba(22, 163, 74, 0.08));
-      border-color: var(--green);
-      color: var(--green);
-      box-shadow: 0 0 0 14px rgba(34, 197, 94, 0.12), 0 16px 40px rgba(34, 197, 94, 0.25);
-    }
-    .power-btn.state-busy {
-      background: var(--orange-soft);
-      border-color: var(--orange);
-      color: var(--orange);
-    }
-    .power-ring {
-      position: absolute;
-      inset: -12px;
-      border-radius: 50%;
-      pointer-events: none;
-      opacity: 0;
-      background: conic-gradient(from 0deg, transparent 0deg, currentColor 300deg, transparent 330deg);
-      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
-      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
-    }
-    .power-btn.state-busy .power-ring {
-      opacity: 1;
-      animation: spin 1s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .toggle {
       flex: none;
-      appearance: none;
-      -webkit-appearance: none;
-      width: 38px;
-      height: 22px;
-      border-radius: 11px;
-      background: var(--surface-inset);
-      border: 1px solid var(--line);
-      position: relative;
-      cursor: pointer;
-      transition: background 0.15s ease;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border-radius: 8px;
+      background: linear-gradient(155deg, var(--tone-a), var(--tone-b));
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .34), 0 2px 6px rgb(0 0 0 / .22);
+      transition: transform .22s cubic-bezier(.2, .8, .2, 1), filter .18s ease, opacity .18s ease;
     }
-    .toggle::after {
-      content: '';
-      position: absolute;
-      top: 2px;
-      left: 2px;
-      width: 16px;
-      height: 16px;
+    .side-tile > span { width: 15px; height: 15px; }
+    .side-row:hover .side-tile { transform: scale(1.05); }
+    .side-row[data-active='true'] .side-tile { transform: scale(1.03); }
+
+    .side-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .side-pulse {
+      display: none;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
-      background: #ffffff;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-      transition: transform 0.15s ease;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgb(74 222 128 / .25);
+      flex: none;
     }
-    .toggle:checked { background: var(--green); border-color: transparent; }
-    .toggle:checked::after { transform: translateX(16px); }
-    .toggle:disabled { opacity: 0.45; cursor: default; }
+    .side-row[data-scanning='true'] .side-pulse { display: inline-block; }
 
-    .qr-box {
-      display: inline-block;
-      padding: 10px;
-      background: #ffffff;
-      border-radius: 12px;
-      border: 1px solid var(--line-soft);
-    }
-    .qr-box svg { display: block; width: 168px; height: 168px; }
-
-    .desk-stage {
-      position: relative;
-      width: 100%;
-      min-height: 360px;
-      background: #0d0d10;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      overflow: hidden;
-      display: flex;
+    .side-count {
+      display: inline-flex;
+      min-width: 20px;
+      height: 18px;
       align-items: center;
       justify-content: center;
-      outline: none;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / .22);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
-    .desk-stage img {
-      display: block;
-      max-width: 100%;
-      max-height: 520px;
-      object-fit: contain;
-      user-select: none;
-      -webkit-user-drag: none;
+    .app-body:not([data-toned='true']) .side-count {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--accent);
     }
-    .desk-stage.fit-actual { overflow: auto; align-items: flex-start; justify-content: flex-start; }
-    .desk-stage.fit-actual img { max-width: none; max-height: none; }
 
-    .method-badge { font-size: 11px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
-    .m-get { color: var(--green); }
-    .m-post { color: var(--accent); }
-    .m-put, .m-patch { color: var(--orange); }
-    .m-delete { color: var(--red); }
+    .side-shortcut {
+      display: none;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgb(255 255 255 / .14);
+      color: rgb(255 255 255 / .8);
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .app-body:not([data-toned='true']) .side-shortcut {
+      background: var(--pressed);
+      color: var(--secondary);
+    }
+    .rail[data-shortcuts-visible='true'] .side-shortcut { display: inline-flex; }
 
-    /* Compact menu bar popover */
-    .compact-shell {
+    .rail-foot {
+      margin-top: auto;
       display: flex;
       flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+    }
+    .rail-utilities { display: flex; flex-direction: column; gap: 2px; }
+    .side-utility {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--secondary);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .14s ease, color .14s ease;
+    }
+    .side-utility > span:first-child { width: 15px; height: 15px; opacity: .82; }
+    .side-utility > span:nth-child(2) { flex: 1; text-align: left; }
+    .side-utility:hover { background: var(--hover); color: var(--ink); }
+    .side-utility[data-active='true'] { background: var(--pressed); color: var(--ink); font-weight: 600; }
+    .app-body[data-toned='true'] .side-utility { color: rgb(255 255 255 / .74); }
+    .app-body[data-toned='true'] .side-utility:hover { background: rgb(255 255 255 / .1); color: #fff; }
+
+    /* Compact live status card at rail bottom (SystemCleaner .side-disk pattern) */
+    .side-status-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 10px;
+      border: .5px solid var(--line);
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--surface) 72%, transparent);
+    }
+    .app-body[data-toned='true'] .side-status-card {
+      border-color: rgb(255 255 255 / .16);
+      background: rgb(255 255 255 / .08);
+    }
+    .side-status-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .side-status-dot {
+      width: 7px;
+      height: 7px;
+      flex: none;
+      border-radius: 50%;
+      background: var(--tertiary);
+    }
+    .app-body[data-toned='true'] .side-status-dot { background: rgb(255 255 255 / .4); }
+    .side-status-dot.is-live { background: #34d399; box-shadow: 0 0 0 3px rgb(52 211 153 / .24); }
+    .side-status-dot.is-busy { background: #fbbf24; }
+    .side-status-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .side-status-btn {
+      padding: 2px 9px;
+      border: .5px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .app-body[data-toned='true'] .side-status-btn {
+      border-color: rgb(255 255 255 / .24);
+      background: rgb(255 255 255 / .14);
+      color: #fff;
+    }
+    .side-status-btn.is-on {
+      border-color: transparent;
+      background: #10b981;
+      color: #fff;
+    }
+    .side-desk-chip {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border: 0;
+      border-radius: 7px;
+      background: var(--hover);
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      transition: background .14s ease;
+    }
+    .app-body[data-toned='true'] .side-desk-chip { background: rgb(0 0 0 / .2); }
+    .side-desk-chip:hover { background: var(--pressed); }
+    .app-body[data-toned='true'] .side-desk-chip:hover { background: rgb(0 0 0 / .32); }
+    .side-desk-label { font-size: 10.5px; opacity: .68; }
+    .side-desk-code {
+      flex: 1;
+      font-family: 'SF Mono', Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .side-desk-copy { width: 12px; height: 12px; opacity: .7; }
+
+    .side-local {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px 0;
+      color: var(--tertiary);
+      font-size: 10.5px;
+    }
+    .side-local > span:first-child { width: 11px; height: 11px; flex: none; opacity: .75; }
+    .app-body[data-toned='true'] .side-local { color: rgb(255 255 255 / .56); }
+
+    /* Inactive window desaturation (Finder / SystemCleaner) */
+    :root[data-craft-window-active='false'] .side-tile {
+      filter: saturate(0.15) opacity(0.75);
+    }
+    :root[data-craft-window-active='false'] .side-row[data-active='true'] {
+      background: rgb(128 128 134 / .18);
+    }
+
+    /* ---------- Top Navigation Bar (SystemCleaner AppTopNav) ---------- */
+    .topnav {
+      position: relative;
+      display: flex;
+      height: var(--chrome-band);
+      flex: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      border-bottom: .5px solid var(--line-soft);
+    }
+    .app-body[data-toned='true'] .topnav {
+      border-bottom-color: rgb(255 255 255 / .08);
+    }
+    html[data-sidebar-collapsed] .topnav {
+      padding-left: calc(var(--craft-window-controls-inset-x, 78px) + 8px);
+    }
+
+    .toolbar-nav { display: flex; align-items: center; gap: 6px; }
+    .toolbar-history { display: flex; align-items: center; gap: 2px; }
+    .toolbar-button {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--secondary);
+      cursor: pointer;
+      transition: background .14s ease, color .14s ease, opacity .14s ease;
+    }
+    .toolbar-button > span { width: 15px; height: 15px; }
+    .toolbar-button:hover:not(:disabled) { background: var(--hover); color: var(--ink); }
+    .toolbar-button:disabled { opacity: .32; cursor: default; }
+    .app-body[data-toned='true'] .toolbar-button { color: rgb(255 255 255 / .8); }
+    .app-body[data-toned='true'] .toolbar-button:hover:not(:disabled) { background: rgb(255 255 255 / .12); color: #fff; }
+
+    .toolbar-title {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      color: var(--ink);
+      pointer-events: none;
+    }
+    .app-body[data-toned='true'] .toolbar-title { color: rgb(255 255 255 / .92); }
+
+    /* Profile / machine chip + menu */
+    .profile { position: relative; }
+    .profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 28px;
+      padding: 0 9px 0 4px;
+      border: .5px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .14s ease;
+    }
+    .app-body[data-toned='true'] .profile-chip {
+      border-color: rgb(255 255 255 / .18);
+      background: rgb(255 255 255 / .12);
+      color: #fff;
+    }
+    .profile-chip:hover { background: var(--surface-soft); }
+    .app-body[data-toned='true'] .profile-chip:hover { background: rgb(255 255 255 / .18); }
+
+    .profile-avatar {
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #6cb2ff, #1c5ce0);
+      color: #fff;
+    }
+    .profile-avatar > span { width: 12px; height: 12px; }
+    .profile-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .profile-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #34d399; }
+    .profile-caret { width: 11px; height: 11px; opacity: .65; }
+
+    .profile-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 40;
+      width: 224px;
+      padding: 5px;
+      border: .5px solid var(--line);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--surface) 95%, transparent);
+      color: var(--ink);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .24);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+    }
+    .profile-menu-head {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 9px;
+    }
+    .profile-menu-title { font-size: 12.5px; font-weight: 600; }
+    .profile-menu-sub { color: var(--secondary); font-size: 11px; font-family: 'SF Mono', Menlo, monospace; }
+    .profile-menu-sep { height: .5px; margin: 4px 6px; background: var(--line); }
+    .profile-menu-item {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 12.5px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .profile-menu-item > span:first-child { width: 14px; height: 14px; opacity: .78; }
+    .profile-menu-item > span:nth-child(2) { flex: 1; }
+    .profile-menu-item:hover { background: var(--accent-fill); color: #fff; }
+    .profile-menu-item:hover .profile-menu-kbd { color: rgb(255 255 255 / .8); }
+    .profile-menu-kbd { color: var(--tertiary); font-size: 11px; font-family: -apple-system, sans-serif; }
+
+    /* ---------- Main Scroll Container ---------- */
+    .main {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      container-type: size;
+      container-name: page;
+    }
+
+    /* ---------- Hub Layout (SystemCleaner luminous hub stage) ---------- */
+    .hub {
+      display: flex;
+      min-height: 100%;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(18px, 3.2cqh, 30px);
+      padding: clamp(18px, 3cqh, 28px) clamp(24px, 4cqw, 40px) clamp(22px, 3.4cqh, 34px);
+      color: #fff;
+    }
+
+    /* Overview Hero */
+    .hub-hero {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(22px, 4cqw, 36px);
+    }
+    .hub-ring {
+      position: relative;
+      width: clamp(140px, 23cqh, 174px);
+      height: clamp(140px, 23cqh, 174px);
+    }
+    .hub-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .hub-ring-track { fill: none; stroke: rgb(255 255 255 / .14); stroke-width: 11; }
+    .hub-ring-arc {
+      fill: none;
+      stroke: #fff;
+      stroke-width: 11;
+      stroke-linecap: round;
+      stroke-dasharray: 477.5;
+      transition: stroke-dashoffset .6s cubic-bezier(.2, .8, .2, 1);
+      filter: drop-shadow(0 0 12px rgb(255 255 255 / .42));
+    }
+    .hub-ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .hub-ring-value { font-size: clamp(34px, 6cqh, 46px); font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .hub-ring-label { margin-top: 4px; color: rgb(255 255 255 / .74); font-size: 11.5px; font-weight: 500; }
+
+    .hub-hero-text { min-width: 0; }
+    .hub-title { font-size: clamp(24px, 4.1cqh, 32px); font-weight: 700; letter-spacing: -.028em; line-height: 1.12; }
+    .hub-lede { margin-top: 8px; max-width: 56ch; color: rgb(255 255 255 / .78); font-size: 13.5px; line-height: 1.5; }
+    .hub-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .hub-fact {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border: 1px solid rgb(255 255 255 / .16);
+      border-radius: 999px;
+      background: rgb(255 255 255 / .09);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .hub-fact > span:first-child { width: 13px; height: 13px; opacity: .88; }
+
+    .hub-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .hub-cta {
+      display: inline-flex;
+      height: 36px;
+      align-items: center;
+      gap: 8px;
+      padding: 0 18px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .12s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .hub-cta > span:first-child { width: 14px; height: 14px; }
+    .hub-cta:active { transform: scale(.97); }
+    .hub-cta:disabled { opacity: .6; cursor: default; }
+    .hub-cta-primary {
+      background: #fff;
+      color: var(--tone-b, #1d1d1f);
+      box-shadow: 0 4px 16px rgb(0 0 0 / .22);
+    }
+    .hub-cta-primary:hover { box-shadow: 0 6px 22px rgb(0 0 0 / .28); }
+    .hub-cta-ghost {
+      border-color: rgb(255 255 255 / .24);
+      background: rgb(255 255 255 / .11);
+      color: #fff;
+    }
+    .hub-cta-ghost:hover { background: rgb(255 255 255 / .18); }
+
+    /* Overview Module Cards (SystemCleaner OverviewSummary) */
+    .hub-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .hub-module {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      min-height: clamp(148px, 24cqh, 192px);
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 16px 18px;
+      border: 1px solid rgb(255 255 255 / .18);
+      border-radius: 18px;
+      background:
+        radial-gradient(90% 90% at 96% 6%, color-mix(in srgb, var(--tone-a) 36%, transparent), transparent 64%),
+        linear-gradient(155deg in oklab, color-mix(in srgb, var(--tone-bg1) 76%, transparent), color-mix(in srgb, var(--tone-bg2) 86%, transparent));
+      color: #fff;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), 0 8px 24px rgb(0 0 0 / .22);
+      transition: transform .22s cubic-bezier(.2, .8, .2, 1), border-color .18s ease, box-shadow .22s ease;
+    }
+    .hub-module:hover {
+      transform: translateY(-2px);
+      border-color: rgb(255 255 255 / .34);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .32), 0 14px 32px rgb(0 0 0 / .28);
+    }
+    .hub-module-head { display: flex; align-items: center; gap: 9px; position: relative; z-index: 1; }
+    .hub-module-tile {
+      display: grid;
+      width: 28px;
+      height: 28px;
+      place-items: center;
+      border-radius: 8px;
+      background: linear-gradient(155deg, var(--tone-a), var(--tone-b));
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .38), 0 3px 8px rgb(0 0 0 / .22);
+    }
+    .hub-module-tile > span { width: 15px; height: 15px; }
+    .hub-module-name { font-size: 13px; font-weight: 600; color: rgb(255 255 255 / .92); }
+    .hub-module-orb {
+      position: absolute;
+      right: -12px;
+      top: -12px;
+      display: grid;
+      width: 96px;
+      height: 96px;
+      place-items: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, rgb(255 255 255 / .32), color-mix(in srgb, var(--tone-a) 30%, transparent) 58%, transparent 72%);
+      color: rgb(255 255 255 / .26);
+      pointer-events: none;
+      transition: transform .4s cubic-bezier(.2, .8, .2, 1);
+    }
+    .hub-module-orb > span { width: 42px; height: 42px; }
+    .hub-module:hover .hub-module-orb { transform: rotate(-4deg) scale(1.07); }
+    .hub-module-value {
+      position: relative;
+      z-index: 1;
+      margin-top: auto;
+      padding-top: 18px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -.025em;
+      line-height: 1.15;
+    }
+    .hub-module-caption {
+      position: relative;
+      z-index: 1;
+      margin-top: 3px;
+      color: rgb(255 255 255 / .74);
+      font-size: 12px;
+    }
+    .hub-module-go {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / .14);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* ---------- Section Stage (SystemCleaner SectionHub) ---------- */
+    .hub-stage {
+      display: grid;
+      grid-template-columns: 180px minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(24px, 4cqw, 40px);
+    }
+    .hub-art {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    /* Glossy 3D orb */
+    .hub-orb {
+      position: relative;
+      display: grid;
+      width: 124px;
+      height: 124px;
+      place-items: center;
+    }
+    .hub-orb-glow {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--tone-glow) 52%, transparent), transparent 68%);
+      filter: blur(10px);
+    }
+    .hub-orb-body {
+      position: relative;
+      display: grid;
+      width: 114px;
+      height: 114px;
+      place-items: center;
+      border-radius: 50%;
+      background:
+        radial-gradient(60% 52% at 32% 22%, rgb(255 255 255 / .56), transparent 66%),
+        linear-gradient(155deg, var(--tone-a), var(--tone-b));
+      box-shadow:
+        inset 0 2px 3px rgb(255 255 255 / .48),
+        inset 0 -10px 22px rgb(0 0 0 / .28),
+        0 18px 36px rgb(0 0 0 / .34);
+    }
+    .hub-orb-icon { width: 48px; height: 48px; color: #fff; filter: drop-shadow(0 3px 8px rgb(0 0 0 / .25)); }
+
+    /* Concentric round run button (SystemCleaner signature) */
+    .hub-run { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+    .hub-run-button {
+      position: relative;
+      display: flex;
+      width: 78px;
+      height: 78px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border: 2px solid rgb(255 255 255 / .38);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 24%, rgb(255 255 255 / .32), rgb(255 255 255 / .12) 70%);
+      color: #fff;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow:
+        0 0 0 6px rgb(255 255 255 / .1),
+        0 10px 24px rgb(0 0 0 / .26);
+      transition: transform .16s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .hub-run-button > span:first-child { width: 18px; height: 18px; }
+    .hub-run-button:hover:not(:disabled) {
+      transform: scale(1.04);
+      box-shadow: 0 0 0 9px rgb(255 255 255 / .14), 0 12px 28px rgb(0 0 0 / .3);
+    }
+    .hub-run-button:active:not(:disabled) { transform: scale(.96); }
+    .hub-run-button.is-active {
+      background: #fff;
+      color: var(--tone-b);
+      border-color: #fff;
+      box-shadow: 0 0 0 8px rgb(255 255 255 / .22), 0 12px 28px rgb(0 0 0 / .28);
+    }
+    .hub-run-button:disabled { opacity: .6; cursor: default; }
+    .hub-run-caption { color: rgb(255 255 255 / .76); font-size: 11.5px; font-weight: 500; text-align: center; }
+
+    .hub-intro { min-width: 0; }
+    .hub-name { font-size: 12.5px; font-weight: 600; color: rgb(255 255 255 / .76); letter-spacing: .01em; }
+    .hub-headline { margin-top: 3px; font-size: clamp(24px, 3.8cqh, 30px); font-weight: 700; letter-spacing: -.028em; line-height: 1.15; }
+
+    /* Feature action rows */
+    .hub-features {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 14px;
+    }
+    .hub-feature {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 11px;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: rgb(255 255 255 / .06);
+      color: #fff;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .hub-feature:hover {
+      border-color: rgb(255 255 255 / .18);
+      background: rgb(255 255 255 / .12);
+    }
+    .hub-feature-icon {
+      display: grid;
+      width: 30px;
+      height: 30px;
+      flex: none;
+      place-items: center;
+      border-radius: 8px;
+      background: rgb(255 255 255 / .14);
+    }
+    .hub-feature-icon > span { width: 15px; height: 15px; }
+    .hub-feature-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .hub-feature-name { font-size: 13px; font-weight: 600; }
+    .hub-feature-desc {
+      overflow: hidden;
+      color: rgb(255 255 255 / .7);
+      font-size: 11.5px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hub-feature-metric {
+      flex: none;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / .12);
+      color: rgb(255 255 255 / .92);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .hub-feature-chevron { width: 12px; height: 12px; opacity: .55; flex: none; }
+
+    /* ---------- Frosted Glass Panels ---------- */
+    .hub-panels {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .hub-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+      padding: 15px 16px;
+      border: 1px solid rgb(255 255 255 / .16);
+      border-radius: 18px;
+      background: rgb(255 255 255 / .08);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), 0 8px 24px rgb(0 0 0 / .16);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .hub-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .hub-panel-title { font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; }
+    .hub-panel-aside { color: rgb(255 255 255 / .68); font-size: 11.5px; font-weight: 500; }
+    .panel-head-actions { display: flex; align-items: center; gap: 6px; }
+    .hub-panel-body { display: flex; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
+    .hub-panel-empty { color: rgb(255 255 255 / .66); font-size: 12px; line-height: 1.5; padding: 10px 0; }
+    .hub-panel-note { color: rgb(255 255 255 / .72); font-size: 11.5px; line-height: 1.45; }
+
+    .hub-panel-button {
+      flex: none;
+      height: 31px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--tone-b, #1d1d1f);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .hub-panel-button:disabled { opacity: .6; cursor: default; }
+    .hub-panel-link {
+      display: inline-flex;
+      flex: none;
+      height: 26px;
+      align-items: center;
+      padding: 0 10px;
+      border: 1px solid rgb(255 255 255 / .22);
+      border-radius: 999px;
+      background: rgb(255 255 255 / .1);
+      color: #fff;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .hub-panel-link:hover { background: rgb(255 255 255 / .18); }
+
+    /* Glass inputs & lists inside hub panels */
+    .glass-form-row { display: flex; align-items: center; gap: 7px; }
+    .glass-form-compact { margin-top: auto; padding-top: 6px; border-top: 1px solid rgb(255 255 255 / .1); }
+    .glass-input {
+      flex: 1;
+      min-width: 0;
+      height: 31px;
+      padding: 0 10px;
+      border: 1px solid rgb(255 255 255 / .2);
+      border-radius: 9px;
+      background: rgb(0 0 0 / .22);
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    .glass-input::placeholder { color: rgb(255 255 255 / .5); }
+    .glass-input:focus { border-color: rgb(255 255 255 / .56); background: rgb(0 0 0 / .3); }
+    .glass-input-pin { flex: 0 0 84px; }
+
+    .glass-check-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: rgb(255 255 255 / .82);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .glass-check-inline input { accent-color: #fff; }
+
+    .glass-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 31px;
+      padding: 0 10px;
+      border: 1px solid rgb(255 255 255 / .18);
+      border-radius: 9px;
+      background: rgb(0 0 0 / .2);
+    }
+    .glass-search > span { width: 13px; height: 13px; opacity: .68; }
+    .glass-search input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    .glass-search input::placeholder { color: rgb(255 255 255 / .5); }
+
+    .glass-list { display: flex; flex-direction: column; gap: 5px; }
+    .glass-list-scroll { max-height: 215px; overflow-y: auto; padding-right: 2px; }
+    .glass-list-row {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border: 1px solid rgb(255 255 255 / .08);
+      border-radius: 10px;
+      background: rgb(255 255 255 / .05);
+      color: #fff;
+      font: inherit;
+      text-align: left;
+      transition: background .14s ease, border-color .14s ease;
+    }
+    .glass-list-selectable, .tunnel-row { cursor: pointer; }
+    .glass-list-selectable:hover, .tunnel-row:hover { background: rgb(255 255 255 / .11); }
+    .glass-list-row[data-selected='true'] {
+      border-color: rgb(255 255 255 / .36);
+      background: rgb(255 255 255 / .16);
+    }
+    .glass-list-icon {
+      display: grid;
+      width: 26px;
+      height: 26px;
+      flex: none;
+      place-items: center;
+      border-radius: 7px;
+      background: rgb(255 255 255 / .14);
+    }
+    .glass-list-icon > span { width: 13px; height: 13px; }
+    .glass-list-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .glass-list-name { overflow: hidden; font-size: 12.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .glass-list-sub { overflow: hidden; color: rgb(255 255 255 / .66); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+
+    .glass-pill-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--tone-b);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .glass-dim-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgb(255 255 255 / .1);
+      color: rgb(255 255 255 / .68);
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+    .glass-icon-btn {
+      display: grid;
+      width: 26px;
+      height: 26px;
+      flex: none;
+      place-items: center;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: rgb(255 255 255 / .72);
+      cursor: pointer;
+    }
+    .glass-icon-btn > span { width: 13px; height: 13px; }
+    .glass-icon-btn:hover { background: rgb(255 255 255 / .14); color: #fff; }
+
+    .hub-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .hub-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: rgb(0 0 0 / .18);
+      border: 1px solid rgb(255 255 255 / .09);
+    }
+    .hub-stat-value { font-size: 13.5px; font-weight: 700; text-transform: capitalize; }
+    .hub-stat-label { color: rgb(255 255 255 / .66); font-size: 10.5px; }
+
+    .hub-info-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 11px;
+      background: rgb(0 0 0 / .18);
+      border: 1px solid rgb(255 255 255 / .1);
+      overflow: hidden;
+    }
+    .hub-info-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-bottom: 1px solid rgb(255 255 255 / .07);
+      font-size: 12px;
+    }
+    .hub-info-line:last-child { border-bottom: 0; }
+    .hub-info-label { color: rgb(255 255 255 / .68); }
+    .hub-info-val { font-weight: 600; text-align: right; }
+
+    /* Alert banner inside hub */
+    .glass-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1px solid rgb(255 255 255 / .24);
+      border-radius: 16px;
+      background: rgb(255 255 255 / .14);
+      backdrop-filter: blur(20px);
+    }
+    .glass-banner-tile {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: none;
+      place-items: center;
+      border-radius: 9px;
+      background: linear-gradient(155deg, #fbbf24, #d97706);
+      color: #fff;
+    }
+    .glass-banner-tile > span { width: 18px; height: 18px; }
+    .glass-banner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .glass-banner-text strong { font-size: 13px; }
+    .glass-banner-text span { color: rgb(255 255 255 / .8); font-size: 11.5px; }
+    .glass-banner-actions { display: flex; gap: 7px; flex: none; }
+    .glass-pill-white {
+      height: 29px;
+      padding: 0 13px;
+      border: 0;
+      border-radius: 999px;
+      background: #fff;
+      color: #1d1d1f;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .glass-pill-muted {
+      height: 29px;
+      padding: 0 12px;
+      border: 1px solid rgb(255 255 255 / .28);
+      border-radius: 999px;
+      background: rgb(255 255 255 / .14);
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .glass-pill-danger {
+      height: 29px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Tunnel quick launch strip */
+    .tunnel-launch-bar {
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr) minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 9px;
+      margin-top: 16px;
+      padding: 12px;
+      border: 1px solid rgb(255 255 255 / .16);
+      border-radius: 14px;
+      background: rgb(0 0 0 / .16);
+    }
+    .tunnel-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .tunnel-field > span { font-size: 11px; font-weight: 600; color: rgb(255 255 255 / .76); }
+    .tunnel-launch-btn { height: 31px; padding: 0 16px; }
+
+    /* Request badges */
+    .req-method {
+      flex: none;
+      min-width: 44px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgb(255 255 255 / .16);
+      font-family: 'SF Mono', Menlo, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .req-method[data-method='GET'] { background: rgb(52 211 153 / .25); color: #a7f3d0; }
+    .req-method[data-method='POST'] { background: rgb(96 165 250 / .28); color: #bfdbfe; }
+    .req-method[data-method='PUT'], .req-method[data-method='PATCH'] { background: rgb(251 191 36 / .28); color: #fde68a; }
+    .req-method[data-method='DELETE'] { background: rgb(248 113 113 / .28); color: #fecaca; }
+    .req-status {
+      flex: none;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-family: 'SF Mono', Menlo, monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .req-status[data-band='2xx'] { background: rgb(52 211 153 / .26); color: #a7f3d0; }
+    .req-status[data-band='3xx'] { background: rgb(96 165 250 / .26); color: #bfdbfe; }
+    .req-status[data-band='4xx'] { background: rgb(251 191 36 / .26); color: #fde68a; }
+    .req-status[data-band='5xx'] { background: rgb(248 113 113 / .28); color: #fecaca; }
+
+    /* Pairing QR box */
+    .pairing-box { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0; text-align: center; }
+    .pairing-qr {
+      width: 152px;
+      height: 152px;
+      padding: 10px;
+      border-radius: 14px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgb(0 0 0 / .24);
+    }
+    .pairing-qr svg { width: 100%; height: 100%; display: block; }
+
+    /* Remote Desk Interactive Viewer */
+    .desk-viewer-card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgb(255 255 255 / .22);
+      border-radius: 18px;
+      background: rgb(5 10 24 / .82);
+      overflow: hidden;
+      box-shadow: 0 18px 40px rgb(0 0 0 / .36);
+    }
+    .desk-viewer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgb(255 255 255 / .12);
+      background: rgb(255 255 255 / .05);
+    }
+    .desk-viewer-meta { display: flex; align-items: center; gap: 10px; }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgb(52 211 153 / .2);
+      color: #a7f3d0;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+    .desk-viewer-stat { color: rgb(255 255 255 / .68); font-size: 11.5px; font-family: 'SF Mono', Menlo, monospace; }
+    .desk-viewer-controls { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .seg-group {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 8px;
+      background: rgb(255 255 255 / .1);
+    }
+    .seg-btn {
+      padding: 4px 9px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: rgb(255 255 255 / .78);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.is-on { background: #fff; color: #0f172a; }
+    .glass-btn-sm {
+      display: inline-flex;
+      height: 28px;
+      align-items: center;
+      gap: 5px;
+      padding: 0 10px;
+      border: 1px solid rgb(255 255 255 / .22);
+      border-radius: 8px;
+      background: rgb(255 255 255 / .1);
+      color: #fff;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .glass-btn-sm > span:first-child { width: 13px; height: 13px; }
+    .desk-shortcut-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-bottom: 1px solid rgb(255 255 255 / .08);
+      background: rgb(0 0 0 / .24);
+    }
+    .desk-shortcut-label { color: rgb(255 255 255 / .56); font-size: 11px; font-weight: 600; margin-right: 4px; }
+    .kbd-btn {
+      padding: 3px 8px;
+      border: 1px solid rgb(255 255 255 / .18);
+      border-radius: 6px;
+      background: rgb(255 255 255 / .08);
+      color: #fff;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .kbd-btn:hover { background: rgb(255 255 255 / .18); }
+    .desk-canvas-stage {
+      position: relative;
+      display: grid;
+      min-height: 360px;
+      max-height: 56vh;
+      place-items: center;
+      background: #050812;
+      outline: none;
+    }
+    .desk-frame-img { max-width: 100%; max-height: 56vh; object-fit: contain; display: block; }
+    .desk-canvas-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; color: rgb(255 255 255 / .62); font-size: 13px; }
+    .desk-canvas-empty > span:first-child { width: 32px; height: 32px; opacity: .65; }
+
+    /* ---------- Native macOS Settings Page ---------- */
+    .settings-page {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 28px 40px;
+    }
+    .settings-page-head { margin-bottom: 20px; }
+    .main-title { font-size: 24px; font-weight: 700; letter-spacing: -.025em; }
+    .main-subtitle { margin-top: 3px; color: var(--secondary); font-size: 13px; }
+    .settings-stack { display: flex; flex-direction: column; gap: 18px; }
+    .settings-val { color: var(--secondary); font-size: 12.5px; }
+    .mac-select {
+      height: 28px;
+      padding: 0 8px;
+      border: .5px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12.5px;
+    }
+    .mac-btn {
+      height: 28px;
+      padding: 0 12px;
+      border: .5px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .mac-btn-danger {
+      border-color: color-mix(in srgb, var(--red) 30%, transparent);
+      background: color-mix(in srgb, var(--red) 10%, transparent);
+      color: var(--red);
+    }
+
+    /* ---------- Compact Menu Bar Popover (?compact=1) ---------- */
+    .compact-shell {
+      display: flex;
       width: 100vw;
       height: 100vh;
-      padding: 14px 16px;
+      flex-direction: column;
       background: var(--app-bg);
-      overflow-y: auto;
+      color: var(--ink);
     }
-    .power-btn.compact-power { width: 92px; height: 92px; }
+    .compact-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 18px 18px;
+      background: linear-gradient(155deg in oklab, #2a62d6, #12327f 60%, #071842);
+      color: #fff;
+    }
+    .compact-hero[data-connected='true'] {
+      background: linear-gradient(155deg in oklab, #1f8a52, #0d4e2d 60%, #042415);
+    }
+    .compact-top { display: flex; width: 100%; justify-content: space-between; font-size: 12px; font-weight: 600; opacity: .88; }
+    .compact-orb-btn {
+      display: flex;
+      width: 84px;
+      height: 84px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border: 2px solid rgb(255 255 255 / .4);
+      border-radius: 50%;
+      background: rgb(255 255 255 / .16);
+      color: #fff;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 0 6px rgb(255 255 255 / .1);
+    }
+    .compact-orb-btn > span:first-child { width: 22px; height: 22px; }
+    .compact-orb-btn.is-active { background: #fff; color: #0f7a3c; }
+    .compact-region-line { font-size: 12px; opacity: .84; }
+    .compact-body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 14px 16px; }
+    .compact-field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--secondary); font-weight: 600; }
+    .compact-desk-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border: .5px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .compact-desk-row > strong { flex: 1; text-align: right; }
+    .compact-desk-row > span:first-child, .compact-desk-row > span:last-child { width: 14px; height: 14px; color: var(--secondary); }
+    .compact-foot { margin-top: auto; text-align: center; }
+    .compact-link {
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ---------- Toast ---------- */
+    .toast-area {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 90;
+      pointer-events: none;
+    }
+    .toast-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border: .5px solid rgb(255 255 255 / .22);
+      border-radius: 10px;
+      background: rgb(20 22 28 / .9);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .32);
+      backdrop-filter: blur(20px);
+    }
+    .toast-pill > span:first-child { width: 14px; height: 14px; color: #34d399; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 900px) {
+      .hub-panels, .hub-summary { grid-template-columns: 1fr; }
+      .hub-stage, .hub-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .hub-facts, .hub-actions { justify-content: center; }
+      .tunnel-launch-bar { grid-template-columns: 1fr 1fr; }
+    }
   </style>
 </head>
 <body>
+  <CompactPopover />
+
+  <div class="app-chrome" :show="!isCompact()">
+    <div
+      class="app-body"
+      :data-tone="activeTone()"
+      :data-toned="activeTab() !== 'settings' ? 'true' : null"
+    >
+      <AppRail />
+      <div class="app-column">
+        <AppTopNav />
+        <main class="main" data-stx-content>
+          <OverviewHub />
+          <DeskHub />
+          <VpnHub />
+          <TunnelsHub />
+          <SettingsSheet />
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-area" :show="Boolean(toastMessage())" aria-live="polite">
+    <div class="toast-pill">
+      <span class="i-f7-checkmark-circle-fill" aria-hidden="true"></span>
+      <span :text="toastMessage()"></span>
+    </div>
+  </div>
+
   <script client>
-    const compact = state(typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('compact'))
-    const activeTab = state('desk')
-    const toast = state('')
+    const APPEARANCE_KEY = 'buddyvpn-appearance'
+    const REGION_KEY = 'buddyvpn-region'
+    const TAB_META = {
+      overview: { title: 'Overview', tone: 'overview' },
+      desk: { title: 'Remote Desk', tone: 'desk' },
+      vpn: { title: 'WireGuard VPN', tone: 'vpn' },
+      tunnels: { title: 'Local Tunnels', tone: 'tunnels' },
+      settings: { title: 'Settings', tone: '' },
+    }
+
+    const searchParams = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
+    const isCompact = state(searchParams.has('compact'))
+    const initialTab = ['overview', 'desk', 'vpn', 'tunnels', 'settings'].includes(searchParams.get('tab') || '')
+      ? (searchParams.get('tab') || 'overview')
+      : 'overview'
+
+    const activeTab = state(initialTab)
+    const navHistory = state([initialTab])
+    const navIndex = state(0)
+    const sidebarCollapsed = state(false)
+    const cmdHeld = state(false)
+    const profileMenuOpen = state(false)
+    const toastMessage = state('')
     let toastTimer = null
 
-    function notifyToast(msg) {
-      toast.set(msg)
-      if (toastTimer) clearTimeout(toastTimer)
-      toastTimer = setTimeout(() => toast.set(''), 2600)
-    }
-
-    async function post(url, payload) {
+    // Appearance mode ('light' | 'dark' | 'auto')
+    function readStoredAppearance() {
       try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload || {}),
-        })
-        const data = await res.json().catch(() => null)
-        return data || { success: false, error: 'The agent gave no answer' }
+        const raw = JSON.parse(localStorage.getItem(APPEARANCE_KEY) || '{}')
+        if (raw.colorMode === 'light' || raw.colorMode === 'dark')
+          return raw.colorMode
       }
-      catch (err) {
-        return { success: false, error: err?.message || 'Network error' }
-      }
+      catch {}
+      return 'auto'
     }
+    const appearanceMode = state(readStoredAppearance())
 
-    async function copyText(text, label) {
-      if (!text) return
+    function applyAppearance(mode) {
+      const normalized = mode === 'light' || mode === 'dark' ? mode : 'auto'
+      appearanceMode.set(normalized)
+      const stored = normalized === 'auto' ? 'system' : normalized
       try {
-        if (window.craft?.clipboard?.writeText)
-          await window.craft.clipboard.writeText(text)
-        else if (navigator.clipboard?.writeText)
-          await navigator.clipboard.writeText(text)
-        notifyToast(label ? `Copied ${label}` : 'Copied to clipboard')
+        const existing = JSON.parse(localStorage.getItem(APPEARANCE_KEY) || '{}')
+        localStorage.setItem(APPEARANCE_KEY, JSON.stringify({ ...existing, colorMode: stored }))
       }
-      catch {
-        notifyToast('Could not copy to clipboard')
+      catch {}
+      const prefersDark = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches
+      const isDark = normalized === 'dark' || (normalized === 'auto' && prefersDark)
+      if (typeof document !== 'undefined') {
+        document.documentElement.classList.toggle('dark', isDark)
+        document.documentElement.setAttribute('data-color-mode', stored)
       }
     }
 
-    // ── VPN State ───────────────────────────────────────────────────────
-    const vpnStatus = state(null)
+    // VPN state
+    const vpnConnected = state(false)
     const vpnPhase = state('')
+    const vpnRegions = state([])
+    const selectedRegion = state((() => {
+      try { return localStorage.getItem(REGION_KEY) || 'us-west' }
+      catch { return 'us-west' }
+    })())
+    const vpnUptime = state(0)
+    const vpnCoordinator = state({ reachable: true, message: null, detail: null })
+    const vpnIdentity = state(null)
+    const vpnCore = state(null)
+    const vpnNeedsPassword = state(false)
+    const vpnLocation = state(null)
     const vpnError = state('')
-    const vpnRegion = state(null)
-    const vpnConnectedSince = state(null)
-    const vpnClockTick = state(0)
-    const vpnEgress = state(null)
-    const vpnConfig = state(null)
-    const pairingState = state(null)
+    const regionQuery = state('')
     const pairingOpen = state(false)
-    let autoConnectDone = false
+    const pairingData = state(null)
+    const pairingError = state('')
 
-    const vpnRegions = derived(() => (vpnStatus()?.regions) || [])
-    const vpnConnected = derived(() => Boolean(vpnStatus()?.managedPid))
-    const vpnCoordinator = derived(() => (vpnStatus()?.coordinator) || { reachable: true, message: null, detail: null })
-    const vpnForgotten = derived(() => vpnConnected() && vpnCoordinator().reachable === false)
-    const vpnCoreReady = derived(() => Boolean(vpnStatus()?.core?.available && vpnStatus()?.core?.healthy))
-    const vpnCurrentRegion = derived(() => vpnRegions().find(r => r.id === vpnRegion()) || vpnRegions()[0] || null)
+    // Settings state
+    const settingsState = state({
+      launchAtLogin: false,
+      autoConnect: false,
+      killSwitch: false,
+      showLocation: true,
+      dns: 'cloudflare',
+    })
+    const dnsChoices = state([
+      { id: 'cloudflare', label: 'Cloudflare (1.1.1.1)' },
+      { id: 'quad9', label: 'Quad9 (9.9.9.9)' },
+      { id: 'system', label: 'System DNS' },
+    ])
+    const versions = state({ app: '', cli: '' })
+    const helperMeta = state({ present: false, ready: false })
 
-    const vpnBlocker = derived(() => {
-      const s = vpnStatus()
-      if (!s) return { short: 'Checking…', detail: 'Reading this Mac’s VPN state…' }
-      if (!s.supported) return { short: 'Not supported here', detail: 'Full-tunnel WireGuard requires macOS.' }
-      if (!vpnCoreReady()) return { short: 'VPN core needs attention', detail: s.core?.detail || 'The native libltvpn core is not healthy.' }
-      const here = vpnCurrentRegion()
-      if (!here) return { short: 'No locations', detail: 'No locations are configured.' }
-      if (!here.configured) return { short: `No server in ${here.country} yet`, detail: `Deploy one: bun run deploy:vpn --region ${here.id}` }
-      return null
+    // Local Tunnels state
+    const tunnelsList = state([])
+    const selectedTunnelId = state('')
+    const selectedTunnelRequests = state([])
+    const tunnelPortInput = state('3000')
+    const tunnelSubdomainInput = state('')
+    const tunnelHostInput = state('localtunnel.dev')
+    const tunnelBusy = state(false)
+
+    // Remote Desk state
+    const deskSnapshot = state(null)
+    const deskBusy = state(false)
+    const deskFrameUrl = state('')
+    const deskTargetInput = state('')
+    const deskPinInput = state('')
+    const deskViewOnly = state(false)
+    const addrNameInput = state('')
+    const addrIdInput = state('')
+    const newPinInput = state('')
+    const deskRelayInput = state('')
+
+    function showToast(msg) {
+      toastMessage.set(msg)
+      if (toastTimer)
+        clearTimeout(toastTimer)
+      toastTimer = setTimeout(() => toastMessage.set(''), 2600)
+    }
+
+    async function api(endpoint, payload = {}) {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      return await res.json()
+    }
+
+    function formatDeskCode(id) {
+      const digits = String(id || '').replace(/\D/g, '')
+      if (digits.length === 9)
+        return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6, 9)}`
+      return digits || '--- --- ---'
+    }
+
+    // Derived UI helpers
+    const activeTone = derived(() => TAB_META[activeTab()]?.tone || '')
+    const activeTitle = derived(() => TAB_META[activeTab()]?.title || 'Overview')
+    const canGoBack = derived(() => navIndex() > 0)
+    const canGoForward = derived(() => navIndex() < navHistory().length - 1)
+
+    const deskFormattedId = derived(() => deskSnapshot()?.formattedDeskId || formatDeskCode(deskSnapshot()?.deskId || ''))
+    const deskDefaultPerms = derived(() => deskSnapshot()?.defaultPermissions || { control: true, clipboard: true, fileTransfer: true, audio: false })
+    const deskPermissions = derived(() => deskSnapshot()?.systemPermissions || { screenRecording: false, accessibility: false })
+    const deskHosting = derived(() => Boolean(deskSnapshot()?.hosting))
+    const deskSession = derived(() => deskSnapshot()?.session || null)
+    const deskSessionActive = derived(() => {
+      const st = deskSession()?.state
+      return st === 'connected' || st === 'view-only' || st === 'connecting' || st === 'awaiting-approval'
+    })
+    const deskActive = derived(() => deskHosting() || deskSessionActive())
+    const deskPendingIncoming = derived(() => deskSnapshot()?.incomingRequest || null)
+    const deskAddressBook = derived(() => deskSnapshot()?.addressBook || [])
+    const deskHasPin = derived(() => Boolean(deskSnapshot()?.hasUnattendedPin))
+    const deskDefaultQuality = derived(() => deskSnapshot()?.quality || 'balanced')
+    const deskSessionQuality = derived(() => deskSession()?.quality || deskDefaultQuality())
+    const machineName = derived(() => deskSnapshot()?.alias || 'This Mac')
+    const deskRelaySummary = derived(() => {
+      const relay = deskSnapshot()?.relayUrl || deskSnapshot()?.localRelayUrl || 'ws://127.0.0.1:4443/desk/ws'
+      return deskHosting() ? `Hosting on ${relay}` : `Relay: ${relay}`
+    })
+    const deskViewerStats = derived(() => {
+      const s = deskSession()
+      if (!s) return ''
+      const parts = []
+      if (s.frameWidth && s.frameHeight) parts.push(`${s.frameWidth}x${s.frameHeight}`)
+      if (s.fps) parts.push(`${s.fps} fps`)
+      if (s.latencyMs != null) parts.push(`${s.latencyMs} ms`)
+      return parts.join(' · ') || s.state || 'Connected'
     })
 
-    const vpnStatusLabel = derived(() => {
-      if (vpnError()) return 'Something went wrong'
-      if (vpnPhase() === 'connecting') return 'Connecting…'
-      if (vpnPhase() === 'disconnecting') return 'Disconnecting…'
-      if (vpnConnected()) return 'Connected'
-      if (!vpnStatus()) return 'Checking…'
-      return 'Not connected'
+    const runningTunnelsCount = derived(() => tunnelsList().filter(t => t.state === 'connected').length)
+    const configuredRegionCount = derived(() => vpnRegions().filter(r => r.configured).length)
+    const currentRegionShort = derived(() => {
+      const hit = vpnRegions().find(r => r.id === selectedRegion())
+      return hit ? hit.country : selectedRegion()
+    })
+    const currentRegionLabel = derived(() => {
+      const hit = vpnRegions().find(r => r.id === selectedRegion())
+      return hit ? (hit.city ? `${hit.country} (${hit.city})` : hit.country) : selectedRegion()
+    })
+    const filteredRegions = derived(() => {
+      const q = regionQuery().trim().toLowerCase()
+      const list = vpnRegions()
+      if (!q) return list
+      return list.filter(r => `${r.country} ${r.city || ''} ${r.id}`.toLowerCase().includes(q))
+    })
+    const vpnCoordinatorUnreachable = derived(() => vpnConnected() && vpnCoordinator()?.reachable === false)
+    const vpnTimerText = derived(() => {
+      const total = Math.max(0, Math.floor(vpnUptime() || 0))
+      const h = String(Math.floor(total / 3600)).padStart(2, '0')
+      const m = String(Math.floor((total % 3600) / 60)).padStart(2, '0')
+      const s = String(total % 60).padStart(2, '0')
+      return `${h}:${m}:${s}`
+    })
+    const vpnHeadline = derived(() => {
+      if (vpnPhase() === 'connecting') return 'Establishing WireGuard tunnel...'
+      if (vpnPhase() === 'disconnecting') return 'Closing WireGuard tunnel...'
+      if (vpnCoordinatorUnreachable()) return 'Tunnel stalled'
+      if (vpnConnected()) return `Protected via ${currentRegionLabel()}`
+      return 'Ready to connect'
+    })
+    const vpnLede = derived(() => {
+      if (vpnConnected())
+        return 'All traffic is routed through your WireGuard exit node with local DNS protection.'
+      return 'Route this Mac through your own WireGuard exit servers with optional kill switch and mobile QR pairing.'
+    })
+    const vpnPublicKeyShort = derived(() => {
+      const pub = vpnIdentity()?.publicKey
+      if (!pub) return 'Generated on first connect'
+      return `${pub.slice(0, 14)}...${pub.slice(-8)}`
+    })
+    const vpnLocationLabel = derived(() => {
+      if (!settingsState().showLocation) return 'Hidden in settings'
+      const loc = vpnLocation()
+      if (!loc) return 'Not queried'
+      return [loc.city, loc.country, loc.ip].filter(Boolean).join(' · ')
+    })
+    const vpnCoreStatus = derived(() => {
+      const c = vpnCore()
+      if (!c) return 'Checking...'
+      return c.available ? (c.version || 'Native Zig core ready') : 'Install core'
+    })
+    const dnsLabel = derived(() => {
+      const id = settingsState().dns || 'cloudflare'
+      const hit = dnsChoices().find(c => c.id === id)
+      return hit ? hit.label.split(' ')[0] : id
     })
 
-    const vpnClockText = derived(() => {
-      void vpnClockTick()
-      if (!vpnConnected() || vpnConnectedSince() === null) return ''
-      const total = Math.max(0, Math.floor((Date.now() - vpnConnectedSince()) / 1000))
-      const pad = n => String(n).padStart(2, '0')
-      return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`
+    const activeChannelCount = derived(() => (deskActive() ? 1 : 0) + (vpnConnected() ? 1 : 0) + (runningTunnelsCount() > 0 ? 1 : 0))
+    const anyChannelLive = derived(() => activeChannelCount() > 0)
+    const overviewRingStyle = derived(() => {
+      const circ = 477.5
+      const ratio = Math.max(0.14, activeChannelCount() / 3)
+      return `stroke-dashoffset: ${(circ * (1 - ratio)).toFixed(1)}`
+    })
+    const overviewHeadline = derived(() => {
+      const n = activeChannelCount()
+      if (n === 0) return 'Everything on this Mac is ready'
+      if (n === 3) return 'Desk, VPN, and tunnels are active'
+      const parts = []
+      if (deskActive()) parts.push('Remote Desk')
+      if (vpnConnected()) parts.push('WireGuard VPN')
+      if (runningTunnelsCount() > 0) parts.push(`${runningTunnelsCount()} live ${runningTunnelsCount() === 1 ? 'tunnel' : 'tunnels'}`)
+      return `${parts.join(' and ')} active`
+    })
+    const overviewLede = derived(() => {
+      return 'Control remote Macs, route traffic through your own WireGuard nodes, and expose local ports over HTTPS from one local-first app.'
+    })
+    const deskSummaryCaption = derived(() => {
+      if (deskSessionActive()) return `Connected to ${deskSession()?.remoteName || deskSession()?.remoteDeskId}`
+      if (deskHosting()) return `Accepting connections · ${deskHasPin() ? 'PIN enabled' : 'Approval required'}`
+      return `${deskAddressBook().length} saved desks · Click to share or connect`
+    })
+    const tunnelsSummaryCaption = derived(() => {
+      if (runningTunnelsCount() > 0) {
+        const first = tunnelsList().find(t => t.state === 'connected')
+        return first?.url ? first.url.replace(/^https?:\/\//, '') : 'Forwarding local traffic'
+      }
+      return 'Expose localhost ports with request replay'
     })
 
-    const vpnCaption = derived(() => {
-      if (vpnError()) return vpnError()
-      if (vpnPhase()) return vpnStatus()?.needsPassword === false ? 'Starting the tunnel…' : 'Waiting for authorization…'
-      const here = vpnCurrentRegion()
-      if (vpnConnected()) return here ? `Your traffic leaves from ${here.city}` : 'Encrypted full tunnel active'
-      const blk = vpnBlocker()
-      if (blk) return blk.short
-      return here ? `Click to connect to ${here.country}` : ''
-    })
+    // Navigation & chrome actions
+    function selectTab(tab, pushHistory = true) {
+      if (!TAB_META[tab] || tab === activeTab()) return
+      activeTab.set(tab)
+      profileMenuOpen.set(false)
+      if (pushHistory) {
+        const next = navHistory().slice(0, navIndex() + 1)
+        next.push(tab)
+        navHistory.set(next)
+        navIndex.set(next.length - 1)
+      }
+    }
+    function goBack() {
+      if (!canGoBack()) return
+      const nextIdx = navIndex() - 1
+      navIndex.set(nextIdx)
+      activeTab.set(navHistory()[nextIdx])
+    }
+    function goForward() {
+      if (!canGoForward()) return
+      const nextIdx = navIndex() + 1
+      navIndex.set(nextIdx)
+      activeTab.set(navHistory()[nextIdx])
+    }
+    function toggleSidebar() {
+      const next = !sidebarCollapsed()
+      sidebarCollapsed.set(next)
+      if (typeof document !== 'undefined')
+        document.documentElement.toggleAttribute('data-sidebar-collapsed', next)
+    }
+    function toggleProfileMenu() { profileMenuOpen.update(v => !v) }
+    function closeProfileMenu() { profileMenuOpen.set(false) }
+
+    function copyText(text, label = 'Copied to clipboard') {
+      if (!text) return
+      if (navigator.clipboard?.writeText)
+        navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => showToast(label))
+      else
+        showToast(label)
+    }
+    function copyDeskId() { copyText(deskFormattedId(), `Desk ID ${deskFormattedId()} copied`) }
+    function copyVpnPublicKey() {
+      const pub = vpnIdentity()?.publicKey
+      if (!pub) {
+        showToast('Connect once to generate a WireGuard key')
+        return
+      }
+      copyText(pub, 'WireGuard public key copied')
+    }
+
+    function openMainWindow() {
+      const craft = globalThis.craft
+      if (craft?.window?.show)
+        craft.window.show()
+      else if (typeof window !== 'undefined')
+        window.open('/', '_blank')
+    }
 
     function publishTrayStatus() {
       if (typeof window === 'undefined') return
@@ -535,1218 +1858,572 @@
         detail: {
           connected: vpnConnected(),
           phase: vpnPhase(),
-          forgotten: vpnForgotten(),
-          regionId: vpnRegion(),
-          regions: vpnRegions().map(r => ({ id: r.id, country: r.country, configured: r.configured })),
+          forgotten: vpnCoordinatorUnreachable(),
+          regionId: selectedRegion(),
+          regions: vpnRegions(),
         },
       }))
     }
 
-    async function refreshEgress() {
-      const data = await post('/api/location')
-      vpnEgress.set(data?.success ? (data.location || null) : null)
-    }
-
-    async function loadSettings() {
-      const data = await post('/api/settings')
-      if (data?.success) vpnConfig.set(data)
-    }
-
-    async function refreshVpn(force) {
-      const data = await post('/api/status', { refresh: force === true })
-      if (!data?.success) {
-        vpnError.set(data?.error || 'Could not read VPN status')
+    // Data loaders
+    async function refreshVpnStatus(force = false) {
+      try {
+        const data = await api('/api/status', { refresh: force })
+        if (!data?.success) return
+        vpnConnected.set(Boolean(data.connected))
+        vpnRegions.set(Array.isArray(data.regions) ? data.regions : [])
+        vpnCoordinator.set(data.coordinator || { reachable: true, message: null, detail: null })
+        vpnIdentity.set(data.identity || null)
+        vpnCore.set(data.core || null)
+        vpnNeedsPassword.set(Boolean(data.needsPassword))
+        if (typeof data.uptimeSeconds === 'number')
+          vpnUptime.set(data.uptimeSeconds)
+        else if (!data.connected)
+          vpnUptime.set(0)
+        if (data.defaultRegion && !selectedRegion())
+          selectedRegion.set(data.defaultRegion)
         publishTrayStatus()
-        return
       }
-      vpnError.set('')
-      const wasConnected = vpnConnected()
-      vpnStatus.set(data)
+      catch {}
+    }
 
-      if (vpnRegion() === null) {
-        let saved = null
-        try { saved = localStorage.getItem('buddyvpn.region') } catch {}
-        vpnRegion.set(saved || vpnConfig()?.settings?.defaultRegion || data.defaultRegion || data.regions?.[0]?.id || null)
+    async function refreshLocation() {
+      try {
+        const data = await api('/api/location')
+        if (data?.success)
+          vpnLocation.set(data.location || null)
       }
+      catch {}
+    }
 
-      if (data.managedPid) {
-        const age = typeof data.uptimeSeconds === 'number' ? data.uptimeSeconds : 0
-        if (!wasConnected || vpnConnectedSince() === null)
-          vpnConnectedSince.set(Date.now() - age * 1000)
+    async function refreshSettings() {
+      try {
+        const data = await api('/api/settings')
+        if (!data?.success) return
+        settingsState.set(data.settings || settingsState())
+        if (Array.isArray(data.dnsChoices))
+          dnsChoices.set(data.dnsChoices)
+        if (data.versions)
+          versions.set(data.versions)
+        helperMeta.set({ present: Boolean(data.helperPresent), ready: Boolean(data.helperReady) })
       }
-      else {
-        vpnConnectedSince.set(null)
-      }
-
-      publishTrayStatus()
-      if (wasConnected !== Boolean(data.managedPid))
-        void refreshEgress()
-
-      if (!autoConnectDone && vpnConfig()?.settings?.autoConnect) {
-        autoConnectDone = true
-        const here = vpnCurrentRegion()
-        if (!vpnConnected() && !vpnPhase() && vpnCoreReady() && here?.configured)
-          void toggleVpn()
-      }
-    }
-
-    async function toggleVpn() {
-      if (vpnPhase()) return
-      if (!vpnConnected() && vpnBlocker()) return
-      const goingUp = !vpnConnected()
-      vpnPhase.set(goingUp ? 'connecting' : 'disconnecting')
-      vpnError.set('')
-      publishTrayStatus()
-      const res = await post(goingUp ? '/api/connect' : '/api/disconnect', goingUp ? { region: vpnRegion() } : {})
-      vpnPhase.set('')
-      if (!res.success && res.error !== 'Cancelled')
-        vpnError.set(res.error || 'Could not change the connection')
-      await refreshVpn(false)
-    }
-
-    function chooseVpnRegion(id) {
-      if (vpnConnected() || vpnPhase()) return
-      vpnRegion.set(id)
-      try { localStorage.setItem('buddyvpn.region', id) } catch {}
-      publishTrayStatus()
-    }
-
-    async function saveVpnSetting(patch) {
-      const data = await post('/api/settings/update', patch)
-      if (data?.success) vpnConfig.set(data)
-      await refreshEgress()
-    }
-
-    async function togglePairingQr() {
-      if (pairingOpen()) {
-        pairingOpen.set(false)
-        pairingState.set(null)
-        return
-      }
-      const here = vpnCurrentRegion()
-      if (!here) return
-      const data = await post('/api/pairing', { region: here.id })
-      pairingState.set(data)
-      pairingOpen.set(true)
-    }
-
-    async function removeHelper() {
-      const data = await post('/api/helper/uninstall')
-      if (data?.success) vpnConfig.set(data)
-      notifyToast('Privileged helper removed')
-    }
-
-    // ── Local Tunnels (ngrok-style) State ───────────────────────────────
-    const tunnels = state([])
-    const selectedTunnelId = state('')
-    const tunnelRequests = state([])
-    const tunnelFilter = state('')
-    const tunnelQrId = state('')
-    const tunnelBusy = state(false)
-    const tunnelError = state('')
-    const newTunnelPort = state('3000')
-    const newTunnelHost = state('localhost')
-    const newTunnelSubdomain = state('')
-    const newTunnelServer = state('api.localtunnel.dev')
-
-    const selectedTunnel = derived(() => tunnels().find(t => t.id === selectedTunnelId()) || tunnels()[0] || null)
-    const filteredTunnelRequests = derived(() => {
-      const q = tunnelFilter().trim().toLowerCase()
-      if (!q) return tunnelRequests()
-      return tunnelRequests().filter(r =>
-        r.path.toLowerCase().includes(q)
-        || r.method.toLowerCase().includes(q)
-        || String(r.status).includes(q),
-      )
-    })
-
-    async function refreshTunnels() {
-      const data = await post('/api/tunnels')
-      if (!data?.success) return
-      tunnels.set(data.tunnels || [])
-      const current = selectedTunnel()
-      if (current) {
-        if (!selectedTunnelId()) selectedTunnelId.set(current.id)
-        const reqRes = await post('/api/tunnels/requests', { id: current.id })
-        if (reqRes?.success) tunnelRequests.set(reqRes.requests || [])
-      }
-      else {
-        tunnelRequests.set([])
-      }
-    }
-
-    async function startNewTunnel() {
-      if (tunnelBusy()) return
-      tunnelBusy.set(true)
-      tunnelError.set('')
-      const res = await post('/api/tunnels/start', {
-        localPort: Number.parseInt(newTunnelPort(), 10) || 3000,
-        localHost: newTunnelHost(),
-        subdomain: newTunnelSubdomain(),
-        server: newTunnelServer(),
-      })
-      tunnelBusy.set(false)
-      if (!res.success) {
-        tunnelError.set(res.error || 'Could not start tunnel')
-        return
-      }
-      tunnels.set(res.tunnels || [])
-      if (res.tunnel?.id) selectedTunnelId.set(res.tunnel.id)
-      newTunnelSubdomain.set('')
-      notifyToast(`Tunnel active: ${res.tunnel?.url}`)
-    }
-
-    async function stopTunnel(id) {
-      const res = await post('/api/tunnels/stop', { id })
-      if (res?.tunnels) tunnels.set(res.tunnels)
-      if (selectedTunnelId() === id) selectedTunnelId.set('')
-      if (tunnelQrId() === id) tunnelQrId.set('')
-      notifyToast('Tunnel stopped')
-    }
-
-    async function selectTunnel(id) {
-      selectedTunnelId.set(id)
-      const res = await post('/api/tunnels/requests', { id })
-      if (res?.success) tunnelRequests.set(res.requests || [])
-    }
-
-    async function clearTunnelLogs() {
-      const cur = selectedTunnel()
-      if (!cur) return
-      await post('/api/tunnels/requests/clear', { id: cur.id })
-      tunnelRequests.set([])
-    }
-
-    async function replayTunnelReq(requestId) {
-      const cur = selectedTunnel()
-      if (!cur) return
-      const res = await post('/api/tunnels/replay', { id: cur.id, requestId })
-      if (res?.success) {
-        tunnelRequests.set(res.requests || [])
-        notifyToast(`Replayed → HTTP ${res.status}`)
-      }
-      else {
-        notifyToast(res?.error || 'Replay failed')
-      }
-    }
-
-    // ── Remote Desk (AnyDesk-style) State ───────────────────────────────
-    const desk = state(null)
-    const deskFrame = state(null)
-    const deskTargetId = state('')
-    const deskTargetPin = state('')
-    const deskViewOnly = state(false)
-    const deskBusy = state(false)
-    const deskError = state('')
-    const deskFitActual = state(false)
-    const deskSearch = state('')
-    const addDeskOpen = state(false)
-    const newDeskId = state('')
-    const newDeskAlias = state('')
-    const newDeskOs = state('macOS')
-    const newDeskNotes = state('')
-    const pinInput = state('')
-    const aliasInput = state('')
-    const relayInput = state('')
-
-    const deskSession = derived(() => desk()?.session || { state: 'idle', permissions: { control: true, clipboard: true, fileTransfer: true } })
-    const deskInSession = derived(() => deskSession().state !== 'idle')
-    const filteredAddressBook = derived(() => {
-      const list = desk()?.addressBook || []
-      const q = deskSearch().trim().toLowerCase()
-      const matched = q
-        ? list.filter(item =>
-            item.alias.toLowerCase().includes(q)
-            || item.id.includes(q.replace(/\s+/g, ''))
-            || (item.notes || '').toLowerCase().includes(q),
-          )
-        : list
-      return [...matched].sort((a, b) => Number(Boolean(b.favorite)) - Number(Boolean(a.favorite)))
-    })
-
-    function formatId(raw) {
-      const digits = String(raw || '').replace(/\D+/g, '')
-      if (digits.length !== 9) return raw || '--- --- ---'
-      return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6, 9)}`
+      catch {}
     }
 
     async function refreshDesk() {
-      const res = await post('/api/desk/status')
-      if (!res?.success || !res.desk) return
-      desk.set(res.desk)
-      if (!aliasInput() && res.desk.alias) aliasInput.set(res.desk.alias)
-      if (relayInput() === '' && res.desk.relayUrl) relayInput.set(res.desk.relayUrl)
+      try {
+        const data = await api('/api/desk/status')
+        if (!data?.success || !data.desk) return
+        deskSnapshot.set(data.desk)
+        if (!deskRelayInput() && data.desk.relayUrl)
+          deskRelayInput.set(data.desk.relayUrl)
+      }
+      catch {}
     }
 
     async function pollDeskFrame() {
-      if (deskSession().direction !== 'outgoing') return
-      if (deskSession().state !== 'connected' && deskSession().state !== 'view-only') return
-      const res = await post('/api/desk/frame')
-      if (res?.success) {
-        if (res.frame) deskFrame.set(res.frame)
-        if (res.session && desk()) desk.set({ ...desk(), session: res.session })
+      if (!deskSessionActive()) {
+        deskFrameUrl.set('')
+        return
+      }
+      try {
+        const data = await api('/api/desk/frame')
+        if (data?.frame?.dataUrl)
+          deskFrameUrl.set(data.frame.dataUrl)
+        else if (data?.frame?.base64)
+          deskFrameUrl.set(`data:${data.frame.mime || 'image/jpeg'};base64,${data.frame.base64}`)
+      }
+      catch {}
+    }
+
+    async function refreshTunnels() {
+      try {
+        const data = await api('/api/tunnels')
+        if (!data?.success) return
+        const list = Array.isArray(data.tunnels) ? data.tunnels : []
+        tunnelsList.set(list)
+        if (!selectedTunnelId() && list.length > 0)
+          selectedTunnelId.set(list[0].id)
+        else if (selectedTunnelId() && !list.some(t => t.id === selectedTunnelId()))
+          selectedTunnelId.set(list[0]?.id || '')
+        if (selectedTunnelId())
+          await refreshSelectedTunnelRequests()
+      }
+      catch {}
+    }
+
+    async function refreshSelectedTunnelRequests() {
+      const id = selectedTunnelId()
+      if (!id) {
+        selectedTunnelRequests.set([])
+        return
+      }
+      try {
+        const data = await api('/api/tunnels/requests', { id })
+        if (data?.success && Array.isArray(data.requests))
+          selectedTunnelRequests.set(data.requests)
+      }
+      catch {}
+    }
+
+    // VPN actions
+    async function toggleVpn() {
+      if (vpnPhase()) return
+      vpnError.set('')
+      if (vpnConnected()) {
+        vpnPhase.set('disconnecting')
+        publishTrayStatus()
+        try {
+          const res = await api('/api/disconnect')
+          if (!res.success && res.error) vpnError.set(res.error)
+          else showToast('WireGuard VPN disconnected')
+        }
+        finally {
+          vpnPhase.set('')
+          await refreshVpnStatus(true)
+          await refreshLocation()
+        }
+      }
+      else {
+        vpnPhase.set('connecting')
+        publishTrayStatus()
+        try {
+          const res = await api('/api/connect', { region: selectedRegion() })
+          if (!res.success && res.error) vpnError.set(res.error)
+          else showToast(`Connected to ${currentRegionLabel()}`)
+        }
+        finally {
+          vpnPhase.set('')
+          await refreshVpnStatus(true)
+          await refreshLocation()
+        }
       }
     }
 
+    async function chooseRegion(regionId) {
+      selectedRegion.set(regionId)
+      try { localStorage.setItem(REGION_KEY, regionId) }
+      catch {}
+      publishTrayStatus()
+      if (pairingOpen())
+        await loadPairingQr(regionId)
+      if (vpnConnected()) {
+        await toggleVpn()
+        await toggleVpn()
+      }
+    }
+
+    async function loadPairingQr(regionId) {
+      pairingError.set('')
+      const data = await api('/api/pairing', { region: regionId || selectedRegion() })
+      if (data?.success) {
+        pairingData.set(data)
+      }
+      else {
+        pairingData.set(null)
+        pairingError.set(data?.error || 'Deploy a VPN exit server in this region first.')
+      }
+    }
+
+    async function togglePairingModal() {
+      const next = !pairingOpen()
+      pairingOpen.set(next)
+      if (next)
+        await loadPairingQr(selectedRegion())
+    }
+
+    // Settings actions
+    async function setSetting(key, value) {
+      const data = await api('/api/settings/update', { [key]: value })
+      if (data?.success) {
+        settingsState.set(data.settings || settingsState())
+        if (key === 'showLocation')
+          await refreshLocation()
+        showToast('Setting updated')
+      }
+    }
+
+    function toggleSetting(key) {
+      setSetting(key, !settingsState()[key])
+    }
+
+    async function uninstallHelper() {
+      const data = await api('/api/helper/uninstall')
+      if (data?.success) {
+        helperMeta.set({ present: false, ready: false })
+        showToast('Privileged helper removed')
+      }
+    }
+
+    // Remote Desk actions
     async function toggleDeskHosting() {
-      if (deskBusy()) return
       deskBusy.set(true)
-      deskError.set('')
-      const res = await post(desk()?.hosting ? '/api/desk/host/stop' : '/api/desk/host/start')
-      deskBusy.set(false)
-      if (res?.desk) desk.set(res.desk)
-      if (!res?.success && res?.error) deskError.set(res.error)
-      else notifyToast(res?.desk?.hosting ? 'This desk is ready for incoming connections' : 'Stopped sharing this desk')
+      try {
+        const res = deskHosting()
+          ? await api('/api/desk/host/stop')
+          : await api('/api/desk/host/start')
+        if (res?.desk) deskSnapshot.set(res.desk)
+        else await refreshDesk()
+        showToast(deskHosting() ? 'Sharing this Mac via Remote Desk' : 'Stopped sharing this Mac')
+      }
+      finally {
+        deskBusy.set(false)
+      }
     }
 
-    async function connectRemoteDesk(overrideId, overrideViewOnly) {
-      const target = overrideId || deskTargetId()
-      if (!target || deskBusy()) return
+    async function connectToDesk(overrideId, overridePin) {
+      const targetDeskId = String(overrideId ?? deskTargetInput()).replace(/\s+/g, '')
+      if (!targetDeskId) {
+        showToast('Enter a 9-digit Desk ID')
+        return
+      }
       deskBusy.set(true)
-      deskError.set('')
-      const res = await post('/api/desk/connect', {
-        targetDeskId: target,
-        pin: deskTargetPin() || undefined,
-        viewOnly: overrideViewOnly !== undefined ? overrideViewOnly : deskViewOnly(),
-      })
-      deskBusy.set(false)
-      if (res?.desk) desk.set(res.desk)
-      if (!res?.success) deskError.set(res?.error || 'Could not connect to remote desk')
+      try {
+        const res = await api('/api/desk/connect', {
+          targetDeskId,
+          pin: (overridePin ?? deskPinInput()) || undefined,
+          viewOnly: deskViewOnly(),
+        })
+        if (res?.desk) deskSnapshot.set(res.desk)
+        else await refreshDesk()
+        if (res?.success === false && res?.error)
+          showToast(res.error)
+        else
+          showToast(`Connecting to Desk ${formatDeskCode(targetDeskId)}`)
+      }
+      finally {
+        deskBusy.set(false)
+      }
     }
 
-    async function disconnectRemoteDesk() {
-      const res = await post('/api/desk/disconnect')
-      deskFrame.set(null)
-      if (res?.desk) desk.set(res.desk)
+    function quickConnectAddress(entry) {
+      deskTargetInput.set(formatDeskCode(entry.id))
+      connectToDesk(entry.id)
+    }
+
+    async function disconnectDesk() {
+      const res = await api('/api/desk/disconnect')
+      if (res?.desk) deskSnapshot.set(res.desk)
+      else await refreshDesk()
+      deskFrameUrl.set('')
+      showToast('Remote Desk session ended')
     }
 
     async function respondIncoming(accept, viewOnly) {
-      const req = desk()?.incomingRequest
+      const req = deskPendingIncoming()
       if (!req) return
-      const res = await post('/api/desk/incoming/respond', {
+      const res = await api('/api/desk/incoming/respond', {
         requestId: req.requestId,
         accept,
-        viewOnly: viewOnly === true,
+        viewOnly,
       })
-      if (res?.desk) desk.set(res.desk)
+      if (res?.desk) deskSnapshot.set(res.desk)
+      showToast(accept ? (viewOnly ? 'Accepted (view-only)' : 'Accepted full control') : 'Connection declined')
     }
 
-    async function saveDeskConfig(patch) {
-      const res = await post('/api/desk/config', patch)
-      if (res?.desk) desk.set(res.desk)
-      notifyToast('Desk settings saved')
+    async function saveAddressEntry() {
+      const id = addrIdInput().replace(/\D/g, '')
+      const alias = addrNameInput().trim()
+      if (!id) {
+        showToast('Enter a Desk ID to save')
+        return
+      }
+      const res = await api('/api/desk/address/upsert', { id, alias: alias || formatDeskCode(id) })
+      if (res?.success !== false) {
+        addrNameInput.set('')
+        addrIdInput.set('')
+        await refreshDesk()
+        showToast('Saved desk added')
+      }
+    }
+
+    async function removeAddress(id) {
+      await api('/api/desk/address/remove', { id })
+      await refreshDesk()
+      showToast('Saved desk removed')
     }
 
     async function saveUnattendedPin() {
-      const res = await post('/api/desk/pin', { pin: pinInput() })
-      if (res?.desk) desk.set(res.desk)
-      pinInput.set('')
-      notifyToast(res?.desk?.hasUnattendedPin ? 'Unattended PIN updated' : 'Unattended PIN cleared')
+      const pin = newPinInput().trim()
+      if (pin.length < 4) {
+        showToast('PIN must be at least 4 characters')
+        return
+      }
+      const res = await api('/api/desk/pin', { pin })
+      if (res?.desk) deskSnapshot.set(res.desk)
+      newPinInput.set('')
+      showToast('Unattended PIN updated')
     }
 
-    async function changeDeskQuality(q) {
-      const res = await post('/api/desk/quality', { quality: q })
-      if (res?.desk) desk.set(res.desk)
+    async function clearUnattendedPin() {
+      const res = await api('/api/desk/pin', { pin: null })
+      if (res?.desk) deskSnapshot.set(res.desk)
+      showToast('Unattended PIN cleared')
     }
 
-    async function syncDeskClipboard() {
-      const res = await post('/api/desk/clipboard', {})
-      notifyToast(res?.success ? 'Clipboard pushed to remote desk' : 'Clipboard is empty')
+    async function saveDeskRelay() {
+      const relayUrl = deskRelayInput().trim()
+      if (!relayUrl) return
+      const res = await api('/api/desk/config', { relayUrl })
+      if (res?.desk) deskSnapshot.set(res.desk)
+      showToast('Remote Desk relay updated')
     }
 
-    function sendStagePointer(kind, event) {
-      if (deskSession().state !== 'connected' || !deskSession().permissions?.control) return
-      const el = event.currentTarget
-      const rect = el.getBoundingClientRect()
-      if (!rect.width || !rect.height) return
-      const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
-      const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
-      const button = event.button === 2 ? 'right' : event.button === 1 ? 'middle' : 'left'
-      void post('/api/desk/input', { event: { kind, x, y, button } })
+    async function updateDeskFlag(key, value) {
+      const res = await api('/api/desk/config', { [key]: value })
+      if (res?.desk) deskSnapshot.set(res.desk)
+      showToast('Remote Desk setting updated')
     }
 
-    function sendStageWheel(event) {
-      if (deskSession().state !== 'connected' || !deskSession().permissions?.control) return
-      const el = event.currentTarget
-      const rect = el.getBoundingClientRect()
-      const x = rect.width ? (event.clientX - rect.left) / rect.width : 0.5
-      const y = rect.height ? (event.clientY - rect.top) / rect.height : 0.5
-      void post('/api/desk/input', { event: { kind: 'scroll', x, y, dx: event.deltaX, dy: event.deltaY } })
+    async function updateDeskPerm(key, value) {
+      const next = { ...deskDefaultPerms(), [key]: value }
+      const res = await api('/api/desk/config', { defaultPermissions: next })
+      if (res?.desk) deskSnapshot.set(res.desk)
+      showToast('Remote Desk permission updated')
     }
 
-    function sendStageKey(event) {
-      if (deskSession().state !== 'connected' || !deskSession().permissions?.control) return
-      event.preventDefault()
-      void post('/api/desk/input', {
-        event: {
-          kind: 'key',
-          key: event.key,
-          code: event.code,
-          action: 'press',
-          modifiers: {
-            shift: event.shiftKey,
-            ctrl: event.ctrlKey,
-            alt: event.altKey,
-            meta: event.metaKey,
-          },
-        },
-      })
+    async function openDeskPermission(kind) {
+      await api('/api/desk/permissions/open', { kind })
+      showToast('Opened macOS Privacy & Security')
     }
 
-    async function handleFileUpload(event) {
-      const file = event.target?.files?.[0]
+    async function setDeskQuality(quality) {
+      const res = await api('/api/desk/quality', { quality })
+      if (res?.desk) deskSnapshot.set(res.desk)
+    }
+
+    async function pushDeskClipboard() {
+      const text = navigator.clipboard?.readText ? await navigator.clipboard.readText().catch(() => '') : ''
+      await api('/api/desk/clipboard', { text: text || undefined })
+      showToast('Clipboard synced to remote Mac')
+    }
+
+    function uploadDeskFile(event) {
+      const file = event?.target?.files?.[0]
       if (!file) return
       const reader = new FileReader()
       reader.onload = async () => {
         const result = String(reader.result || '')
         const base64 = result.includes(',') ? result.split(',')[1] : result
-        const res = await post('/api/desk/file', { filename: file.name, base64 })
-        if (res?.desk) desk.set(res.desk)
-        notifyToast(res?.success ? `Sent ${file.name}` : (res?.error || 'Transfer failed'))
+        await api('/api/desk/file', { filename: file.name, base64 })
+        showToast(`Sent ${file.name}`)
       }
       reader.readAsDataURL(file)
-      event.target.value = ''
     }
 
-    async function saveAddressBookEntry() {
-      const res = await post('/api/desk/address/upsert', {
-        id: newDeskId(),
-        alias: newDeskAlias(),
-        os: newDeskOs(),
-        notes: newDeskNotes(),
-      })
-      if (!res?.success) {
-        deskError.set(res?.error || 'Could not save desk')
+    function deskCoords(event) {
+      const img = event.currentTarget?.querySelector('.desk-frame-img')
+      const rect = (img || event.currentTarget).getBoundingClientRect()
+      return {
+        x: Math.max(0, Math.min(1, (event.clientX - rect.left) / Math.max(1, rect.width))),
+        y: Math.max(0, Math.min(1, (event.clientY - rect.top) / Math.max(1, rect.height))),
+      }
+    }
+
+    let lastMoveSent = 0
+    function onDeskMouseMove(event) {
+      const now = Date.now()
+      if (now - lastMoveSent < 45) return
+      lastMoveSent = now
+      const { x, y } = deskCoords(event)
+      api('/api/desk/input', { event: { kind: 'mouse-move', x, y } }).catch(() => {})
+    }
+    function onDeskMouseDown(event) {
+      const { x, y } = deskCoords(event)
+      const button = event.button === 2 ? 'right' : 'left'
+      api('/api/desk/input', { event: { kind: 'mouse-down', x, y, button } }).catch(() => {})
+    }
+    function onDeskMouseUp(event) {
+      const { x, y } = deskCoords(event)
+      const button = event.button === 2 ? 'right' : 'left'
+      api('/api/desk/input', { event: { kind: 'mouse-up', x, y, button } }).catch(() => {})
+    }
+    function onDeskWheel(event) {
+      event.preventDefault()
+      const { x, y } = deskCoords(event)
+      api('/api/desk/input', { event: { kind: 'scroll', x, y, dx: Math.round(event.deltaX), dy: Math.round(event.deltaY) } }).catch(() => {})
+    }
+    function onDeskKeyDown(event) {
+      event.preventDefault()
+      const modifiers = {
+        meta: event.metaKey,
+        ctrl: event.ctrlKey,
+        alt: event.altKey,
+        shift: event.shiftKey,
+      }
+      api('/api/desk/input', { event: { kind: 'key', key: event.key, code: event.code, action: 'down', modifiers } }).catch(() => {})
+    }
+    function onDeskKeyUp(event) {
+      event.preventDefault()
+      api('/api/desk/input', { event: { kind: 'key', key: event.key, code: event.code, action: 'up' } }).catch(() => {})
+    }
+    function sendDeskShortcut(key, modList) {
+      const modifiers = {
+        meta: modList.includes('meta'),
+        ctrl: modList.includes('ctrl'),
+        alt: modList.includes('alt'),
+        shift: modList.includes('shift'),
+      }
+      api('/api/desk/input', { event: { kind: 'key', key, action: 'press', modifiers } }).catch(() => {})
+      showToast(`Sent ${modList.length ? modList.join('+') + '+' : ''}${key}`)
+    }
+
+    // Local Tunnels actions
+    async function startQuickTunnel() {
+      const localPort = Number.parseInt(String(tunnelPortInput()), 10)
+      if (!Number.isInteger(localPort) || localPort < 1 || localPort > 65535) {
+        showToast('Enter a valid local port (1-65535)')
         return
       }
-      if (desk()) desk.set({ ...desk(), addressBook: res.addressBook })
-      newDeskId.set('')
-      newDeskAlias.set('')
-      newDeskNotes.set('')
-      addDeskOpen.set(false)
-      notifyToast('Saved to Address Book')
+      tunnelBusy.set(true)
+      try {
+        const res = await api('/api/tunnels/start', {
+          localPort,
+          subdomain: tunnelSubdomainInput().trim() || undefined,
+          server: tunnelHostInput().trim() || undefined,
+        })
+        await refreshTunnels()
+        if (res?.tunnel?.id)
+          selectedTunnelId.set(res.tunnel.id)
+        if (res?.success === false && res?.error)
+          showToast(res.error)
+        else
+          showToast(`Exposing localhost:${localPort}`)
+      }
+      finally {
+        tunnelBusy.set(false)
+      }
     }
 
-    async function toggleFavoriteDesk(entry) {
-      const res = await post('/api/desk/address/upsert', { ...entry, favorite: !entry.favorite })
-      if (res?.success && desk()) desk.set({ ...desk(), addressBook: res.addressBook })
+    function selectTunnel(id) {
+      selectedTunnelId.set(id)
+      refreshSelectedTunnelRequests()
     }
 
-    async function removeAddressBookEntry(id) {
-      const res = await post('/api/desk/address/remove', { id })
-      if (res?.success && desk()) desk.set({ ...desk(), addressBook: res.addressBook })
+    async function stopTunnel(id) {
+      await api('/api/tunnels/stop', { id })
+      await refreshTunnels()
+      showToast('Tunnel stopped')
     }
 
-    async function openMacPermission(kind) {
-      await post('/api/desk/permissions/open', { kind })
+    async function replayTunnelRequest(requestId) {
+      const id = selectedTunnelId()
+      if (!id) return
+      const res = await api('/api/tunnels/replay', { id, requestId })
+      if (Array.isArray(res?.requests))
+        selectedTunnelRequests.set(res.requests)
+      showToast('Request replayed')
     }
 
-    function startWindowDrag(event) {
+    async function clearTunnelRequests() {
+      const id = selectedTunnelId()
+      if (!id) return
+      await api('/api/tunnels/requests/clear', { id })
+      selectedTunnelRequests.set([])
+      showToast('Request log cleared')
+    }
+
+    function statusBand(code) {
+      const n = Number(code)
+      if (n >= 500) return '5xx'
+      if (n >= 400) return '4xx'
+      if (n >= 300) return '3xx'
+      return '2xx'
+    }
+
+    function formatReqTime(ts) {
+      if (!ts) return ''
+      const parsed = new Date(ts)
+      if (Number.isNaN(parsed.getTime()))
+        return String(ts)
+      return parsed.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+    }
+
+    // Craft window drag on chrome bands (exact SystemCleaner pattern)
+    useEventListener('mousedown', (event) => {
       if (event.button !== 0) return
+      const drag = globalThis.craft?.window?.startDrag
+      if (typeof drag !== 'function') return
       const target = event.target
-      if (target instanceof Element && target.closest('button, a, input, select, textarea')) return
-      if (window.craft?.window?.startDrag) window.craft.window.startDrag()
-    }
+      if (!(target instanceof Element)) return
+      if (!target.closest('.rail, .topnav')) return
+      if (target.closest('a, button, input, select, textarea, label, [role="menu"], [data-rail-item]')) return
+      drag.call(globalThis.craft.window)
+    }, { target: document })
+
+    // Dismiss profile popover on outside click
+    useEventListener('pointerdown', (event) => {
+      if (!profileMenuOpen()) return
+      const target = event.target
+      if (target instanceof Element && !target.closest('[data-profile]'))
+        profileMenuOpen.set(false)
+    }, { target: document })
+
+    // Keyboard shortcuts (Cmd+1..4, Cmd+,, Opt+Cmd+S, Cmd+[/], hold Cmd hints)
+    useEventListener('keydown', (event) => {
+      if (event.key === 'Meta') cmdHeld.set(true)
+      if (event.key === 'Escape' && profileMenuOpen()) {
+        profileMenuOpen.set(false)
+        return
+      }
+      if (!event.metaKey) return
+      if (event.altKey && event.key.toLowerCase() === 's') {
+        event.preventDefault()
+        toggleSidebar()
+        return
+      }
+      if (event.key === '1') { event.preventDefault(); selectTab('overview') }
+      else if (event.key === '2') { event.preventDefault(); selectTab('desk') }
+      else if (event.key === '3') { event.preventDefault(); selectTab('vpn') }
+      else if (event.key === '4') { event.preventDefault(); selectTab('tunnels') }
+      else if (event.key === ',') { event.preventDefault(); selectTab('settings') }
+      else if (event.key === '[') { event.preventDefault(); goBack() }
+      else if (event.key === ']') { event.preventDefault(); goForward() }
+    }, { target: window })
+
+    useEventListener('keyup', (event) => {
+      if (event.key === 'Meta') cmdHeld.set(false)
+    }, { target: window })
+
+    useEventListener('blur', () => { cmdHeld.set(false) }, { target: window })
+
+    // Handle tray menu commands from web/tray.js
+    useEventListener('buddyvpn:tray', (event) => {
+      const action = event?.detail?.action || ''
+      if (action === 'toggle') toggleVpn()
+      else if (action.startsWith('region:')) chooseRegion(action.slice(7))
+    }, { target: window })
 
     onMount(() => {
-      void loadSettings().then(() => refreshVpn(false)).then(() => refreshEgress())
-      void refreshTunnels()
-      void refreshDesk()
+      refreshVpnStatus(false)
+      refreshSettings()
+      refreshLocation()
+      refreshDesk()
+      refreshTunnels()
 
-      const clockInterval = setInterval(() => {
-        if (vpnConnected()) vpnClockTick.set(vpnClockTick() + 1)
+      const pollTimer = setInterval(() => {
+        refreshVpnStatus(false)
+        refreshDesk()
+        refreshTunnels()
+      }, 4500)
+
+      const clockTimer = setInterval(() => {
+        if (vpnConnected())
+          vpnUptime.update(v => v + 1)
       }, 1000)
-      const pollInterval = setInterval(() => {
-        if (!vpnPhase()) void refreshVpn(false)
-        void refreshTunnels()
-        void refreshDesk()
-      }, 3000)
-      const frameInterval = setInterval(() => {
-        void pollDeskFrame()
-      }, 280)
 
-      const onTrayAction = (ev) => {
-        const action = ev.detail?.action || ''
-        if (action === 'toggle') void toggleVpn()
-        else if (action.startsWith('region:')) chooseVpnRegion(action.slice(7))
-      }
-      const onKey = (ev) => {
-        if ((ev.metaKey || ev.ctrlKey) && ev.key === ',') {
-          ev.preventDefault()
-          activeTab.set(activeTab() === 'settings' ? 'desk' : 'settings')
-        }
-      }
-      window.addEventListener('buddyvpn:tray', onTrayAction)
-      window.addEventListener('keydown', onKey)
+      const frameTimer = setInterval(() => {
+        if (deskSessionActive())
+          pollDeskFrame()
+      }, 250)
 
-      return () => {
-        clearInterval(clockInterval)
-        clearInterval(pollInterval)
-        clearInterval(frameInterval)
-        window.removeEventListener('buddyvpn:tray', onTrayAction)
-        window.removeEventListener('keydown', onKey)
-      }
+      onDestroy(() => {
+        clearInterval(pollTimer)
+        clearInterval(clockTimer)
+        clearInterval(frameTimer)
+      })
     })
   </script>
-
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- COMPACT MENU BAR POPOVER (?compact=1)                           -->
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <div :if="compact()" class="compact-shell">
-    <div class="flex items-center justify-between pb-2">
-      <div class="flex items-center gap-2">
-        <span class="dot" :class="vpnConnected() ? (vpnForgotten() ? 'dot-orange' : 'dot-green') : (vpnPhase() ? 'dot-orange' : 'dot-gray')"></span>
-        <span class="font-semibold text-[13px]">BuddyVPN</span>
-      </div>
-      <span class="badge-pill pill-neutral mono" :if="desk()?.formattedDeskId" @click="copyText(desk()?.deskId, 'Desk ID')" style="cursor:pointer;" title="Copy Desk ID">{{ desk()?.formattedDeskId }}</span>
-    </div>
-
-    <div class="text-center pt-1 pb-2">
-      <div class="text-[17px] font-semibold" :style="{ color: vpnError() ? 'var(--red)' : (vpnPhase() || vpnForgotten()) ? 'var(--orange)' : vpnConnected() ? 'var(--green)' : 'var(--ink)' }">{{ vpnStatusLabel() }}</div>
-      <div class="mono text-[12px] h-[16px]" style="color: var(--secondary);">{{ vpnClockText() }}</div>
-    </div>
-
-    <div class="flex flex-col items-center justify-center py-3 gap-2">
-      <button
-        type="button"
-        class="power-btn compact-power"
-        :class="vpnPhase() ? 'state-busy' : (vpnConnected() ? 'state-on' : '')"
-        :disabled="Boolean(vpnPhase()) || (Boolean(vpnBlocker()) && !vpnConnected())"
-        :aria-label="vpnConnected() ? 'Disconnect' : 'Connect'"
-        @click="toggleVpn"
-      >
-        <span class="power-ring"></span>
-        <svg :if="!vpnConnected()" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M12 3v9"></path>
-          <path d="M6.3 6.3a8.5 8.5 0 1 0 11.4 0"></path>
-        </svg>
-        <svg :if="vpnConnected()" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
-          <rect x="6.5" y="6.5" width="11" height="11" rx="2.5"></rect>
-        </svg>
-      </button>
-      <div class="text-[11px] text-center" style="color: var(--tertiary);">{{ vpnCaption() }}</div>
-    </div>
-
-    <div class="card p-2.5 mt-auto flex flex-col gap-2">
-      <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px]" style="color: var(--tertiary);">Exit Location</span>
-        <select
-          class="input mono text-[11px]"
-          style="width:auto; padding:3px 8px;"
-          :disabled="vpnConnected() || Boolean(vpnPhase())"
-          :value="vpnRegion() || ''"
-          @change="chooseVpnRegion($event.target.value)"
-        >
-          <option :for="r in vpnRegions()" :value="r.id">{{ r.country }} ({{ r.badge }})</option>
-        </select>
-      </div>
-      <div class="flex items-center justify-between text-[11px] pt-1" style="border-top: 1px solid var(--line-soft); color: var(--secondary);">
-        <span>Tunnels: <strong style="color:var(--ink);">{{ tunnels().length }}</strong></span>
-        <span>Desk: <strong :style="{ color: desk()?.hosting ? 'var(--green)' : 'var(--secondary)' }">{{ desk()?.hosting ? 'Sharing' : 'Off' }}</strong></span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <!-- FULL DESKTOP APPLICATION (STX + Craft)                          -->
-  <!-- ═══════════════════════════════════════════════════════════════ -->
-  <div :if="!compact()" class="app-shell">
-    <!-- Left Sidebar -->
-    <aside class="sidebar">
-      <div class="drag-strip justify-between" @mousedown="startWindowDrag">
-        <div class="flex items-center gap-2">
-          <span class="brand-mark mono">LT</span>
-          <div class="leading-tight">
-            <div class="text-[13px] font-bold tracking-tight">BuddyVPN</div>
-            <div class="text-[10px]" style="color: var(--tertiary);">Desk · VPN · Tunnels</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-3 pb-3">
-        <div class="card p-3 flex flex-col gap-2" style="background: linear-gradient(180deg, var(--surface-soft), var(--surface));">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--tertiary);">Your Desk ID</span>
-            <span class="badge-pill" :class="desk()?.hosting ? 'pill-green' : 'pill-neutral'">
-              <span class="dot" :class="desk()?.hosting ? 'dot-green' : 'dot-gray'"></span>
-              {{ desk()?.hosting ? 'Online' : 'Offline' }}
-            </span>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="mono text-[16px] font-bold tracking-wider" style="color: var(--ink);">{{ desk()?.formattedDeskId || '--- --- ---' }}</span>
-            <button type="button" class="btn" style="padding: 4px 9px; font-size: 11px;" @click="copyText(desk()?.deskId, 'Desk ID')">Copy</button>
-          </div>
-        </div>
-      </div>
-
-      <nav class="px-2.5 flex flex-col gap-1 flex-1">
-        <button type="button" class="nav-btn" :class="activeTab() === 'desk' ? 'active' : ''" @click="activeTab.set('desk')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          <span class="flex-1">Remote Desk</span>
-          <span :if="deskInSession()" class="badge-pill pill-green">Live</span>
-        </button>
-
-        <button type="button" class="nav-btn" :class="activeTab() === 'vpn' ? 'active' : ''" @click="activeTab.set('vpn')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span class="flex-1">VPN</span>
-          <span class="dot" :class="vpnConnected() ? (vpnForgotten() ? 'dot-orange' : 'dot-green') : (vpnPhase() ? 'dot-orange' : 'dot-gray')"></span>
-        </button>
-
-        <button type="button" class="nav-btn" :class="activeTab() === 'tunnels' ? 'active' : ''" @click="activeTab.set('tunnels')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
-          <span class="flex-1">Local Tunnels</span>
-          <span :if="tunnels().length > 0" class="badge-pill pill-blue">{{ tunnels().length }}</span>
-        </button>
-
-        <button type="button" class="nav-btn" :class="activeTab() === 'settings' ? 'active' : ''" @click="activeTab.set('settings')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-          <span class="flex-1">Settings</span>
-        </button>
-      </nav>
-
-      <!-- Always-accessible 1-click VPN quick widget -->
-      <div class="p-3" style="border-top: 1px solid var(--line-soft);">
-        <div class="card p-3 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="dot" :class="vpnConnected() ? (vpnForgotten() ? 'dot-orange' : 'dot-green') : (vpnPhase() ? 'dot-orange' : 'dot-gray')"></span>
-              <div class="min-w-0">
-                <div class="text-[12px] font-semibold truncate">{{ vpnStatusLabel() }}</div>
-                <div class="text-[11px] truncate" style="color: var(--tertiary);">
-                  {{ vpnCurrentRegion()?.country || 'No region' }}{{ vpnClockText() ? ' · ' + vpnClockText() : '' }}
-                </div>
-              </div>
-            </div>
-            <button
-              type="button"
-              class="btn"
-              :class="vpnConnected() ? 'btn-danger' : 'btn-primary'"
-              style="padding: 5px 10px; font-size: 11px;"
-              :disabled="Boolean(vpnPhase()) || (Boolean(vpnBlocker()) && !vpnConnected())"
-              @click="toggleVpn"
-            >
-              {{ vpnPhase() ? '…' : vpnConnected() ? 'Stop' : 'VPN On' }}
-            </button>
-          </div>
-          <div :if="vpnEgress()?.ip" class="mono text-[10px] truncate" style="color: var(--secondary);">
-            {{ vpnConnected() ? 'Exit:' : 'IP:' }} {{ vpnEgress().ip }}{{ vpnEgress().city ? ' · ' + vpnEgress().city : '' }}
-          </div>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Main Workspace -->
-    <main class="content-pane">
-      <header class="topbar" @mousedown="startWindowDrag">
-        <div class="flex items-center gap-3">
-          <h1 class="text-[14px] font-semibold">
-            {{ activeTab() === 'desk' ? 'Remote Desk' : activeTab() === 'vpn' ? 'WireGuard VPN' : activeTab() === 'tunnels' ? 'Local Tunnels' : 'Settings' }}
-          </h1>
-          <span :if="activeTab() === 'desk' && desk()?.hosting" class="badge-pill pill-green">Sharing enabled</span>
-          <span :if="activeTab() === 'vpn' && vpnConnected()" class="badge-pill pill-green">Full tunnel + kill switch</span>
-          <span :if="activeTab() === 'tunnels' && tunnels().length > 0" class="badge-pill pill-blue">{{ tunnels().length }} active</span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <span :if="toast()" class="badge-pill pill-blue">{{ toast() }}</span>
-          <button type="button" class="btn" @click="toggleDeskHosting">
-            <span class="dot" :class="desk()?.hosting ? 'dot-green' : 'dot-gray'"></span>
-            {{ desk()?.hosting ? 'Stop Desk Share' : 'Share This Desk' }}
-          </button>
-        </div>
-      </header>
-
-      <div class="scroll-area">
-        <!-- Incoming Remote Desk Access Request Banner (visible on ANY tab) -->
-        <div :if="desk()?.incomingRequest" class="card p-4 mb-5 flex flex-wrap items-center justify-between gap-4" style="border-color: var(--accent); background: var(--accent-soft);">
-          <div>
-            <div class="text-[13px] font-semibold">Incoming Remote Desk Request</div>
-            <div class="text-[12px] mt-0.5" style="color: var(--secondary);">
-              <strong>{{ desk().incomingRequest.peerName }}</strong> ({{ formatId(desk().incomingRequest.peerId) }} · {{ desk().incomingRequest.peerOs }}) wants to connect to this Mac.
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" class="btn btn-success" @click="respondIncoming(true, false)">Accept &amp; Control</button>
-            <button type="button" class="btn" @click="respondIncoming(true, true)">View Only</button>
-            <button type="button" class="btn btn-danger" @click="respondIncoming(false, false)">Decline</button>
-          </div>
-        </div>
-
-        <!-- ═══════════════════════════════════════════════════════════ -->
-        <!-- TAB 1: REMOTE DESK (ANYDESK COMPETITOR)                     -->
-        <!-- ═══════════════════════════════════════════════════════════ -->
-        <section :if="activeTab() === 'desk'" class="flex flex-col gap-5 max-w-[980px] mx-auto">
-          <!-- Connect Bar -->
-          <form class="card p-4 flex flex-wrap items-end gap-3" @submit.prevent="connectRemoteDesk()">
-            <div class="flex-1 min-w-[200px]">
-              <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">Remote Desk Address</label>
-              <input
-                type="text"
-                class="input mono text-[14px]"
-                placeholder="Enter 9-digit Desk ID (e.g. 482 910 374)"
-                x-model="deskTargetId"
-              />
-            </div>
-            <div class="w-[150px]">
-              <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">PIN (Optional)</label>
-              <input type="password" class="input mono" placeholder="Unattended PIN" x-model="deskTargetPin" />
-            </div>
-            <label class="flex items-center gap-2 pb-2 text-[12px] cursor-pointer" style="color: var(--secondary);">
-              <input type="checkbox" x-model="deskViewOnly" />
-              <span>View only</span>
-            </label>
-            <button type="submit" class="btn btn-primary" :disabled="deskBusy() || !deskTargetId().trim()">
-              {{ deskBusy() ? 'Connecting…' : 'Connect' }}
-            </button>
-          </form>
-
-          <div :if="deskError() || deskSession().error" class="card p-3 text-[12px]" style="border-color: var(--red); background: var(--red-soft); color: var(--red);">
-            {{ deskError() || deskSession().error }}
-          </div>
-
-          <!-- Active Remote Session Stage -->
-          <div :if="deskInSession()" class="card p-4 flex flex-col gap-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <span class="dot" :class="deskSession().state === 'connected' ? 'dot-green' : deskSession().state === 'view-only' ? 'dot-orange' : 'dot-gray'"></span>
-                <div>
-                  <div class="text-[13px] font-semibold">
-                    {{ deskSession().remoteName || formatId(deskSession().remoteDeskId) }}
-                    <span class="mono text-[11px] font-normal ml-1.5" style="color: var(--tertiary);">{{ formatId(deskSession().remoteDeskId) }}</span>
-                  </div>
-                  <div class="text-[11px]" style="color: var(--secondary);">
-                    {{ deskSession().state === 'awaiting-approval' ? 'Waiting for remote host approval…' : deskSession().state === 'connected' ? 'Interactive Control' : deskSession().state === 'view-only' ? 'View-Only Session' : deskSession().state }}
-                    <span :if="deskSession().frameWidth > 0"> · {{ deskSession().frameWidth }}×{{ deskSession().frameHeight }}</span>
-                    <span :if="deskSession().fps > 0"> · {{ deskSession().fps }} fps</span>
-                    <span :if="deskSession().latencyMs"> · {{ deskSession().latencyMs }}ms</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2">
-                <select class="input text-[12px]" style="width:auto; padding:5px 8px;" :value="deskSession().quality" @change="changeDeskQuality($event.target.value)">
-                  <option value="low">Low (fast)</option>
-                  <option value="balanced">Balanced</option>
-                  <option value="high">High</option>
-                  <option value="lossless">Lossless PNG</option>
-                </select>
-                <button type="button" class="btn" @click="deskFitActual.set(!deskFitActual())">{{ deskFitActual() ? 'Fit Screen' : '1:1 Scale' }}</button>
-                <button type="button" class="btn" @click="syncDeskClipboard">Push Clipboard</button>
-                <label class="btn cursor-pointer">
-                  <span>Send File</span>
-                  <input type="file" style="display:none;" @change="handleFileUpload" />
-                </label>
-                <button type="button" class="btn btn-danger" @click="disconnectRemoteDesk">Disconnect</button>
-              </div>
-            </div>
-
-            <div
-              class="desk-stage"
-              :class="deskFitActual() ? 'fit-actual' : ''"
-              tabindex="0"
-              @click="sendStagePointer('mouse-click', $event)"
-              @dblclick="sendStagePointer('mouse-dblclick', $event)"
-              @contextmenu.prevent="sendStagePointer('mouse-click', $event)"
-              @wheel.prevent="sendStageWheel($event)"
-              @keydown="sendStageKey($event)"
-            >
-              <img :if="deskFrame()?.dataUrl" :src="deskFrame().dataUrl" alt="Remote desktop frame" />
-              <div :if="!deskFrame()?.dataUrl" class="text-center p-8" style="color: #98989d;">
-                <div class="text-[14px] font-medium text-white mb-1">
-                  {{ deskSession().direction === 'incoming' ? 'Sharing your screen with ' + (deskSession().remoteName || 'remote peer') : deskSession().state === 'awaiting-approval' ? 'Waiting for remote host to accept…' : 'Establishing encrypted screen stream…' }}
-                </div>
-                <div class="text-[12px]">
-                  {{ deskSession().direction === 'incoming' ? 'Click Disconnect above at any time to immediately revoke access.' : 'Click inside the stage once connected to send mouse and keyboard input.' }}
-                </div>
-              </div>
-            </div>
-
-            <div :if="(desk()?.transfers || []).length > 0" class="flex flex-wrap gap-2 pt-1">
-              <span :for="t in (desk()?.transfers || []).slice(0, 4)" class="badge-pill" :class="t.ok ? 'pill-green' : 'pill-red'">
-                {{ t.direction === 'sent' ? '↑' : '↓' }} {{ t.filename }}
-              </span>
-            </div>
-          </div>
-
-          <!-- This Desk + Permissions Summary -->
-          <div class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
-            <div class="card p-4 flex flex-col gap-3">
-              <div class="flex items-center justify-between">
-                <div>
-                  <div class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">This Machine</div>
-                  <div class="text-[14px] font-semibold mt-0.5">{{ desk()?.alias || 'This Mac' }}</div>
-                </div>
-                <span class="badge-pill" :class="desk()?.hosting ? 'pill-green' : 'pill-neutral'">{{ desk()?.hosting ? 'Accepting' : 'Not sharing' }}</span>
-              </div>
-
-              <div class="flex items-center justify-between p-3 rounded-[10px]" style="background: var(--surface-inset);">
-                <span class="mono text-[22px] font-bold tracking-wider">{{ desk()?.formattedDeskId || '--- --- ---' }}</span>
-                <button type="button" class="btn" @click="copyText(desk()?.deskId, 'Desk ID')">Copy ID</button>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                <span style="color: var(--secondary);">Access mode:</span>
-                <select class="input text-[12px]" style="width:auto; padding:4px 8px;" :value="desk()?.accessMode || 'prompt'" @change="saveDeskConfig({ accessMode: $event.target.value })">
-                  <option value="prompt">Ask before connecting</option>
-                  <option value="unattended">Unattended (requires PIN)</option>
-                  <option value="off">Reject incoming</option>
-                </select>
-              </div>
-
-              <div class="flex items-center gap-2 pt-1">
-                <button type="button" class="btn flex-1" :class="desk()?.hosting ? 'btn-danger' : 'btn-primary'" @click="toggleDeskHosting">
-                  {{ desk()?.hosting ? 'Stop Sharing This Desk' : 'Start Sharing This Desk' }}
-                </button>
-                <button type="button" class="btn" @click="deskTargetId.set(desk()?.deskId || ''); connectRemoteDesk(desk()?.deskId, true)" :disabled="!desk()?.hosting" title="Loopback preview of your own screen">
-                  Self Test
-                </button>
-              </div>
-            </div>
-
-            <div class="card p-4 flex flex-col gap-3">
-              <div class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">macOS Remote Access Permissions</div>
-              <div class="flex items-center justify-between p-2.5 rounded-[10px]" style="background: var(--surface-inset);">
-                <div>
-                  <div class="text-[12px] font-semibold">Screen Recording</div>
-                  <div class="text-[11px]" style="color: var(--secondary);">Required to stream this Mac’s display.</div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="badge-pill" :class="desk()?.systemPermissions?.screenRecording ? 'pill-green' : 'pill-orange'">
-                    {{ desk()?.systemPermissions?.screenRecording ? 'Granted' : 'Needed' }}
-                  </span>
-                  <button :if="!desk()?.systemPermissions?.screenRecording" type="button" class="btn" style="padding:4px 8px; font-size:11px;" @click="openMacPermission('screen-recording')">Open</button>
-                </div>
-              </div>
-
-              <div class="flex items-center justify-between p-2.5 rounded-[10px]" style="background: var(--surface-inset);">
-                <div>
-                  <div class="text-[12px] font-semibold">Accessibility</div>
-                  <div class="text-[11px]" style="color: var(--secondary);">Required for remote mouse &amp; keyboard control.</div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="badge-pill" :class="desk()?.systemPermissions?.accessibility ? 'pill-green' : 'pill-orange'">
-                    {{ desk()?.systemPermissions?.accessibility ? 'Granted' : 'Needed' }}
-                  </span>
-                  <button :if="!desk()?.systemPermissions?.accessibility" type="button" class="btn" style="padding:4px 8px; font-size:11px;" @click="openMacPermission('accessibility')">Open</button>
-                </div>
-              </div>
-
-              <div class="text-[11px]" style="color: var(--tertiary);">
-                Relay: <span class="mono">{{ desk()?.relayUrl || desk()?.localRelayUrl || 'local' }}</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Address Book -->
-          <div class="card p-4 flex flex-col gap-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="text-[13px] font-semibold">Address Book</div>
-                <div class="text-[11px]" style="color: var(--secondary);">Saved remote Macs, servers, and team workstations.</div>
-              </div>
-              <div class="flex items-center gap-2">
-                <input type="text" class="input text-[12px]" style="width:200px; padding:5px 10px;" placeholder="Filter desks…" x-model="deskSearch" />
-                <button type="button" class="btn btn-primary" @click="addDeskOpen.set(!addDeskOpen())">
-                  {{ addDeskOpen() ? 'Cancel' : '+ Add Desk' }}
-                </button>
-              </div>
-            </div>
-
-            <form :if="addDeskOpen()" class="p-3 rounded-[10px] grid gap-2.5" style="background: var(--surface-inset); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));" @submit.prevent="saveAddressBookEntry">
-              <input type="text" class="input mono" placeholder="9-digit Desk ID" x-model="newDeskId" required />
-              <input type="text" class="input" placeholder="Alias (e.g. Studio Mac)" x-model="newDeskAlias" required />
-              <select class="input" x-model="newDeskOs">
-                <option value="macOS">macOS</option>
-                <option value="Linux">Linux</option>
-                <option value="Windows">Windows</option>
-              </select>
-              <input type="text" class="input" placeholder="Notes (optional)" x-model="newDeskNotes" />
-              <button type="submit" class="btn btn-primary">Save Desk</button>
-            </form>
-
-            <div :if="filteredAddressBook().length === 0" class="text-center py-6 text-[12px]" style="color: var(--tertiary);">
-              No saved desks yet. Add a machine’s 9-digit Desk ID for 1-click access.
-            </div>
-
-            <div :if="filteredAddressBook().length > 0" class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
-              <div :for="entry in filteredAddressBook()" class="desk-card flex flex-col gap-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0" style="background: var(--accent-soft); color: var(--accent-2);">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                    </span>
-                    <div class="min-w-0">
-                      <div class="font-semibold text-[13px] truncate">{{ entry.alias }}</div>
-                      <div class="mono text-[12px]" style="color: var(--accent-2);">{{ formatId(entry.id) }}</div>
-                    </div>
-                  </div>
-                  <button type="button" class="btn" style="padding:3px 7px; font-size:12px;" :style="{ color: entry.favorite ? 'var(--orange)' : 'var(--tertiary)' }" @click="toggleFavoriteDesk(entry)" :title="entry.favorite ? 'Unstar' : 'Favorite'">
-                    {{ entry.favorite ? '★' : '☆' }}
-                  </button>
-                </div>
-                <div class="flex items-center justify-between text-[11px]" style="color: var(--secondary);">
-                  <span>{{ entry.os || 'macOS' }}</span>
-                  <span :if="entry.notes" class="truncate max-w-[140px]">{{ entry.notes }}</span>
-                </div>
-                <div class="flex items-center gap-1.5 pt-1">
-                  <button type="button" class="btn btn-primary flex-1" style="padding:5px 8px;" @click="connectRemoteDesk(entry.id, false)">Connect</button>
-                  <button type="button" class="btn" style="padding:5px 8px;" @click="connectRemoteDesk(entry.id, true)">View</button>
-                  <button type="button" class="btn btn-danger" style="padding:5px 8px;" @click="removeAddressBookEntry(entry.id)">×</button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Recent Sessions -->
-          <div :if="(desk()?.recentSessions || []).length > 0" class="card p-4 flex flex-col gap-2">
-            <div class="text-[12px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">Recent Sessions</div>
-            <div :for="recent in (desk()?.recentSessions || []).slice(0, 5)" class="flex items-center justify-between py-2" style="border-top: 1px solid var(--line-soft);">
-              <div>
-                <span class="font-medium">{{ recent.alias }}</span>
-                <span class="mono text-[11px] ml-2" style="color: var(--secondary);">{{ formatId(recent.id) }}</span>
-              </div>
-              <button type="button" class="btn" style="padding:4px 10px;" @click="connectRemoteDesk(recent.id, false)">Reconnect</button>
-            </div>
-          </div>
-        </section>
-
-        <!-- ═══════════════════════════════════════════════════════════ -->
-        <!-- TAB 2: VPN (ONE-CLICK WIREGUARD VPN)                        -->
-        <!-- ═══════════════════════════════════════════════════════════ -->
-        <section :if="activeTab() === 'vpn'" class="flex flex-col gap-5 max-w-[780px] mx-auto">
-          <div class="card p-6 flex flex-col items-center gap-4">
-            <div class="text-center">
-              <div class="text-[24px] font-bold tracking-tight" :style="{ color: vpnError() ? 'var(--red)' : (vpnPhase() || vpnForgotten()) ? 'var(--orange)' : vpnConnected() ? 'var(--green)' : 'var(--ink)' }">
-                {{ vpnStatusLabel() }}
-              </div>
-              <div class="mono text-[13px] mt-0.5 h-[18px]" style="color: var(--secondary);">{{ vpnClockText() }}</div>
-            </div>
-
-            <div :if="vpnForgotten() && vpnCoordinator().message" class="p-3 rounded-[10px] text-[12px] w-full max-w-[460px] text-center" style="background: var(--orange-soft); color: var(--orange); border: 1px solid var(--orange);">
-              {{ vpnCoordinator().message }}
-            </div>
-
-            <div :if="vpnEgress()?.ip" class="flex items-center gap-3 px-4 py-2 rounded-full" style="background: var(--surface-inset);">
-              <span class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">
-                {{ vpnConnected() ? 'Traffic leaves from' : 'Your location' }}
-              </span>
-              <span class="text-[13px] font-semibold" :style="{ color: vpnConnected() ? 'var(--green)' : 'var(--ink)' }">
-                {{ [vpnEgress().city, vpnEgress().country].filter(Boolean).join(', ') || 'Unknown' }}
-              </span>
-              <span class="mono text-[12px]" style="color: var(--secondary);">{{ vpnEgress().ip }}</span>
-            </div>
-
-            <div class="py-3 flex flex-col items-center gap-3">
-              <button
-                type="button"
-                class="power-btn"
-                :class="vpnPhase() ? 'state-busy' : (vpnConnected() ? 'state-on' : '')"
-                :disabled="Boolean(vpnPhase()) || (Boolean(vpnBlocker()) && !vpnConnected())"
-                :aria-label="vpnConnected() ? 'Disconnect VPN' : 'Connect VPN'"
-                @click="toggleVpn"
-              >
-                <span class="power-ring"></span>
-                <svg :if="!vpnConnected()" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                  <path d="M12 3v9"></path>
-                  <path d="M6.3 6.3a8.5 8.5 0 1 0 11.4 0"></path>
-                </svg>
-                <svg :if="vpnConnected()" width="46" height="46" viewBox="0 0 24 24" fill="currentColor">
-                  <rect x="6.5" y="6.5" width="11" height="11" rx="2.5"></rect>
-                </svg>
-              </button>
-              <div class="text-[12px]" style="color: var(--secondary);">{{ vpnCaption() }}</div>
-            </div>
-
-            <div :if="vpnBlocker() && !vpnConnected()" class="mono text-[11px] px-3 py-1.5 rounded-[8px]" style="background: var(--surface-inset); color: var(--secondary);">
-              {{ vpnBlocker().detail }}
-            </div>
-
-            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-              <span class="badge-pill pill-green">WireGuard v1 (Zig)</span>
-              <span class="badge-pill pill-blue">Full-Tunnel Always On</span>
-              <span class="badge-pill pill-blue">Kill Switch Armed</span>
-            </div>
-          </div>
-
-          <!-- Exit Regions -->
-          <div class="card p-4 flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-              <div>
-                <div class="text-[13px] font-semibold">Exit Locations</div>
-                <div class="text-[11px]" style="color: var(--secondary);">
-                  {{ vpnConnected() ? 'Disconnect to switch exit location.' : 'Pick where your encrypted tunnel exits to the internet.' }}
-                </div>
-              </div>
-              <button type="button" class="btn" @click="togglePairingQr">
-                {{ pairingOpen() ? 'Hide Phone QR' : 'Pair Phone (QR)' }}
-              </button>
-            </div>
-
-            <div class="grid gap-2.5" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
-              <button
-                :for="r in vpnRegions()"
-                type="button"
-                class="p-3.5 rounded-[12px] flex items-center gap-3 text-left transition-all"
-                style="border: 1px solid var(--line); cursor: pointer;"
-                :style="{ background: vpnRegion() === r.id ? 'var(--accent-soft)' : 'var(--surface-inset)', borderColor: vpnRegion() === r.id ? 'var(--accent)' : 'var(--line-soft)', opacity: (vpnConnected() || Boolean(vpnPhase())) ? 0.7 : 1 }"
-                :disabled="vpnConnected() || Boolean(vpnPhase())"
-                @click="chooseVpnRegion(r.id)"
-              >
-                <span class="mono font-bold text-[12px] w-[36px] h-[36px] rounded-[9px] flex items-center justify-center" style="background: var(--surface); color: var(--ink);">{{ r.badge }}</span>
-                <div class="flex-1 min-w-0">
-                  <div class="font-semibold text-[13px] truncate">{{ r.country }}</div>
-                  <div class="text-[11px] truncate" style="color: var(--secondary);">{{ r.city }}</div>
-                </div>
-                <span :if="!r.configured" class="badge-pill pill-neutral">No server</span>
-                <span :if="r.configured && vpnRegion() === r.id" class="font-bold text-[14px]" style="color: var(--accent);">✓</span>
-              </button>
-            </div>
-
-            <div :if="pairingOpen() && pairingState()" class="p-4 rounded-[12px] flex flex-col items-center gap-2 text-center" style="background: var(--surface-inset);">
-              <div :if="pairingState().svg" class="qr-box" x-html="pairingState().svg"></div>
-              <div class="text-[12px]" :style="{ color: pairingState().success ? 'var(--orange)' : 'var(--red)' }">
-                {{ pairingState().success ? 'Point your phone camera at this code to join BuddyVPN mobile to this location. Hide it right after pairing.' : pairingState().error }}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ═══════════════════════════════════════════════════════════ -->
-        <!-- TAB 3: LOCAL TUNNELS (NGROK COMPETITOR)                     -->
-        <!-- ═══════════════════════════════════════════════════════════ -->
-        <section :if="activeTab() === 'tunnels'" class="flex flex-col gap-5 max-w-[980px] mx-auto">
-          <form class="card p-4 flex flex-col gap-3" @submit.prevent="startNewTunnel">
-            <div class="grid gap-3" style="grid-template-columns: 100px 140px 1fr 1fr auto; align-items: end;">
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">Port</label>
-                <input type="number" class="input mono" min="1" max="65535" x-model="newTunnelPort" required />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">Local Host</label>
-                <input type="text" class="input mono" x-model="newTunnelHost" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">Subdomain (optional)</label>
-                <input type="text" class="input mono" placeholder="auto-generated" x-model="newTunnelSubdomain" />
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">Tunnel Server</label>
-                <input type="text" class="input mono" x-model="newTunnelServer" />
-              </div>
-              <button type="submit" class="btn btn-primary" :disabled="tunnelBusy()">
-                {{ tunnelBusy() ? 'Starting…' : '+ Expose Port' }}
-              </button>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 pt-1 text-[11px]" style="color: var(--tertiary);">
-              <span>Quick ports:</span>
-              <button type="button" class="btn mono" style="padding: 3px 9px; font-size: 11px;" @click="newTunnelPort.set('3000')">:3000 Bun / Next</button>
-              <button type="button" class="btn mono" style="padding: 3px 9px; font-size: 11px;" @click="newTunnelPort.set('5173')">:5173 Vite</button>
-              <button type="button" class="btn mono" style="padding: 3px 9px; font-size: 11px;" @click="newTunnelPort.set('8000')">:8000 API</button>
-              <button type="button" class="btn mono" style="padding: 3px 9px; font-size: 11px;" @click="newTunnelPort.set('8080')">:8080 Server</button>
-            </div>
-          </form>
-
-          <div :if="tunnelError()" class="card p-3 text-[12px]" style="border-color: var(--red); background: var(--red-soft); color: var(--red);">
-            {{ tunnelError() }}
-          </div>
-
-          <div class="grid gap-4" style="grid-template-columns: 320px 1fr; align-items: start;">
-            <!-- Active Tunnels Column -->
-            <div class="card p-4 flex flex-col gap-3">
-              <div class="flex items-center justify-between">
-                <div class="text-[13px] font-semibold">Active Tunnels</div>
-                <span class="badge-pill pill-neutral">{{ tunnels().length }}</span>
-              </div>
-
-              <div :if="tunnels().length === 0" class="text-center py-8 text-[12px]" style="color: var(--tertiary);">
-                No active tunnels.<br/>Expose any localhost port above to get an instant public HTTPS URL.
-              </div>
-
-              <div
-                :for="t in tunnels()"
-                class="p-3 rounded-[11px] flex flex-col gap-2 cursor-pointer"
-                style="border: 1px solid var(--line-soft);"
-                :style="{ background: selectedTunnel()?.id === t.id ? 'var(--accent-soft)' : 'var(--surface-inset)', borderColor: selectedTunnel()?.id === t.id ? 'var(--accent)' : 'var(--line-soft)' }"
-                @click="selectTunnel(t.id)"
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <span class="dot dot-green"></span>
-                    <span class="font-semibold text-[13px] truncate">{{ t.subdomain }}</span>
-                  </div>
-                  <span class="mono text-[11px]" style="color: var(--secondary);">:{{ t.localPort }}</span>
-                </div>
-                <div class="mono text-[11px] truncate" style="color: var(--accent);">{{ t.url }}</div>
-                <div class="flex items-center gap-1.5 pt-1">
-                  <button type="button" class="btn flex-1" style="padding:4px 7px; font-size:11px;" @click.stop="copyText(t.url, 'Tunnel URL')">Copy URL</button>
-                  <button type="button" class="btn" style="padding:4px 7px; font-size:11px;" @click.stop="tunnelQrId.set(tunnelQrId() === t.id ? '' : t.id)">QR</button>
-                  <button type="button" class="btn btn-danger" style="padding:4px 7px; font-size:11px;" @click.stop="stopTunnel(t.id)">Stop</button>
-                </div>
-                <div :if="tunnelQrId() === t.id && t.qrSvg" class="flex justify-center pt-2">
-                  <div class="qr-box" x-html="t.qrSvg"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Live Request Inspector -->
-            <div class="card p-4 flex flex-col gap-3 min-w-0">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div class="text-[13px] font-semibold">Live Request Inspector</div>
-                  <div class="mono text-[11px]" style="color: var(--secondary);">
-                    {{ selectedTunnel() ? selectedTunnel().url + ' → ' + selectedTunnel().localHost + ':' + selectedTunnel().localPort : 'Select or start a tunnel to inspect requests' }}
-                  </div>
-                </div>
-                <div class="flex items-center gap-2">
-                  <input type="text" class="input mono text-[12px]" style="width:180px; padding:4px 9px;" placeholder="Filter path, status…" x-model="tunnelFilter" />
-                  <button type="button" class="btn" :disabled="!selectedTunnel()" @click="clearTunnelLogs">Clear</button>
-                </div>
-              </div>
-
-              <div :if="filteredTunnelRequests().length === 0" class="text-center py-10 text-[12px]" style="color: var(--tertiary);">
-                Waiting for incoming HTTP requests…
-              </div>
-
-              <div :if="filteredTunnelRequests().length > 0" class="flex flex-col" style="border-top: 1px solid var(--line-soft);">
-                <div :for="req in filteredTunnelRequests()" class="flex items-center gap-3 py-2 text-[12px]" style="border-bottom: 1px solid var(--line-soft);">
-                  <span class="method-badge w-[52px]" :class="'m-' + req.method.toLowerCase()">{{ req.method }}</span>
-                  <span class="mono flex-1 truncate">{{ req.path }}</span>
-                  <span class="badge-pill mono" :class="req.status < 300 ? 'pill-green' : req.status < 400 ? 'pill-blue' : req.status < 500 ? 'pill-orange' : 'pill-red'">{{ req.status }}</span>
-                  <span class="mono text-[11px] w-[54px] text-right" style="color: var(--secondary);">{{ req.durationMs }}ms</span>
-                  <span class="mono text-[11px] w-[62px] text-right" style="color: var(--tertiary);">{{ req.timestamp }}</span>
-                  <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" @click="replayTunnelReq(req.id)">Replay</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ═══════════════════════════════════════════════════════════ -->
-        <!-- TAB 4: SETTINGS                                             -->
-        <!-- ═══════════════════════════════════════════════════════════ -->
-        <section :if="activeTab() === 'settings'" class="flex flex-col gap-5 max-w-[740px] mx-auto">
-          <!-- Remote Desk Settings -->
-          <div class="card p-4 flex flex-col gap-3">
-            <div class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">Remote Desk</div>
-
-            <div class="flex items-center justify-between gap-4">
-              <div>
-                <div class="font-medium">Machine Alias</div>
-                <div class="text-[11px]" style="color: var(--secondary);">Shown to peers connecting to this Mac.</div>
-              </div>
-              <div class="flex items-center gap-2">
-                <input type="text" class="input text-[12px]" style="width:180px;" x-model="aliasInput" />
-                <button type="button" class="btn" @click="saveDeskConfig({ alias: aliasInput() })">Save</button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
-              <div>
-                <div class="font-medium">Relay Server URL</div>
-                <div class="text-[11px]" style="color: var(--secondary);">Blank uses the built-in local relay ({{ desk()?.localRelayUrl }}).</div>
-              </div>
-              <div class="flex items-center gap-2">
-                <input type="text" class="input mono text-[12px]" style="width:220px;" placeholder="wss://api.localtunnel.dev/desk/ws" x-model="relayInput" />
-                <button type="button" class="btn" @click="saveDeskConfig({ relayUrl: relayInput() })">Save</button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
-              <div>
-                <div class="font-medium">Unattended Access PIN</div>
-                <div class="text-[11px]" style="color: var(--secondary);">
-                  {{ desk()?.hasUnattendedPin ? 'PIN is set (scrypt-hashed). Enter a new PIN or save blank to clear.' : 'Set a PIN so trusted peers can connect while you are away.' }}
-                </div>
-              </div>
-              <div class="flex items-center gap-2">
-                <input type="password" class="input mono text-[12px]" style="width:160px;" placeholder="New PIN" x-model="pinInput" />
-                <button type="button" class="btn" @click="saveUnattendedPin">{{ pinInput() ? 'Set PIN' : 'Clear PIN' }}</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- VPN Settings -->
-          <div :if="vpnConfig()" class="card p-4 flex flex-col gap-3">
-            <div class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">VPN &amp; Network</div>
-
-            <label class="flex items-center justify-between gap-4">
-              <div>
-                <div class="font-medium">Default Location</div>
-                <div class="text-[11px]" style="color: var(--secondary);">Selected when BuddyVPN opens.</div>
-              </div>
-              <select class="input text-[12px]" style="width:180px;" :value="vpnConfig().settings.defaultRegion" @change="saveVpnSetting({ defaultRegion: $event.target.value })">
-                <option :for="r in vpnRegions()" :value="r.id">{{ r.country }}</option>
-              </select>
-            </label>
-
-            <label class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
-              <div>
-                <div class="font-medium">Connect on Launch</div>
-                <div class="text-[11px]" style="color: var(--secondary);">Bring up the VPN automatically when the app opens.</div>
-              </div>
-              <input type="checkbox" class="toggle" :checked="vpnConfig().settings.autoConnect" @change="saveVpnSetting({ autoConnect: $event.target.checked })" />
-            </label>
-
-            <label class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
-              <div>
-                <div class="font-medium">Start at Login</div>
-                <div class="text-[11px]" style="color: var(--secondary);">Open BuddyVPN when you log in to macOS.</div>
-              </div>
-              <input type="checkbox" class="toggle" :checked="vpnConfig().settings.launchAtLogin" @change="saveVpnSetting({ launchAtLogin: $event.target.checked })" />
-            </label>
-
-            <label class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
-              <div>
-                <div class="font-medium">DNS Resolver</div>
-                <div class="text-[11px]" style="color: var(--secondary);">Applies on next VPN connect.</div>
-              </div>
-              <select class="input text-[12px]" style="width:180px;" :disabled="vpnConnected()" :value="vpnConfig().settings.dns" @change="saveVpnSetting({ dns: $event.target.value })">
-                <option :for="choice in (vpnConfig().dnsChoices || [])" :value="choice.id">{{ choice.label }}</option>
-              </select>
-            </label>
-
-            <label class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
-              <div>
-                <div class="font-medium">Allow Local Network</div>
-                <div class="text-[11px]" style="color: var(--secondary);">Reach LAN printers &amp; local machines while VPN is active.</div>
-              </div>
-              <input type="checkbox" class="toggle" :disabled="vpnConnected()" :checked="vpnConfig().settings.allowLan" @change="saveVpnSetting({ allowLan: $event.target.checked })" />
-            </label>
-
-            <label class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
-              <div>
-                <div class="font-medium">Show My Egress Location</div>
-                <div class="text-[11px]" style="color: var(--secondary);">Checks public exit IP on connect/disconnect.</div>
-              </div>
-              <input type="checkbox" class="toggle" :checked="vpnConfig().settings.showLocation" @change="saveVpnSetting({ showLocation: $event.target.checked })" />
-            </label>
-          </div>
-
-          <!-- About & Helper -->
-          <div :if="vpnConfig()" class="card p-4 flex flex-col gap-2.5">
-            <div class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">About</div>
-            <div class="grid gap-1.5 text-[12px]" style="grid-template-columns: 110px 1fr;">
-              <span style="color: var(--tertiary);">Version</span>
-              <span class="mono">v{{ vpnConfig().versions?.app || version }}</span>
-              <span style="color: var(--tertiary);">Core CLI</span>
-              <span class="mono">{{ vpnConfig().versions?.cli || 'bundled' }}</span>
-              <span style="color: var(--tertiary);">Desk ID</span>
-              <span class="mono">{{ desk()?.formattedDeskId }}</span>
-              <span :if="vpnStatus()?.identity?.publicKey" style="color: var(--tertiary);">WireGuard Key</span>
-              <span :if="vpnStatus()?.identity?.publicKey" class="mono break-all">{{ vpnStatus().identity.publicKey }}</span>
-              <span style="color: var(--tertiary);">Helper</span>
-              <span class="mono">{{ vpnConfig().helperPresent ? (vpnConfig().helperReady ? 'installed' : 'updates on next connect') : 'not installed' }}</span>
-            </div>
-            <button :if="vpnConfig().helperPresent" type="button" class="btn btn-danger mt-2" @click="removeHelper">
-              Remove Privileged Helper
-            </button>
-          </div>
-        </section>
-      </div>
-    </main>
-  </div>
-
-  <!-- Menu bar tray controller (listens to buddyvpn:status and drives window.craft.tray) -->
   <script type="module" src="/tray.js"></script>
 </body>
 </html>

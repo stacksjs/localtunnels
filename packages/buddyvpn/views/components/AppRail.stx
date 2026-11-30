@@ -1,0 +1,119 @@
+<aside
+  id="app-sidebar"
+  class="rail"
+  aria-label="Primary navigation"
+  :data-shortcuts-visible="cmdHeld() ? 'true' : null"
+>
+  <div class="rail-sections">
+    <button
+      type="button"
+      class="side-row rail-item"
+      data-rail-item
+      data-tone="overview"
+      :data-active="activeTab() === 'overview' ? 'true' : null"
+      :aria-current="activeTab() === 'overview' ? 'page' : null"
+      @click="selectTab('overview')"
+    >
+      <span class="side-tile" aria-hidden="true">
+        <span class="i-f7-square-grid-2x2-fill"></span>
+      </span>
+      <span class="side-label">Overview</span>
+      <kbd class="side-shortcut">⌘1</kbd>
+    </button>
+
+    <button
+      type="button"
+      class="side-row rail-item"
+      data-rail-item
+      data-tone="desk"
+      :data-active="activeTab() === 'desk' ? 'true' : null"
+      :data-scanning="deskActive() ? 'true' : null"
+      :aria-current="activeTab() === 'desk' ? 'page' : null"
+      @click="selectTab('desk')"
+    >
+      <span class="side-tile" aria-hidden="true">
+        <span class="i-f7-desktopcomputer"></span>
+      </span>
+      <span class="side-label">Remote Desk</span>
+      <span class="side-pulse" aria-hidden="true"></span>
+      <kbd class="side-shortcut">⌘2</kbd>
+    </button>
+
+    <button
+      type="button"
+      class="side-row rail-item"
+      data-rail-item
+      data-tone="vpn"
+      :data-active="activeTab() === 'vpn' ? 'true' : null"
+      :data-scanning="vpnConnected() || vpnPhase() === 'connecting' ? 'true' : null"
+      :aria-current="activeTab() === 'vpn' ? 'page' : null"
+      @click="selectTab('vpn')"
+    >
+      <span class="side-tile" aria-hidden="true">
+        <span class="i-f7-shield-lefthalf-fill"></span>
+      </span>
+      <span class="side-label">WireGuard VPN</span>
+      <span class="side-pulse" aria-hidden="true"></span>
+      <kbd class="side-shortcut">⌘3</kbd>
+    </button>
+
+    <button
+      type="button"
+      class="side-row rail-item"
+      data-rail-item
+      data-tone="tunnels"
+      :data-active="activeTab() === 'tunnels' ? 'true' : null"
+      :data-scanning="runningTunnelsCount() > 0 ? 'true' : null"
+      :aria-current="activeTab() === 'tunnels' ? 'page' : null"
+      @click="selectTab('tunnels')"
+    >
+      <span class="side-tile" aria-hidden="true">
+        <span class="i-f7-link-circle-fill"></span>
+      </span>
+      <span class="side-label">Local Tunnels</span>
+      <span class="side-count" :show="runningTunnelsCount() > 0" :text="runningTunnelsCount()"></span>
+      <span class="side-pulse" :show="runningTunnelsCount() === 0" aria-hidden="true"></span>
+      <kbd class="side-shortcut">⌘4</kbd>
+    </button>
+  </div>
+
+  <div class="rail-foot">
+    <div class="rail-utilities">
+      <button
+        type="button"
+        class="side-utility"
+        :data-active="activeTab() === 'settings' ? 'true' : null"
+        @click="selectTab('settings')"
+      >
+        <span class="i-f7-gear-alt-fill" aria-hidden="true"></span>
+        <span>Settings</span>
+        <kbd class="side-shortcut">⌘,</kbd>
+      </button>
+    </div>
+
+    <div class="side-status-card">
+      <div class="side-status-row">
+        <span class="side-status-dot" :class="vpnConnected() ? 'is-live' : vpnPhase() ? 'is-busy' : ''"></span>
+        <span class="side-status-name" :text="vpnConnected() ? currentRegionLabel() : 'VPN standby'"></span>
+        <button
+          type="button"
+          class="side-status-btn"
+          :class="vpnConnected() ? 'is-on' : ''"
+          :disabled="Boolean(vpnPhase())"
+          @click="toggleVpn()"
+          :text="vpnPhase() === 'connecting' ? '...' : vpnConnected() ? 'Off' : 'On'"
+        ></button>
+      </div>
+      <button type="button" class="side-desk-chip" @click="copyDeskId()" title="Copy this Mac's Desk ID">
+        <span class="side-desk-label">Desk ID</span>
+        <span class="side-desk-code" :text="deskFormattedId()"></span>
+        <span class="i-f7-doc-on-doc side-desk-copy" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <p class="side-local">
+      <span class="i-f7-lock-fill" aria-hidden="true"></span>
+      <span>Local agent · Private relay</span>
+    </p>
+  </div>
+</aside>
