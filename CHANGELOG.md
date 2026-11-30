@@ -1,5 +1,19 @@
 # Changelog
 
+[Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.2...v0.3.3)
+
+## ✨ Features
+
+- add Remote Desk (AnyDesk alternative), STX+Craft desktop/mobile UIs, and live DevTools replay ([c825a90](https://github.com/stacksjs/localtunnels/commit/c825a90)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🔧 Chores
+
+- release v0.3.3 ([4cdbab2](https://github.com/stacksjs/localtunnels/commit/4cdbab2)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 ## v0.3.2
 
 - Restarted VPN nodes establish a fresh encrypted session even when an older peer still holds the previous session.
