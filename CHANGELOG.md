@@ -1,5 +1,16 @@
 # Changelog
 
+[Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.5...v0.3.6)
+
+## 🔧 Chores
+
+- release v0.3.6 ([c01f002](https://github.com/stacksjs/localtunnels/commit/c01f002)) _(by Chris <chrisbreuer93@gmail.com>)_
+- **ui**: label VPN plainly across app, marketing, screenshots, and README ([77573a5](https://github.com/stacksjs/localtunnels/commit/77573a5)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.4...v0.3.5)
 
 ## ✨ Features

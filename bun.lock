@@ -14,7 +14,7 @@
     },
     "packages/buddyvpn": {
       "name": "@localtunnels/buddyvpn",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "dependencies": {
         "@stacksjs/components": "0.2.973",
         "@stacksjs/desktop": "0.2.974",
@@ -26,7 +26,7 @@
     },
     "packages/buddyvpn-mobile": {
       "name": "@localtunnels/buddyvpn-mobile",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "devDependencies": {
         "@stacksjs/stx": "0.2.974",
         "craft-native": "0.0.554",
@@ -34,7 +34,7 @@
     },
     "packages/localtunnels": {
       "name": "localtunnels",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "bin": {
         "localtunnel": "./dist/bin/cli.js",
         "lt": "./dist/bin/cli.js",
@@ -52,7 +52,7 @@
     },
     "packages/vpn-core": {
       "name": "@localtunnels/vpn-core",
-      "version": "0.3.5",
+      "version": "0.3.6",
     },
   },
   "overrides": {
