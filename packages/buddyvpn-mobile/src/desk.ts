@@ -3,11 +3,27 @@
  * client for the mobile Craft app.
  *
  * Pure browser/JSC runtime — zero Node built-ins so it bundles cleanly into
- * iOS & Android native screens.
+ * iOS & Android native screens. Supports full remote computer navigation:
+ * pointer movement, left/right/double click, scroll, remote typing, macOS
+ * shortcut keys, quality tiers, and clipboard sync.
  */
 
 export type MobileDeskQuality = 'low' | 'balanced' | 'high'
 export type MobileDeskState = 'idle' | 'connecting' | 'awaiting-approval' | 'connected' | 'view-only' | 'error'
+
+export interface MobileDeskModifiers {
+  meta?: boolean
+  ctrl?: boolean
+  alt?: boolean
+  shift?: boolean
+}
+
+export type MobileDeskInputEvent =
+  | { kind: 'mouse-move', x: number, y: number }
+  | { kind: 'mouse-click' | 'mouse-dblclick', x: number, y: number, button: 'left' | 'right' | 'middle' }
+  | { kind: 'scroll', x: number, y: number, dx: number, dy: number }
+  | { kind: 'key', key: string, modifiers?: MobileDeskModifiers }
+  | { kind: 'text', text: string }
 
 export interface SavedDesk {
   id: string
@@ -30,11 +46,19 @@ export interface MobileDeskSession {
   frameHeight: number
   frameSeq: number
   latencyMs: number | null
+  cursorX: number
+  cursorY: number
+  fastCursor: boolean
+  lastAction: string
   error: string | null
 }
 
 const DESKS_KEY = 'buddyvpn.mobile.desks'
 const RELAY_KEY = 'buddyvpn.mobile.deskRelay'
+
+function clamp01(n: number): number {
+  return Math.max(0, Math.min(1, Math.round(n * 1000) / 1000))
+}
 
 export function normalizeDeskId(raw: string): string {
   return String(raw || '').replace(/\D/g, '').slice(0, 9)
@@ -135,6 +159,10 @@ function emptySession(): MobileDeskSession {
     frameHeight: 0,
     frameSeq: 0,
     latencyMs: null,
+    cursorX: 0.5,
+    cursorY: 0.5,
+    fastCursor: false,
+    lastAction: '',
     error: null,
   }
 }
@@ -246,6 +274,7 @@ export class MobileDeskClient {
           }
           const controlGranted = Boolean(msg.grantedPermissions?.control)
           this.session.state = controlGranted ? 'connected' : 'view-only'
+          this.session.viewOnly = !controlGranted
           this.session.remoteName = String(msg.hostName || formatDeskId(id))
           this.session.remoteOs = String(msg.hostOs || 'macOS')
           this.session.error = null
@@ -292,6 +321,90 @@ export class MobileDeskClient {
     }
 
     return this.snapshot()
+  }
+
+  sendInput(event: MobileDeskInputEvent, label?: string): boolean {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN)
+      return false
+    if (!this.session.sessionId || this.session.state !== 'connected' || this.session.viewOnly)
+      return false
+    this.ws.send(JSON.stringify({
+      type: 'input',
+      sessionId: this.session.sessionId,
+      event,
+    }))
+    if (label) {
+      this.session.lastAction = label
+      this.emit()
+    }
+    return true
+  }
+
+  moveCursor(dirX: number, dirY: number): boolean {
+    const step = this.session.fastCursor ? 0.09 : 0.035
+    this.session.cursorX = clamp01(this.session.cursorX + dirX * step)
+    this.session.cursorY = clamp01(this.session.cursorY + dirY * step)
+    const sent = this.sendInput(
+      { kind: 'mouse-move', x: this.session.cursorX, y: this.session.cursorY },
+      `Cursor ${Math.round(this.session.cursorX * 100)}%, ${Math.round(this.session.cursorY * 100)}%`,
+    )
+    if (!sent)
+      this.emit()
+    return sent
+  }
+
+  centerCursor(): boolean {
+    this.session.cursorX = 0.5
+    this.session.cursorY = 0.5
+    const sent = this.sendInput({ kind: 'mouse-move', x: 0.5, y: 0.5 }, 'Cursor centered')
+    if (!sent)
+      this.emit()
+    return sent
+  }
+
+  toggleCursorSpeed(): void {
+    this.session.fastCursor = !this.session.fastCursor
+    this.session.lastAction = this.session.fastCursor ? 'Fast pointer' : 'Precision pointer'
+    this.emit()
+  }
+
+  click(button: 'left' | 'right' = 'left', doubleClick = false): boolean {
+    const kind = doubleClick ? 'mouse-dblclick' : 'mouse-click'
+    const label = doubleClick ? 'Double click' : (button === 'right' ? 'Right click' : 'Left click')
+    return this.sendInput({ kind, x: this.session.cursorX, y: this.session.cursorY, button }, label)
+  }
+
+  scroll(dy: number): boolean {
+    return this.sendInput(
+      { kind: 'scroll', x: this.session.cursorX, y: this.session.cursorY, dx: 0, dy },
+      dy < 0 ? 'Scroll up' : 'Scroll down',
+    )
+  }
+
+  sendText(text: string): boolean {
+    const cleaned = String(text || '')
+    if (!cleaned)
+      return false
+    return this.sendInput({ kind: 'text', text: cleaned }, `Typed "${cleaned.slice(0, 18)}"`)
+  }
+
+  sendKey(key: string, modifiers?: MobileDeskModifiers, label?: string): boolean {
+    if (!key)
+      return false
+    return this.sendInput({ kind: 'key', key, modifiers }, label || `Key ${key}`)
+  }
+
+  sendClipboard(text: string): boolean {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN || !this.session.sessionId || !text)
+      return false
+    this.ws.send(JSON.stringify({
+      type: 'clipboard',
+      sessionId: this.session.sessionId,
+      text,
+    }))
+    this.session.lastAction = 'Sent to Mac clipboard'
+    this.emit()
+    return true
   }
 
   setQuality(quality: MobileDeskQuality): void {

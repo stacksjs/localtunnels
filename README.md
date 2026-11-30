@@ -1,49 +1,111 @@
-<p align="center"><img src="https://github.com/stacksjs/localtunnels/blob/main/.github/art/cover.jpg?raw=true" alt="Social Card of this repo"></p>
+<p align="center"><img src="https://github.com/stacksjs/localtunnels/blob/main/.github/art/cover.jpg?raw=true" alt="localtunnels social cover"></p>
 
-[![npm version][npm-version-src]][npm-version-href]
-[![GitHub Actions][github-actions-src]][github-actions-href]
-[![Commitizen friendly](https://img.shields.io/badge/commitizen-friendly-brightgreen.svg)](http://commitizen.github.io/cz-cli/)
-<!-- [![npm downloads][npm-downloads-src]][npm-downloads-href] -->
-<!-- [![Codecov][codecov-src]][codecov-href] -->
+<p align="center">
+  <a href="https://npmjs.com/package/localtunnels"><img src="https://img.shields.io/npm/v/localtunnels?style=flat-square" alt="npm version"></a>
+  <a href="https://github.com/stacksjs/localtunnels/actions?query=workflow%3Aci"><img src="https://img.shields.io/github/actions/workflow/status/stacksjs/localtunnels/ci.yml?style=flat-square&branch=main" alt="GitHub Actions"></a>
+  <a href="http://commitizen.github.io/cz-cli/"><img src="https://img.shields.io/badge/commitizen-friendly-brightgreen.svg?style=flat-square" alt="Commitizen friendly"></a>
+  <a href="https://github.com/stacksjs/localtunnels/blob/main/LICENSE.md"><img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" alt="MIT License"></a>
+</p>
 
 # localtunnels
 
-> A zero-config local tunnel that's simple, lightweight, and secure.
+> Open-source **localhost tunnels** (ngrok alternative), **WireGuard v1 VPN** (`BuddyVPN`), and **Remote Desk** (AnyDesk alternative) — powered by **Bun**, **Zig**, **Craft**, and **STX**.
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <strong>Remote Desk (AnyDesk Alternative)</strong><br />
+      <img src=".github/art/screenshots/desktop-remote-desk.png" alt="BuddyVPN Remote Desk desktop app with 9-digit Desk ID, unattended PIN, Address Book, and 1-click VPN sidebar widget" />
+    </td>
+    <td width="50%">
+      <strong>Local Tunnels (ngrok Alternative)</strong><br />
+      <img src=".github/art/screenshots/desktop-tunnels.png" alt="BuddyVPN Local Tunnels desktop app with quick port presets, active tunnel card, QR code, and live request replay" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>WireGuard v1 VPN (1-Click Full Tunnel)</strong><br />
+      <img src=".github/art/screenshots/desktop-vpn.png" alt="BuddyVPN WireGuard VPN desktop app with power orb, kill switch badges, exit locations, and QR phone pairing" />
+    </td>
+    <td width="50%">
+      <strong>Built-in Web DevTools Inspector (<code>/devtools</code>)</strong><br />
+      <img src=".github/art/screenshots/web-devtools.png" alt="localtunnels Web DevTools inspector showing captured HTTP requests, status breakdown, syntax-highlighted JSON, Replay, and cURL export" />
+    </td>
+  </tr>
+</table>
+
+---
 
 ## Features
 
-- Simple, lightweight local tunnel
-- Security built-in, including HTTPS
-- Binary-safe forwarding _(fonts, archives, media & uploads survive byte-for-byte)_
-- Standard proxy headers _(`X-Forwarded-For` / `-Host` / `-Proto` for your local app)_
-- Smart subdomains _(APP_NAME-aware, memorable random names, auto-collision handling)_
-- Auto DNS resolution _(bypasses broken system DNS on macOS `.dev` TLD)_
-- Built-in devtools & Prometheus metrics _(per-tunnel request log, `/metrics`, `/status`)_
-- WireGuard-style VPN mode _(private layer-3 mesh, powered by a Zig crypto core)_
-- Self-hostable anywhere, with IaC deploys via [ts-cloud](https://github.com/stacksjs/ts-cloud) _(AWS & Hetzner today, more providers as ts-cloud grows)_
-- CLI & Library
+- **Local Tunnels (ngrok alternative)** — Expose any localhost port over HTTPS with binary-safe forwarding, standard proxy headers (`X-Forwarded-For` / `-Host` / `-Proto`), smart `APP_NAME`-aware subdomains, automatic collision handling, and auto DNS-over-HTTPS resolution on macOS `.dev`.
+- **Built-in STX DevTools & Metrics** — Live `/devtools` HTTP traffic inspector with method/search filters, latency timeline, JSON syntax highlighting, cURL export, 1-click **Replay**, and Prometheus `/metrics` + `/status`.
+- **Remote Desk (AnyDesk alternative)** — Connect to remote Macs using a 9-digit Desk ID over a zero-storage WebSocket relay (`/desk/ws` or standalone `lt desk:relay`), with interactive host approval, scrypt-hashed unattended PIN access, mouse/keyboard/scroll control, clipboard sync, file transfer, view-only mode, and a persistent Address Book.
+- **WireGuard v1 VPN (`BuddyVPN`)** — True `Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s` protocol in a dependency-free Zig core (`libltvpn`), with full-tunnel routing, always-on packet-filter kill switch, peer-discovery coordinator, UDP hole punching + encrypted relay fallback, and 1-click macOS menu bar & mobile toggles.
+- **Native Desktop & Mobile Apps (STX + Craft)** — macOS desktop app (`packages/buddyvpn`) and iOS/Android native UIKit app (`packages/buddyvpn-mobile`) authored in `.stx` wrapping Craft — including **mobile Remote Desk computer navigation** (cursor pad, click/right-click/double-click, scroll, remote keystrokes, clipboard push, and 1-tap macOS shortcuts like `⌘ Space` and `⌘ Tab`).
+- **Self-Hostable Anywhere** — Run your own tunnel server + Desk relay anywhere Bun runs, or deploy to AWS EC2 / Hetzner Cloud in one command via [ts-cloud](https://github.com/stacksjs/ts-cloud).
+
+---
 
 ## Install
 
 ```sh
-bun install -d localtunnels
+# Global CLI (`lt` / `localtunnel`)
+bun add -g localtunnels
+
+# Or as a project dependency
+bun add -d localtunnels
 ```
 
-## Get Started
+---
 
-There are two ways of using this local tunnel: _as a library or as a CLI._
+## Quick Start — Local Tunnels
 
-### Library
+### CLI
 
-Given the npm package is installed:
+```sh
+# Expose local port 3000 (default)
+lt start
+
+# Expose a specific port with a custom subdomain
+lt start --port 8080 --subdomain myapp
+
+# Use a self-hosted tunnel server
+lt start --port 3000 --server mytunnel.example.com
+
+# Disable auto DNS resolution or enable request logging
+lt start --port 3000 --no-manage-hosts
+lt start --port 3000 --verbose
+
+# Set defaults via environment variables
+TUNNEL_SERVER=mytunnel.example.com TUNNEL_SUBDOMAIN=myapp lt start --port 3000
+```
+
+Output:
+
+```
+  Connecting to localtunnel.dev...
+
+  Public:     https://myapp.localtunnel.dev
+  Forwarding: https://myapp.localtunnel.dev -> http://localhost:3000
+  DevTools:   https://myapp.localtunnel.dev/devtools
+
+  Press Ctrl+C to stop sharing
+```
+
+### TypeScript Library
 
 ```ts
 import { startLocalTunnel } from 'localtunnels'
 
 const client = await startLocalTunnel({
   port: 3000,
-  // subdomain: 'myapp', // optional, see Subdomains below
-  // verbose: true, // optional
+  // subdomain: 'myapp', // optional — defaults to APP_NAME or random memorable name
+  // verbose: true,
 })
 
 console.log(`Tunnel URL: ${client.getTunnelUrl()}`)
@@ -52,7 +114,7 @@ console.log(`Tunnel URL: ${client.getTunnelUrl()}`)
 client.disconnect()
 ```
 
-Or use the `TunnelClient` class directly:
+Or use `TunnelClient` directly:
 
 ```ts
 import { TunnelClient } from 'localtunnels'
@@ -71,175 +133,180 @@ client.on('connected', (info) => {
 await client.connect()
 ```
 
-### CLI
+### Smart Subdomains & Collision Handling
+
+localtunnels resolves subdomains in priority order:
+
+1. **Explicit flag**: `--subdomain myapp` or `subdomain: 'myapp'`
+2. **`APP_NAME` env var**: automatically slugified _(e.g. `My Cool App` → `my-cool-app`)_
+3. **Memorable random name**: adjective-noun pairs like `swift-fox`, `bold-comet`, `lazy-elk`
+
+If a subdomain is already taken, localtunnels automatically tries `myapp-2`, `myapp-3`, then falls back to fresh memorable names without crashing.
+
+### Auto DNS Resolution
+
+On macOS machines where the system resolver fails to resolve `.dev` domains, localtunnels automatically resolves via DNS-over-HTTPS (Cloudflare) or `dig @8.8.8.8` and connects directly. Disable with `--no-manage-hosts` or `manageHosts: false`.
+
+---
+
+## Remote Desk (AnyDesk Alternative)
+
+Every `TunnelServer` embeds a zero-storage WebSocket Remote Desk signaling & streaming relay at `/desk/ws`, or you can run a standalone relay directly:
 
 ```sh
-# Expose local port 3000 (default)
-localtunnels start
-
-# Expose a specific port
-localtunnels start --port 8080
-
-# Request a specific subdomain
-localtunnels start --port 3000 --subdomain myapp
-
-# Use a custom tunnel server
-localtunnels start --port 3000 --server mytunnel.example.com
-
-# Disable auto DNS resolution
-localtunnels start --port 3000 --no-manage-hosts
-
-# Show all requests
-localtunnels start --port 3000 --verbose
-
-# TUNNEL_SERVER and TUNNEL_SUBDOMAIN env vars set defaults for the flags
-TUNNEL_SERVER=mytunnel.example.com TUNNEL_SUBDOMAIN=myapp localtunnels start --port 3000
+# Run a standalone Remote Desk relay
+lt desk:relay --port 4040 --host 0.0.0.0
 ```
 
-Output:
+### Programmatic API (`localtunnels/desk`)
 
+```ts
+import { DeskRelay, deriveDeskId, formatDeskId, hashPin, verifyPin } from 'localtunnels/desk'
+
+// Start a zero-storage WebSocket relay
+const relay = new DeskRelay({ host: '0.0.0.0', port: 4040 })
+relay.start()
+
+// Derive and format a 9-digit Desk ID
+const deskId = deriveDeskId('machine-public-key')
+console.log(formatDeskId(deskId)) // e.g. "482 910 374"
+
+// Hash and verify unattended access PINs with scrypt
+const pinHash = hashPin('2468')
+console.log(verifyPin('2468', pinHash)) // true
 ```
-  Connecting to localtunnel.dev...
 
-  Public:     https://swift-fox.localtunnel.dev
-  Forwarding: https://swift-fox.localtunnel.dev -> http://localhost:3000
+In the **BuddyVPN** desktop app (`packages/buddyvpn`), Remote Desk gives you:
 
-  Press Ctrl+C to stop sharing
-```
+- Your Mac's permanent 9-digit Desk ID with 1-click copy and Online/Offline sharing status
+- Interactive host approval (`Accept & Control` / `View Only` / `Decline`) or unattended PIN access
+- Live remote screen stage with pointer, scroll, keyboard control, quality tiers (`low`, `balanced`, `high`, `lossless`), 1:1 scaling, clipboard sync, and file transfer into `~/Downloads/LocalTunnels`
+- Address Book with favorites, OS badges, notes, search filter, and recent sessions
+- Guided macOS **Screen Recording** and **Accessibility** permission status cards
 
-## Subdomains
+---
 
-localtunnels uses a smart subdomain resolution chain:
+## Native Desktop & Mobile Apps (STX + Craft)
 
-1. **Explicit flag**: `--subdomain myapp` or `subdomain: 'myapp'` in code
-2. **`APP_NAME` env var**: automatically slugified _(e.g. `My Cool App` becomes `my-cool-app`)_
-3. **Random memorable name**: adjective-noun combos like `swift-fox`, `bold-comet`, `lazy-elk`
+All desktop and mobile UIs are authored in **`.stx`** templates wrapping **Craft** (`@stacksjs/stx` + `@stacksjs/desktop` + `craft-native`).
 
-### Collision Handling
+### Desktop App (`packages/buddyvpn`)
 
-If a subdomain is already in use by another client, localtunnels automatically appends an incrementing suffix:
-
-- `myapp` is taken -> tries `myapp-2`
-- `myapp-2` is taken -> tries `myapp-3`
-
-After a few suffix attempts it switches to fresh random names, and it fails with a clear error (rather than retrying forever) if the server keeps rejecting.
-
-This happens transparently — no crashes, no manual intervention needed.
-
-### Examples
+The macOS desktop app unifies **Remote Desk**, **WireGuard VPN** (with an always-accessible 1-click sidebar VPN widget and a compact `?compact=1` menu bar popover), **Local Tunnels**, and **Settings**:
 
 ```sh
-# Uses APP_NAME env var if set
-APP_NAME="My App" localtunnels start --port 3000
-# -> https://my-app.localtunnel.dev
+# Compile STX desktop UI -> packages/buddyvpn/web/index.html
+bun run --cwd packages/buddyvpn build:web
 
-# Explicit subdomain
-localtunnels start --port 3000 --subdomain demo
-# -> https://demo.localtunnel.dev
+# Run the desktop agent locally
+bun run --cwd packages/buddyvpn dev
 
-# Random memorable name (no APP_NAME, no --subdomain)
-localtunnels start --port 3000
-# -> https://bold-comet.localtunnel.dev
+# Build the signed macOS BuddyVPN.app & .dmg
+bun run build:app
 ```
 
-## DNS Resolution
+### Mobile App (`packages/buddyvpn-mobile`)
 
-On some machines (especially macOS with `.dev` TLD), the system DNS resolver can't reach `localtunnel.dev` even though tools like `dig` and `nslookup` work fine. localtunnels detects this automatically and resolves the server IP via DNS-over-HTTPS (Cloudflare) or `dig @8.8.8.8`, then connects directly to the IP.
+Native iOS & Android screens compiled directly from `.stx` into Craft native UIKit/View trees (`connect.stx`, `locations.stx`, `settings.stx`, `desk.stx`, `tunnels.stx`):
 
-This is on by default. Disable with `--no-manage-hosts` or `manageHosts: false`.
-
-## Self-Hosting
-
-The tunnel server runs anywhere Bun runs — a VPS, a homelab box, a container:
+- **1-Tap WireGuard VPN**: connect/disconnect, QR pairing from BuddyVPN macOS, exit location picker, and Cloudflare / Google / Quad9 DNS presets.
+- **Remote Desk Computer Navigation (`screens/desk.stx`)**: connect to your Mac by 9-digit Desk ID + optional PIN, watch the live display stream, and **navigate your computer from your phone** using the precision/fast pointer D-pad, Click / 2× Click / Right Click, Scroll ↑/↓, remote keystroke typing, Mac clipboard push, and 1-tap macOS shortcuts (`⌘ Space`, `⌘ Tab`, `Return`, `Delete`, `Esc`, `⌘ C`, `⌘ V`, arrow keys).
+- **Local Tunnels Inspector (`screens/tunnels.stx`)**: monitor live tunnel request counters, inspect recent HTTP traffic, and trigger 1-tap request replay.
 
 ```sh
-localtunnels server --port 8080 --domain mytunnel.example.com
+# Compile all 5 native Craft screens
+bun run --cwd packages/buddyvpn-mobile build:web
+
+# Run mobile screen & native contract tests
+bun test packages/buddyvpn-mobile/test
 ```
 
-Clients then connect with `--server mytunnel.example.com` (or set `TUNNEL_SERVER`).
+---
 
-### Infrastructure as Code
+## WireGuard v1 VPN Mode
 
-Cloud deployments are powered by [ts-cloud](https://github.com/stacksjs/ts-cloud), and every deploy takes a provider flag — capabilities aren't tied to a vendor. AWS EC2 and Hetzner Cloud work today; more providers land as ts-cloud grows.
-
-- **Tunnel server** — one command, with optional wildcard Let's Encrypt TLS (Porkbun DNS-01) served by Bun's native TLS:
-
-  ```sh
-# AWS EC2 (also automates Route53 DNS)
-  localtunnels deploy:tunnel --domain mytunnel.example.com --enable-ssl
-
-# Hetzner Cloud (prints the DNS records to create)
-  localtunnels deploy:tunnel --provider hetzner --domain mytunnel.example.com --enable-ssl
-  ```
-
-- **VPN / exit node** — fully-automated, end-to-end-verified, running the localtunnels WireGuard stack (see [`deploy/`](deploy)):
-
-  ```sh
-  bun run deploy:vpn                     # Hetzner (default)
-  bun run deploy:vpn -- --provider aws   # AWS EC2
-  bun run verify:vpn                     # e2e: handshake, tunnel ping, exit routing
-  ```
-
-Tear down anytime with `localtunnels destroy [--provider hetzner]` or `bun run destroy:vpn`.
-
-## VPN Mode
-
-Beyond exposing a single port, localtunnels can join machines into a private,
-encrypted layer-3 network — a self-hosted, WireGuard-style VPN. It implements
-the actual **WireGuard v1 protocol** (`Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s`)
-in a dependency-free **Zig** core (`libltvpn`, consumed from Bun over `bun:ffi`),
-with the control plane in TypeScript.
-
-The core is validated for wire-correctness against an independent reference
-implementation (`packages/vpn-core/testvectors/wg_ref.py`, itself checked against the
-RFC 7748 / 8439 / 7693 vectors): the Zig code produces byte-identical handshake
-messages, transport keys, and the canonical WireGuard `InitialChainKey`.
+Beyond exposing a single port, localtunnels joins machines into a private, encrypted layer-3 network implementing the **WireGuard v1 protocol** (`Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s`) in a dependency-free **Zig** core (`libltvpn`, consumed from Bun over `bun:ffi`), validated byte-for-byte against RFC 7748 / 8439 / 7693 test vectors (`packages/vpn-core/testvectors/wg_ref.py`).
 
 ```sh
-# Generate this machine's identity (X25519 keypair, stored 0600)
-lt vpn keygen
+# Generate this machine's X25519 identity (stored 0600)
+lt vpn:keygen
 
-# Verify the native core (handshake + encryption + replay protection)
-lt vpn selftest
+# Verify the native core (keygen + handshake + encryption + replay protection)
+lt vpn:selftest
 
-# See it move encrypted traffic between two peers over real UDP
-lt vpn demo
+# Exchange encrypted traffic between two peers over real UDP
+lt vpn:demo
 
-# Run the peer-discovery coordinator, then a self-configuring mesh demo
-lt vpn coordinator
-lt vpn mesh-demo
+# Run the peer-discovery coordinator and a self-configuring mesh demo
+lt vpn:coordinator
+lt vpn:mesh-demo
 
 # Bring up a real layer-3 interface bridged to a peer (needs root)
-sudo lt vpn up --peer <pubkey> --endpoint <host>:51820
+sudo lt vpn:up --peer <pubkey> --endpoint <host>:51820
+
+# Tear down full-tunnel mode and restore routes, DNS, and firewall rules
+sudo lt vpn:down
 ```
 
-Features: X25519 identities, ChaCha20-Poly1305 transport with RFC-6479 replay
-protection, session rekeying, cryptokey routing (allowed-ips), a coordinator for
-zero-config peer discovery and IP assignment, UDP hole punching with an
-encrypted relay fallback (the coordinator only ever sees ciphertext), and TUN
-devices on macOS (`utun`) and Linux (`/dev/net/tun`).
-
-Build the native library from source (requires [Zig](https://ziglang.org)):
+Build the native Zig core from source (requires [Zig](https://ziglang.org)):
 
 ```sh
-bun run build:native   # → packages/vpn-core/zig-out/lib/libltvpn.*
+bun run build:native   # -> packages/vpn-core/zig-out/lib/libltvpn.*
 bun run test:native    # Zig unit + known-answer + fuzz tests
 ```
 
-VPN features degrade gracefully: if the native library isn't present, the HTTP
-tunnel above is unaffected.
+VPN features degrade gracefully when `libltvpn` is not built: HTTP tunnels, DevTools, and Remote Desk continue to work with zero native dependencies.
+
+---
+
+## Self-Hosting & Infrastructure as Code
+
+Run the tunnel server + embedded `/devtools` + `/desk/ws` relay anywhere Bun runs:
+
+```sh
+lt server --port 8080 --domain mytunnel.example.com
+```
+
+Or deploy production cloud infrastructure in one command via [ts-cloud](https://github.com/stacksjs/ts-cloud) (AWS EC2 and Hetzner Cloud):
+
+```sh
+# Tunnel server + wildcard Let's Encrypt TLS (AWS EC2 with Route53 DNS)
+lt deploy:tunnel --domain mytunnel.example.com --enable-ssl
+
+# Tunnel server on Hetzner Cloud
+lt deploy:tunnel --provider hetzner --domain mytunnel.example.com --enable-ssl
+
+# Marketing site + BunPress docs to S3 + CloudFront
+bun run deploy:site
+
+# Automated VPN exit node (Hetzner default, or --provider aws)
+bun run deploy:vpn
+bun run verify:vpn
+
+# Tear down anytime
+lt destroy
+bun run destroy:vpn
+```
+
+---
+
+## Monorepo Packages
+
+| Package | Path | Description |
+|---|---|---|
+| `localtunnels` | [`packages/localtunnels`](packages/localtunnels) | CLI (`lt`), HTTP/WS `TunnelServer` & `TunnelClient`, STX DevTools & Marketing UIs, `localtunnels/desk`, `localtunnels/vpn`, `localtunnels/cloud` |
+| `@localtunnels/buddyvpn` | [`packages/buddyvpn`](packages/buddyvpn) | Native macOS Craft + STX desktop app (Remote Desk + WireGuard VPN + Local Tunnels + menu bar popover) |
+| `buddyvpn-mobile` | [`packages/buddyvpn-mobile`](packages/buddyvpn-mobile) | Native iOS & Android Craft + STX app (VPN + QR pairing + Remote Desk computer navigation + Tunnels inspector) |
+| `vpn-core` | [`packages/vpn-core`](packages/vpn-core) | Dependency-free Zig WireGuard v1 (`libltvpn`) native library & RFC test vectors |
+
+---
 
 ## Benchmarks
 
-localtunnels ships with a benchmark suite built on [mitata](https://github.com/evanwashere/mitata). The suite covers utility functions, connection lifecycle, request throughput, latency distribution, scalability under load, and cross-tool comparisons.
+localtunnels ships with a benchmark suite built on [mitata](https://github.com/evanwashere/mitata).
 
 ```sh
-# Run all benchmarks
-bun benchmarks/index.ts
-
-# Run individual suites
-bun benchmarks/utils.ts          # Utility function microbenchmarks
-bun benchmarks/connection.ts     # Connection lifecycle
+bun benchmarks/index.ts          # Run all benchmarks
 bun benchmarks/throughput.ts     # Request forwarding throughput
 bun benchmarks/latency.ts        # End-to-end latency distribution
 bun benchmarks/scalability.ts    # Multi-connection scalability
@@ -250,109 +317,35 @@ bun benchmarks/comparison.ts     # Cross-tool comparison
 
 _Measured on Apple M3 Pro, bun 1.3.10 (arm64-darwin). Other tools tested: cloudflared 2026.2.0, ngrok 3.36.1, bore-cli 0.6.0, frpc 0.67.0._
 
-#### localtunnels vs Alternatives — Request Forwarding
+#### Request Forwarding (localtunnels vs Alternatives)
 
-Real end-to-end request forwarding through each tool's tunnel. localtunnels runs on localhost, bore routes through bore.pub.
+| Benchmark | Direct (no tunnel) | **localtunnels** | bore |
+|---|---|---|---|
+| GET `/` (plain text) | 35.67 µs | **105.97 µs** _(2.97x)_ | 188.60 ms _(5,290x)_ |
+| GET `/json` (10-item array) | 30.67 µs | **109.58 µs** _(3.57x)_ | 180.11 ms _(5,872x)_ |
+| POST 1 KB body | 29.43 µs | **106.89 µs** _(3.63x)_ | 180.74 ms _(6,143x)_ |
+| 10 Concurrent Requests | 108.05 µs | **592.58 µs** _(5.48x)_ | 188.46 ms _(1,744x)_ |
 
-**GET `/` (plain text):**
-
-| Tool | avg | vs direct |
-|---|---|---|
-| Direct (no tunnel) | 35.67 µs | 1x (baseline) |
-| **localtunnels**|**105.97 µs** | 2.97x |
-| **bore** | 188.60 ms | 5,290x |
-
-**GET `/json` (10-item JSON array):**
-
-| Tool | avg | vs direct |
-|---|---|---|
-| Direct (no tunnel) | 30.67 µs | 1x (baseline) |
-| **localtunnels**|**109.58 µs** | 3.57x |
-| **bore** | 180.11 ms | 5,872x |
-
-**POST 1 KB body:**
-
-| Tool | avg | vs direct |
-|---|---|---|
-| Direct (no tunnel) | 29.43 µs | 1x (baseline) |
-| **localtunnels**|**106.89 µs** | 3.63x |
-| **bore** | 180.74 ms | 6,143x |
-
-**10 Concurrent Requests (GET /json):**
-
-| Tool | avg | vs direct |
-|---|---|---|
-| Direct (no tunnel) | 108.05 µs | 1x (baseline) |
-| **localtunnels**|**592.58 µs** | 5.48x |
-| **bore** | 188.46 ms | 1,744x |
-
-#### localtunnels vs Alternatives — Startup Time
+#### Startup Time
 
 | Tool | Time to tunnel ready |
 |---|---|
-| **localtunnels**|**~324 µs** |
-| **bore** | 195 ms |
-| **Cloudflare Tunnels** | 3,969 ms |
+| **localtunnels** | **~324 µs** |
+| bore | 195 ms |
+| Cloudflare Tunnels | 3,969 ms |
 
-#### localtunnels vs Alternatives — Subdomain Generation
+#### Subdomain Generation
 
 | Tool | Strategy | Example Output | avg | vs localtunnels |
 |---|---|---|---|---|
-| **localtunnels**| Adjective-noun | `fast-deer`, `quick-surf`, `fond-opal` |**3.00 ns** | 1x |
-| **frp** | Counter prefix | `tunnel-1`, `tunnel-2`, `tunnel-3` | 25.66 ns | 8.55x slower |
-| **Cloudflare Tunnels** | UUID prefix | `a7ed76b1`, `ee76358d`, `d25abca3` | 42.69 ns | 14.23x slower |
-| **Expose** | UUID slug | `a432cef06efa`, `15b07c93bc27` | 96.60 ns | 32.20x slower |
-| **bore** | Short hex | `df28e3`, `1cb723`, `06189e` | 191.94 ns | 63.98x slower |
-| **ngrok** | Random hex | `c2a8b92e`, `5c219911`, `65a2aba4` | 279.09 ns | 93.03x slower |
+| **localtunnels** | Adjective-noun | `fast-deer`, `quick-surf`, `fond-opal` | **3.00 ns** | 1x |
+| frp | Counter prefix | `tunnel-1`, `tunnel-2`, `tunnel-3` | 25.66 ns | 8.55x slower |
+| Cloudflare Tunnels | UUID prefix | `a7ed76b1`, `ee76358d`, `d25abca3` | 42.69 ns | 14.23x slower |
+| Expose | UUID slug | `a432cef06efa`, `15b07c93bc27` | 96.60 ns | 32.20x slower |
+| bore | Short hex | `df28e3`, `1cb723`, `06189e` | 191.94 ns | 63.98x slower |
+| ngrok | Random hex | `c2a8b92e`, `5c219911`, `65a2aba4` | 279.09 ns | 93.03x slower |
 
-#### localtunnels vs Alternatives — ID Generation
-
-| Tool | Strategy | avg | vs fastest |
-|---|---|---|---|
-| **frp**| Counter-based |**22.19 ns** | 1x |
-| **ngrok / Cloudflare Tunnels** | `crypto.randomUUID()` | 30.94 ns | 1.39x |
-| **localtunnels** | `crypto.randomUUID().substring()` | 42.42 ns | 1.91x |
-| **bore** | `crypto.getRandomValues` | 358.60 ns | 16.16x |
-
-#### localtunnels vs Alternatives — Protocol Overhead
-
-localtunnels uses WebSocket + JSON. bore and frp use binary protocols. This measures per-message encode/decode cost.
-
-| Tool | Operation | avg | vs fastest |
-|---|---|---|---|
-| **localtunnels**| JSON serialize |**123.05 ns** | 1x |
-| **bore / frp** | Binary header encode | 159.04 ns | 1.29x |
-| **bore / frp** | Binary header decode | 176.33 ns | 1.43x |
-| **localtunnels** | JSON parse | 434.87 ns | 3.53x |
-
-#### localtunnels vs Alternatives — State Machine
-
-| Tool | Strategy | avg | vs fastest |
-|---|---|---|---|
-| **frp / bore**(Go-style) | Enum-based |**2.20 ns** | 1x |
-| **localtunnels** | String-based | 2.35 ns | 1.07x |
-| **ngrok / Expose** | Object-based | 3.54 ns | 1.61x |
-
-#### Throughput (GET, direct vs tunnel)
-
-| Payload | Direct | localtunnels | Overhead |
-|---|---|---|---|
-| 20 B | 33 µs | 102 µs | 3.1x |
-| 1 KB | 30 µs | 116 µs | 3.8x |
-| 64 KB | 47 µs | 350 µs | 7.5x |
-| 512 KB | 144 µs | 2.08 ms | 14.4x |
-| 1 MB | 234 µs | 4.16 ms | 17.8x |
-
-#### Latency
-
-| Scenario | avg |
-|---|---|
-| Instant response (pure overhead) | 182 µs |
-| JSON API (10-item array) | 210 µs |
-| With 10 ms backend | 10.44 ms _(1.05x over direct)_ |
-| With 50 ms backend | 50.51 ms _(1.01x over direct)_ |
-
-#### Scalability
+#### Scalability & Latency
 
 | Active Tunnels | Request Latency (avg) |
 |---|---|
@@ -360,22 +353,20 @@ localtunnels uses WebSocket + JSON. bore and frp use binary protocols. This meas
 | 10 | 237 µs |
 | 50 | 234 µs |
 
-#### Connection Lifecycle
+See the [benchmark documentation](https://localtunnels.sh/benchmarks) for full results and methodology.
 
-| Operation | avg |
-|---|---|
-| Server start + stop | 325 µs |
-| Client connect + register + disconnect | 296 µs |
-| 5 clients sequential | 1.61 ms |
-| 5 clients concurrent | 921 µs |
+---
 
-The cross-tool comparison auto-detects installed tunneling tools (`cloudflared`, `ngrok`, `bore`, `frpc`, `expose`) and includes them in results. See the [benchmark documentation](https://localtunnels.sh/benchmarks) for full results, suite descriptions, and methodology.
-
-## Testing
+## Testing & Verification
 
 ```sh
-bun test
+bun test             # Run all 650+ unit, integration, desktop & mobile screen tests
+bun run typecheck    # Strict TypeScript check across all workspace packages
+bun run lint         # Pickier lint check
+bun run build        # Build localtunnels library, CLI & STX views
 ```
+
+---
 
 ## Changelog
 
@@ -387,23 +378,16 @@ Please review the [Contributing Guide](https://github.com/stacksjs/contributing)
 
 ## Community
 
-For help, discussion about best practices, or any other conversation that would benefit from being searchable:
-
-[Discussions on GitHub](https://github.com/stacksjs/stacks/discussions)
-
-For casual chit-chat with others using this package:
-
-[Join the Stacks Discord Server](https://stacksjs.com/discord)
+- [Discussions on GitHub](https://github.com/stacksjs/stacks/discussions)
+- [Stacks Discord Server](https://stacksjs.com/discord)
 
 ## Postcardware
 
-“Software that is free, but hopes for a postcard.” We love receiving postcards from around the world showing where `localtunnels` is being used! We showcase them on our website too.
+"Software that is free, but hopes for a postcard." We love receiving postcards from around the world showing where `localtunnels` is being used!
 
 Our address: Stacks.js, 12665 Village Ln #2306, Playa Vista, CA 90094, United States 🌎
 
 ## Sponsors
-
-We would like to extend our thanks to the following sponsors for funding Stacks development. If you are interested in becoming a sponsor, please reach out to us.
 
 - [JetBrains](https://www.jetbrains.com/)
 - [The Solana Foundation](https://solana.com/)
@@ -418,12 +402,3 @@ We would like to extend our thanks to the following sponsors for funding Stacks 
 The MIT License (MIT). Please see [LICENSE](https://github.com/stacksjs/stacks/tree/main/LICENSE.md) for more information.
 
 Made with 💙
-
-<!-- Badges -->
-[npm-version-src]: https://img.shields.io/npm/v/localtunnels?style=flat-square
-[npm-version-href]: https://npmjs.com/package/localtunnels
-[github-actions-src]: https://img.shields.io/github/actions/workflow/status/stacksjs/localtunnels/ci.yml?style=flat-square&branch=main
-[github-actions-href]: https://github.com/stacksjs/localtunnels/actions?query=workflow%3Aci
-
-<!-- [codecov-src]: https://img.shields.io/codecov/c/gh/stacksjs/localtunnels/main?style=flat-square
-[codecov-href]: https://codecov.io/gh/stacksjs/localtunnels -->

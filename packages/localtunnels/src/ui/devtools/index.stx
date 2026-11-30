@@ -719,9 +719,14 @@ const pageTitle = `${initialSubdomain} — localtunnels DevTools`
       showToast(paused() ? 'Capture paused' : 'Capture resumed')
     }
 
+    function apiPath(base) {
+      const sub = subdomain()
+      return sub ? `${base}?subdomain=${encodeURIComponent(sub)}` : base
+    }
+
     async function clearRequests() {
       try {
-        await fetch('/devtools/api/requests', { method: 'DELETE' })
+        await fetch(apiPath('/devtools/api/requests'), { method: 'DELETE' })
         requests.set([])
         selectedId.set(null)
         showToast('Requests cleared')
@@ -736,7 +741,7 @@ const pageTitle = `${initialSubdomain} — localtunnels DevTools`
       if (!req || replaying()) return
       replaying.set(true)
       try {
-        const res = await fetch('/devtools/api/replay', {
+        const res = await fetch(apiPath('/devtools/api/replay'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ requestId: req.id }),
@@ -761,8 +766,8 @@ const pageTitle = `${initialSubdomain} — localtunnels DevTools`
     async function poll() {
       try {
         const [reqRes, statsRes] = await Promise.all([
-          paused() ? Promise.resolve(null) : fetch('/devtools/api/requests'),
-          fetch('/devtools/api/stats'),
+          paused() ? Promise.resolve(null) : fetch(apiPath('/devtools/api/requests')),
+          fetch(apiPath('/devtools/api/stats')),
         ])
         if (reqRes && reqRes.ok) {
           const list = await reqRes.json()

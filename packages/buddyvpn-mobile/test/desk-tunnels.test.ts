@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'bun:test'
 import {
   formatDeskId,
   isValidDeskId,
+  MobileDeskClient,
   normalizeDeskId,
   readDefaultRelay,
   readSavedDesks,
@@ -49,6 +50,79 @@ describe('mobile Remote Desk & Local Tunnels helpers', () => {
 
     writeDefaultRelay('wss://custom.example/desk/ws')
     expect(readDefaultRelay()).toBe('wss://custom.example/desk/ws')
+  })
+
+  it('sends pointer moves, clicks, scroll, typing, shortcuts, and clipboard over a live DeskRelay', async () => {
+    const received: any[] = []
+    const relayServer = Bun.serve({
+      hostname: '127.0.0.1',
+      port: 0,
+      fetch(req, server) {
+        if (server.upgrade(req))
+          return undefined
+        return new Response('ok')
+      },
+      websocket: {
+        message(ws, raw) {
+          const msg = JSON.parse(String(raw))
+          received.push(msg)
+          if (msg.type === 'connect-request') {
+            ws.send(JSON.stringify({
+              type: 'connect-response',
+              requestId: msg.requestId,
+              accepted: true,
+              grantedPermissions: { control: true, clipboard: true, fileTransfer: false, audio: false },
+              hostName: 'Studio Mac',
+              hostOs: 'macOS',
+            }))
+          }
+        },
+      },
+    })
+
+    const client = new MobileDeskClient()
+    try {
+      client.connect({
+        targetDeskId: '482 910 374',
+        relayUrl: `ws://127.0.0.1:${relayServer.port}`,
+        viewOnly: false,
+      })
+      for (let i = 0; i < 30; i++) {
+        if (client.snapshot().state === 'connected')
+          break
+        await new Promise(r => setTimeout(r, 20))
+      }
+      expect(client.snapshot().state).toBe('connected')
+
+      expect(client.moveCursor(1, -1)).toBe(true)
+      expect(client.snapshot().cursorX).toBeGreaterThan(0.5)
+      expect(client.snapshot().cursorY).toBeLessThan(0.5)
+
+      client.toggleCursorSpeed()
+      expect(client.snapshot().fastCursor).toBe(true)
+
+      expect(client.click('left', false)).toBe(true)
+      expect(client.click('right', false)).toBe(true)
+      expect(client.click('left', true)).toBe(true)
+      expect(client.scroll(-60)).toBe(true)
+      expect(client.sendText('hello mac')).toBe(true)
+      expect(client.sendKey(' ', { meta: true }, '⌘ Space')).toBe(true)
+      expect(client.sendClipboard('copied from phone')).toBe(true)
+
+      await new Promise(r => setTimeout(r, 40))
+      const inputKinds = received.filter(m => m.type === 'input').map(m => m.event.kind)
+      expect(inputKinds).toContain('mouse-move')
+      expect(inputKinds).toContain('mouse-click')
+      expect(inputKinds).toContain('mouse-dblclick')
+      expect(inputKinds).toContain('scroll')
+      expect(inputKinds).toContain('text')
+      expect(inputKinds).toContain('key')
+      expect(received.some(m => m.type === 'clipboard' && m.text === 'copied from phone')).toBe(true)
+    }
+    finally {
+      client.disconnect()
+      relayServer.stop(true)
+    }
   })
 
   it('normalizes, saves, inspects, and replays Local Tunnels', async () => {

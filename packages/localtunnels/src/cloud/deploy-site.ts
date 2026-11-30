@@ -162,6 +162,16 @@ export async function deploySite(config: SiteDeployConfig = {}): Promise<SiteDep
       catch {
         log('Warning: No marketing fonts directory found — skipping font copy')
       }
+
+      // Copy marketing screenshots & images to /images/
+      const imagesDir = new URL('../ui/marketing/images', import.meta.url).pathname
+      try {
+        await cp(imagesDir, join(stageDir, 'images'), { recursive: true })
+        log('Copied marketing images to /images/')
+      }
+      catch {
+        log('Warning: No marketing images directory found — skipping image copy')
+      }
     }
     else {
       log('Warning: Marketing page not found at src/ui/marketing/index.stx — using docs index as root')

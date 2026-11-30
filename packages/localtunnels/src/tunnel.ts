@@ -513,7 +513,14 @@ export class TunnelServer extends TypedEventEmitter<TunnelServerEvents> {
       fetch: async (req, server) => {
         const path = extractPath(req.url)
         const host = req.headers.get('host') || ''
-        const subdomain = extractSubdomain(host)
+        let subdomain = extractSubdomain(host)
+        if ((!subdomain || !this.subdomainSockets.has(subdomain)) && path.startsWith('/devtools')) {
+          const qsSub = new URL(req.url).searchParams.get('subdomain')?.trim()
+          if (qsSub && this.subdomainSockets.has(qsSub))
+            subdomain = qsSub
+          else if (this.subdomainSockets.size > 0)
+            subdomain = [...this.subdomainSockets.keys()][0]
+        }
 
         // Handle status endpoint
         if (path === '/status' || path === '/_status') {
@@ -619,19 +626,20 @@ export class TunnelServer extends TypedEventEmitter<TunnelServerEvents> {
         }
 
         // Serve devtools page
-        if ((path === '/devtools' || path === '/devtools/') && subdomain && this.subdomainSockets.has(subdomain)) {
+        const cleanPath = path.split('?')[0]
+        if ((cleanPath === '/devtools' || cleanPath === '/devtools/') && subdomain && this.subdomainSockets.has(subdomain)) {
           return this.serveDevtools(subdomain)
         }
 
         // Serve devtools API endpoints
-        if (path === '/devtools/api/requests' && subdomain) {
+        if (cleanPath === '/devtools/api/requests' && subdomain) {
           if (req.method === 'DELETE') {
             this.subdomainRequestLogs.set(subdomain, [])
             return Response.json({ success: true, cleared: true })
           }
           return Response.json(this.subdomainRequestLogs.get(subdomain) || [])
         }
-        if (path === '/devtools/api/replay' && req.method === 'POST' && subdomain && this.subdomainSockets.has(subdomain)) {
+        if (cleanPath === '/devtools/api/replay' && req.method === 'POST' && subdomain && this.subdomainSockets.has(subdomain)) {
           const payload = await req.json().catch(() => ({})) as { id?: number, requestId?: number }
           const targetId = payload.requestId ?? payload.id
           const logs = this.subdomainRequestLogs.get(subdomain) || []
@@ -652,7 +660,7 @@ export class TunnelServer extends TypedEventEmitter<TunnelServerEvents> {
           const replayRes = await this.forwardRequest(replayReq, original.path, subdomain, server.requestIP(req)?.address)
           return Response.json({ success: true, ok: true, status: replayRes.status })
         }
-        if (path === '/devtools/api/stats' && subdomain) {
+        if (cleanPath === '/devtools/api/stats' && subdomain) {
           return Response.json(this.getSubdomainStats(subdomain))
         }
 

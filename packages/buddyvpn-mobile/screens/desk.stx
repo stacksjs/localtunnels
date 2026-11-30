@@ -26,6 +26,7 @@ const pin = state('')
 const alias = state('')
 const relayUrl = state(readDefaultRelay())
 const viewOnly = state(false)
+const remoteText = state('')
 const savedDesks = state(readSavedDesks())
 
 onMount(() => {
@@ -42,6 +43,7 @@ onMount(() => {
 })
 
 const inSession = () => session().state === 'connected' || session().state === 'view-only' || session().state === 'connecting' || session().state === 'awaiting-approval'
+const canControl = () => session().state === 'connected' && !session().viewOnly
 const quality = () => session().quality
 const canConnect = () => isValidDeskId(targetId())
 
@@ -59,12 +61,15 @@ const statusDetail = () => {
   const s = session()
   if (s.state === 'connected' || s.state === 'view-only') {
     const lat = s.latencyMs ? `${s.latencyMs}ms` : 'live'
-    return `${s.remoteOs || 'macOS'} · Frame #${s.frameSeq} · ${lat}`
+    const action = s.lastAction ? ` · ${s.lastAction}` : ''
+    return `${s.remoteOs || 'macOS'} · Frame #${s.frameSeq} · ${lat}${action}`
   }
   if (s.state === 'error')
     return s.error || 'Could not connect to remote desk'
-  return 'Enter any 9-digit Desk ID from BuddyVPN on macOS.'
+  return 'Enter any 9-digit Desk ID from BuddyVPN on macOS to view & navigate your Mac.'
 }
+
+const cursorLabel = () => `Pointer ${Math.round(session().cursorX * 100)}%, ${Math.round(session().cursorY * 100)}%`
 
 const onIdInput = (e: any) => {
   const raw = typeof e === 'string' ? e : (e?.value ?? e?.text ?? e?.target?.value ?? '')
@@ -84,6 +89,11 @@ const onAliasInput = (e: any) => {
 const onRelayInput = (e: any) => {
   const raw = typeof e === 'string' ? e : (e?.value ?? e?.text ?? e?.target?.value ?? '')
   relayUrl.set(writeDefaultRelay(String(raw)))
+}
+
+const onRemoteTextInput = (e: any) => {
+  const raw = typeof e === 'string' ? e : (e?.value ?? e?.text ?? e?.target?.value ?? '')
+  remoteText.set(String(raw))
 }
 
 const toggleViewOnly = () => {
@@ -111,6 +121,47 @@ const chooseQuality = (q: string) => {
   haptics.selection()
   mobileDesk.setQuality(q as 'low' | 'balanced' | 'high')
 }
+
+// ── Remote computer navigation controls ─────────────────────────
+const moveUp = () => { haptics.selection(); mobileDesk.moveCursor(0, -1) }
+const moveDown = () => { haptics.selection(); mobileDesk.moveCursor(0, 1) }
+const moveLeft = () => { haptics.selection(); mobileDesk.moveCursor(-1, 0) }
+const moveRight = () => { haptics.selection(); mobileDesk.moveCursor(1, 0) }
+const leftClick = () => { haptics.impact('light'); mobileDesk.click('left', false) }
+const doubleClick = () => { haptics.impact('medium'); mobileDesk.click('left', true) }
+const rightClick = () => { haptics.impact('medium'); mobileDesk.click('right', false) }
+const scrollUp = () => { haptics.selection(); mobileDesk.scroll(-60) }
+const scrollDown = () => { haptics.selection(); mobileDesk.scroll(60) }
+const centerPointer = () => { haptics.selection(); mobileDesk.centerCursor() }
+const toggleSpeed = () => { haptics.selection(); mobileDesk.toggleCursorSpeed() }
+
+const typeRemoteText = () => {
+  const value = remoteText().trim()
+  if (!value) return
+  haptics.selection()
+  mobileDesk.sendText(value)
+  remoteText.set('')
+}
+
+const pushToMacClipboard = () => {
+  const value = remoteText().trim()
+  if (!value) return
+  haptics.selection()
+  mobileDesk.sendClipboard(value)
+  remoteText.set('')
+}
+
+const keySpotlight = () => { haptics.selection(); mobileDesk.sendKey(' ', { meta: true }, '⌘ Space') }
+const keyAppSwitch = () => { haptics.selection(); mobileDesk.sendKey('Tab', { meta: true }, '⌘ Tab') }
+const keyEnter = () => { haptics.selection(); mobileDesk.sendKey('Enter', undefined, 'Return') }
+const keyBackspace = () => { haptics.selection(); mobileDesk.sendKey('Backspace', undefined, 'Backspace') }
+const keyEscape = () => { haptics.selection(); mobileDesk.sendKey('Escape', undefined, 'Esc') }
+const keyCopy = () => { haptics.selection(); mobileDesk.sendKey('c', { meta: true }, '⌘ C') }
+const keyPaste = () => { haptics.selection(); mobileDesk.sendKey('v', { meta: true }, '⌘ V') }
+const keyArrowUp = () => { haptics.selection(); mobileDesk.sendKey('ArrowUp', undefined, '↑') }
+const keyArrowDown = () => { haptics.selection(); mobileDesk.sendKey('ArrowDown', undefined, '↓') }
+const keyArrowLeft = () => { haptics.selection(); mobileDesk.sendKey('ArrowLeft', undefined, '←') }
+const keyArrowRight = () => { haptics.selection(); mobileDesk.sendKey('ArrowRight', undefined, '→') }
 
 const saveCurrentDesk = () => {
   const id = normalizeDeskId(targetId())
@@ -152,7 +203,7 @@ const removeSavedAt = (idx: number) => {
 
 <view class="flex-1 bg-gray-100 dark:bg-black">
   <scroll-view class="flex-1 px-4">
-    <!-- Active Session Banner -->
+    <!-- Active Session Banner & Live Viewport -->
     <view class="mt-3 rounded-2xl bg-white p-4 dark:bg-gray-900">
       <view class="flex-row items-center gap-2">
         <icon class="i-lucide-globe shrink-0 text-lg text-blue-600" symbol="desktopcomputer"></icon>
@@ -164,7 +215,7 @@ const removeSavedAt = (idx: number) => {
         <view class="mt-3">
           @if(session().frameDataUrl)
             <view class="mb-3 overflow-hidden rounded-xl bg-black">
-              <image class="h-48 w-full" :src="session().frameDataUrl"></image>
+              <image class="h-52 w-full" :src="session().frameDataUrl"></image>
             </view>
           @endif
           <a class="items-center rounded-xl bg-red-600 px-4 py-3" @click="disconnectDesk">
@@ -173,6 +224,118 @@ const removeSavedAt = (idx: number) => {
         </view>
       @endif
     </view>
+
+    <!-- Remote Computer Navigator (Trackpad, Clicks, Scroll, Keyboard & macOS Shortcuts) -->
+    @if(canControl())
+      <view>
+        <text class="px-1 pb-2 pt-5 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Navigate Your Computer</text>
+        <view class="rounded-2xl bg-white p-4 dark:bg-gray-900">
+          <view class="mb-3 flex-row items-center justify-between">
+            <text class="text-xs font-medium text-gray-500 dark:text-gray-400" :text="cursorLabel()"></text>
+            <view class="flex-row gap-2">
+              <a class="rounded-full bg-gray-100 px-3 py-1 dark:bg-gray-800" @click="toggleSpeed">
+                <text class="text-xs font-medium text-gray-800 dark:text-gray-200" :text="session().fastCursor ? 'Speed: Fast' : 'Speed: Fine'"></text>
+              </a>
+              <a class="rounded-full bg-gray-100 px-3 py-1 dark:bg-gray-800" @click="centerPointer">
+                <text class="text-xs font-medium text-gray-800 dark:text-gray-200">Center</text>
+              </a>
+            </view>
+          </view>
+
+          <!-- Directional Pointer Pad -->
+          <view class="items-center gap-2">
+            <a class="w-24 items-center rounded-xl bg-gray-100 py-3 dark:bg-gray-800" @click="moveUp">
+              <text class="text-base font-bold text-gray-900 dark:text-gray-100">↑</text>
+            </a>
+            <view class="flex-row items-center gap-2">
+              <a class="w-24 items-center rounded-xl bg-gray-100 py-3 dark:bg-gray-800" @click="moveLeft">
+                <text class="text-base font-bold text-gray-900 dark:text-gray-100">←</text>
+              </a>
+              <a class="w-24 items-center rounded-xl bg-blue-600 py-3" @click="leftClick">
+                <text class="text-xs font-semibold text-white">Click</text>
+              </a>
+              <a class="w-24 items-center rounded-xl bg-gray-100 py-3 dark:bg-gray-800" @click="moveRight">
+                <text class="text-base font-bold text-gray-900 dark:text-gray-100">→</text>
+              </a>
+            </view>
+            <a class="w-24 items-center rounded-xl bg-gray-100 py-3 dark:bg-gray-800" @click="moveDown">
+              <text class="text-base font-bold text-gray-900 dark:text-gray-100">↓</text>
+            </a>
+          </view>
+
+          <!-- Mouse Buttons & Scroll -->
+          <view class="mt-3 flex-row gap-2">
+            <a class="flex-1 items-center rounded-xl bg-gray-100 py-2.5 dark:bg-gray-800" @click="doubleClick">
+              <text class="text-xs font-semibold text-gray-900 dark:text-gray-100">2× Click</text>
+            </a>
+            <a class="flex-1 items-center rounded-xl bg-gray-100 py-2.5 dark:bg-gray-800" @click="rightClick">
+              <text class="text-xs font-semibold text-gray-900 dark:text-gray-100">Right Click</text>
+            </a>
+            <a class="flex-1 items-center rounded-xl bg-gray-100 py-2.5 dark:bg-gray-800" @click="scrollUp">
+              <text class="text-xs font-semibold text-gray-900 dark:text-gray-100">Scroll ↑</text>
+            </a>
+            <a class="flex-1 items-center rounded-xl bg-gray-100 py-2.5 dark:bg-gray-800" @click="scrollDown">
+              <text class="text-xs font-semibold text-gray-900 dark:text-gray-100">Scroll ↓</text>
+            </a>
+          </view>
+
+          <!-- Remote Typing & Clipboard -->
+          <view class="mt-4 border-t border-gray-200 pt-3 dark:border-gray-800">
+            <text-input
+              class="rounded-xl bg-gray-100 px-3 py-2 text-sm text-gray-900 dark:bg-gray-800 dark:text-gray-100"
+              placeholder="Type text or paste into your Mac…"
+              :value="remoteText()"
+              @change="onRemoteTextInput"
+            ></text-input>
+            <view class="mt-2 flex-row gap-2">
+              <a class="flex-1 items-center rounded-xl bg-blue-600 py-2.5" @click="typeRemoteText">
+                <text class="text-xs font-semibold text-white">Send Keystrokes</text>
+              </a>
+              <a class="flex-1 items-center rounded-xl bg-gray-200 py-2.5 dark:bg-gray-800" @click="pushToMacClipboard">
+                <text class="text-xs font-semibold text-gray-900 dark:text-gray-100">Push Clipboard</text>
+              </a>
+            </view>
+          </view>
+
+          <!-- macOS Quick Shortcuts -->
+          <view class="mt-3 flex-row flex-wrap gap-1.5">
+            <a class="rounded-lg bg-gray-100 px-2.5 py-1.5 dark:bg-gray-800" @click="keySpotlight">
+              <text class="text-xs font-medium text-gray-900 dark:text-gray-100">⌘ Space</text>
+            </a>
+            <a class="rounded-lg bg-gray-100 px-2.5 py-1.5 dark:bg-gray-800" @click="keyAppSwitch">
+              <text class="text-xs font-medium text-gray-900 dark:text-gray-100">⌘ Tab</text>
+            </a>
+            <a class="rounded-lg bg-gray-100 px-2.5 py-1.5 dark:bg-gray-800" @click="keyEnter">
+              <text class="text-xs font-medium text-gray-900 dark:text-gray-100">Return</text>
+            </a>
+            <a class="rounded-lg bg-gray-100 px-2.5 py-1.5 dark:bg-gray-800" @click="keyBackspace">
+              <text class="text-xs font-medium text-gray-900 dark:text-gray-100">Delete</text>
+            </a>
+            <a class="rounded-lg bg-gray-100 px-2.5 py-1.5 dark:bg-gray-800" @click="keyEscape">
+              <text class="text-xs font-medium text-gray-900 dark:text-gray-100">Esc</text>
+            </a>
+            <a class="rounded-lg bg-gray-100 px-2.5 py-1.5 dark:bg-gray-800" @click="keyCopy">
+              <text class="text-xs font-medium text-gray-900 dark:text-gray-100">⌘ C</text>
+            </a>
+            <a class="rounded-lg bg-gray-100 px-2.5 py-1.5 dark:bg-gray-800" @click="keyPaste">
+              <text class="text-xs font-medium text-gray-900 dark:text-gray-100">⌘ V</text>
+            </a>
+            <a class="rounded-lg bg-gray-100 px-2.5 py-1.5 dark:bg-gray-800" @click="keyArrowLeft">
+              <text class="text-xs font-medium text-gray-900 dark:text-gray-100">←</text>
+            </a>
+            <a class="rounded-lg bg-gray-100 px-2.5 py-1.5 dark:bg-gray-800" @click="keyArrowUp">
+              <text class="text-xs font-medium text-gray-900 dark:text-gray-100">↑</text>
+            </a>
+            <a class="rounded-lg bg-gray-100 px-2.5 py-1.5 dark:bg-gray-800" @click="keyArrowDown">
+              <text class="text-xs font-medium text-gray-900 dark:text-gray-100">↓</text>
+            </a>
+            <a class="rounded-lg bg-gray-100 px-2.5 py-1.5 dark:bg-gray-800" @click="keyArrowRight">
+              <text class="text-xs font-medium text-gray-900 dark:text-gray-100">→</text>
+            </a>
+          </view>
+        </view>
+      </view>
+    @endif
 
     <!-- Connect Form -->
     <text class="px-1 pb-2 pt-5 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Connect to Remote Mac</text>
