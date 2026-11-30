@@ -1,60 +1,54 @@
+<script server>
+import { version as pkgVersion } from '../../../package.json'
+const appVersion = typeof version !== 'undefined' ? version : pkgVersion
+const initialSubdomain = typeof subdomain !== 'undefined' ? subdomain : 'tunnel'
+const initialTunnelUrl = typeof tunnelUrl !== 'undefined' ? tunnelUrl : ''
+const pageTitle = `${initialSubdomain} — localtunnels DevTools`
+</script>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>localtunnels - DevTools</title>
+  <title>{{ pageTitle }}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-  <script>
-    const version = '0.2.7'
-  </script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    *, *::before, *::after {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    *, *::before, *::after { box-sizing: border-box; }
     :root {
       --bg-0: #09090b;
       --bg-1: #0f0f12;
       --bg-2: #18181b;
-      --bg-3: #1e1e22;
+      --bg-3: #1e1e24;
       --bg-hover: #27272a;
       --border: #27272a;
       --border-light: #3f3f46;
       --text-0: #fafafa;
-      --text-1: #a1a1aa;
-      --text-2: #71717a;
-      --text-3: #52525b;
+      --text-1: #d4d4d8;
+      --text-2: #a1a1aa;
+      --text-3: #71717a;
       --green: #22c55e;
-      --green-dim: #16a34a;
-      --green-bg: rgba(34, 197, 94, 0.1);
-      --green-border: rgba(34, 197, 94, 0.2);
+      --green-bg: rgba(34, 197, 94, 0.12);
+      --green-border: rgba(34, 197, 94, 0.25);
       --blue: #3b82f6;
-      --blue-bg: rgba(59, 130, 246, 0.1);
-      --blue-border: rgba(59, 130, 246, 0.2);
+      --blue-bg: rgba(59, 130, 246, 0.14);
+      --blue-border: rgba(59, 130, 246, 0.3);
       --yellow: #eab308;
-      --yellow-bg: rgba(234, 179, 8, 0.1);
-      --yellow-border: rgba(234, 179, 8, 0.2);
-      --red: #ef4444;
-      --red-bg: rgba(239, 68, 68, 0.1);
-      --red-border: rgba(239, 68, 68, 0.2);
-      --purple: #a855f7;
-      --purple-bg: rgba(168, 85, 247, 0.1);
+      --yellow-bg: rgba(234, 179, 8, 0.12);
       --orange: #f97316;
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --purple: #a855f7;
       --cyan: #06b6d4;
-      --mono: 'JetBrains Mono', monospace;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --radius: 8px;
-      --radius-sm: 6px;
     }
 
     html, body {
+      margin: 0;
+      padding: 0;
       height: 100%;
       background: var(--bg-0);
       color: var(--text-0);
@@ -62,465 +56,58 @@
       font-size: 13px;
       line-height: 1.5;
       overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    ::selection {
-      background: var(--blue);
-      color: white;
-    }
+    [x-cloak] { display: none !important; }
 
-    /* Layout */
-    .devtools {
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    .devtools-shell {
       height: 100vh;
       display: grid;
-      grid-template-rows: 48px 1fr;
-      grid-template-columns: 260px 1fr 320px;
+      grid-template-rows: 52px 1fr 28px;
+      grid-template-columns: 260px 1fr 380px;
       grid-template-areas:
         "header header header"
-        "sidebar main inspector";
+        "sidebar main inspector"
+        "footer footer footer";
     }
 
-    /* Header */
-    .header {
+    @media (max-width: 1080px) {
+      .devtools-shell {
+        grid-template-columns: 220px 1fr 320px;
+      }
+    }
+
+    .dt-header {
       grid-area: header;
       display: flex;
       align-items: center;
+      gap: 12px;
       padding: 0 16px;
       background: var(--bg-1);
       border-bottom: 1px solid var(--border);
-      gap: 12px;
-      user-select: none;
     }
 
-    .header-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      font-size: 14px;
-      color: var(--text-0);
-    }
-
-    .header-brand svg {
-      width: 20px;
-      height: 20px;
-    }
-
-    .header-badge {
-      font-size: 10px;
-      font-weight: 500;
-      color: var(--green);
-      background: var(--green-bg);
-      border: 1px solid var(--green-border);
-      padding: 2px 8px;
-      border-radius: 99px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .header-sep {
-      width: 1px;
-      height: 20px;
-      background: var(--border);
-      margin: 0 4px;
-    }
-
-    .header-status {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-1);
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 6px var(--green);
-    }
-
-    .status-dot.offline {
-      background: var(--red);
-      box-shadow: 0 0 6px var(--red);
-    }
-
-    .status-dot.connecting {
-      background: var(--yellow);
-      box-shadow: 0 0 6px var(--yellow);
-      animation: pulse 1.5s ease-in-out infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
-
-    .header-spacer { flex: 1; }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .header-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      background: transparent;
-      border: none;
-      border-radius: var(--radius-sm);
-      color: var(--text-2);
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .header-btn:hover {
-      background: var(--bg-hover);
-      color: var(--text-0);
-    }
-
-    .header-btn svg {
-      width: 16px;
-      height: 16px;
-    }
-
-    /* Sidebar */
-    .sidebar {
+    .dt-sidebar {
       grid-area: sidebar;
       background: var(--bg-1);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      overflow: hidden;
+      overflow-y: auto;
     }
 
-    .sidebar-section {
-      padding: 12px;
-    }
-
-    .sidebar-section-title {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-3);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 8px;
-      padding: 0 8px;
-    }
-
-    .tunnel-card {
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-      transition: background 0.15s;
-      border: 1px solid transparent;
-    }
-
-    .tunnel-card:hover {
-      background: var(--bg-hover);
-    }
-
-    .tunnel-card.active {
-      background: var(--bg-3);
-      border-color: var(--border-light);
-    }
-
-    .tunnel-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 4px;
-    }
-
-    .tunnel-name {
-      font-weight: 600;
-      font-size: 13px;
-      color: var(--text-0);
-    }
-
-    .tunnel-status {
-      font-size: 10px;
-      font-weight: 500;
-      padding: 2px 6px;
-      border-radius: 99px;
-    }
-
-    .tunnel-status.active {
-      color: var(--green);
-      background: var(--green-bg);
-    }
-
-    .tunnel-status.idle {
-      color: var(--yellow);
-      background: var(--yellow-bg);
-    }
-
-    .tunnel-url {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--text-2);
-      margin-top: 2px;
-    }
-
-    .tunnel-meta {
-      display: flex;
-      gap: 12px;
-      margin-top: 6px;
-      font-size: 11px;
-      color: var(--text-3);
-    }
-
-    .tunnel-meta-item {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    /* Stats row */
-    .stats-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 1px;
-      background: var(--border);
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .stat-card {
-      background: var(--bg-1);
-      padding: 12px 16px;
-      text-align: center;
-    }
-
-    .stat-value {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text-0);
-      font-family: var(--mono);
-    }
-
-    .stat-label {
-      font-size: 10px;
-      color: var(--text-3);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-top: 2px;
-    }
-
-    /* Main content */
-    .main {
+    .dt-main {
       grid-area: main;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-    }
-
-    .main-tabs {
-      display: flex;
-      align-items: center;
-      padding: 0 16px;
-      background: var(--bg-1);
-      border-bottom: 1px solid var(--border);
-      gap: 2px;
-      min-height: 36px;
-    }
-
-    .tab {
-      padding: 8px 12px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-2);
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
-      transition: all 0.15s;
-      user-select: none;
-    }
-
-    .tab:hover {
-      color: var(--text-1);
-    }
-
-    .tab.active {
-      color: var(--text-0);
-      border-bottom-color: var(--blue);
-    }
-
-    .tab-count {
-      font-size: 10px;
-      color: var(--text-3);
-      background: var(--bg-3);
-      padding: 1px 5px;
-      border-radius: 99px;
-      margin-left: 4px;
-    }
-
-    /* Toolbar */
-    .toolbar {
-      display: flex;
-      align-items: center;
-      padding: 8px 16px;
-      gap: 8px;
-      border-bottom: 1px solid var(--border);
       background: var(--bg-0);
     }
 
-    .toolbar-input {
-      flex: 1;
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 6px 10px;
-      color: var(--text-0);
-      font-family: var(--mono);
-      font-size: 12px;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    .toolbar-input:focus {
-      border-color: var(--blue);
-    }
-
-    .toolbar-input::placeholder {
-      color: var(--text-3);
-    }
-
-    .toolbar-btn {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 10px;
-      background: var(--bg-2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      color: var(--text-1);
-      font-family: var(--sans);
-      font-size: 12px;
-      cursor: pointer;
-      transition: all 0.15s;
-      white-space: nowrap;
-    }
-
-    .toolbar-btn:hover {
-      background: var(--bg-hover);
-      color: var(--text-0);
-    }
-
-    .toolbar-btn svg {
-      width: 14px;
-      height: 14px;
-    }
-
-    /* Request list */
-    .request-list {
-      flex: 1;
-      overflow-y: auto;
-    }
-
-    .request-list::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .request-list::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    .request-list::-webkit-scrollbar-thumb {
-      background: var(--border);
-      border-radius: 3px;
-    }
-
-    .request-row {
-      display: grid;
-      grid-template-columns: 56px 1fr 80px 60px 60px 90px;
-      align-items: center;
-      padding: 8px 16px;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
-      transition: background 0.1s;
-      font-size: 12px;
-    }
-
-    .request-row:hover {
-      background: var(--bg-2);
-    }
-
-    .request-row.selected {
-      background: var(--blue-bg);
-      border-color: var(--blue-border);
-    }
-
-    .request-row-header {
-      display: grid;
-      grid-template-columns: 56px 1fr 80px 60px 60px 90px;
-      padding: 6px 16px;
-      border-bottom: 1px solid var(--border);
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-3);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      background: var(--bg-1);
-      user-select: none;
-    }
-
-    .method {
-      font-family: var(--mono);
-      font-weight: 600;
-      font-size: 11px;
-    }
-
-    .method.get { color: var(--green); }
-    .method.post { color: var(--blue); }
-    .method.put { color: var(--yellow); }
-    .method.patch { color: var(--orange); }
-    .method.delete { color: var(--red); }
-    .method.options { color: var(--purple); }
-
-    .request-path {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--text-0);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .status-code {
-      font-family: var(--mono);
-      font-weight: 600;
-      font-size: 11px;
-    }
-
-    .status-code.s2xx { color: var(--green); }
-    .status-code.s3xx { color: var(--blue); }
-    .status-code.s4xx { color: var(--yellow); }
-    .status-code.s5xx { color: var(--red); }
-
-    .request-size {
-      color: var(--text-2);
-      font-family: var(--mono);
-      font-size: 11px;
-    }
-
-    .request-time {
-      color: var(--text-2);
-      font-family: var(--mono);
-      font-size: 11px;
-    }
-
-    .request-timestamp {
-      color: var(--text-3);
-      font-size: 11px;
-    }
-
-    /* Inspector panel */
-    .inspector {
+    .dt-inspector {
       grid-area: inspector;
       background: var(--bg-1);
       border-left: 1px solid var(--border);
@@ -529,801 +116,689 @@
       overflow: hidden;
     }
 
-    .inspector-header {
+    .dt-footer {
+      grid-area: footer;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border);
-      min-height: 40px;
-    }
-
-    .inspector-title {
-      font-weight: 600;
-      font-size: 12px;
-      color: var(--text-0);
-    }
-
-    .inspector-close {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px;
-      height: 24px;
-      background: transparent;
-      border: none;
-      border-radius: 4px;
-      color: var(--text-3);
-      cursor: pointer;
-    }
-
-    .inspector-close:hover {
-      background: var(--bg-hover);
-      color: var(--text-0);
-    }
-
-    .inspector-tabs {
-      display: flex;
+      gap: 16px;
       padding: 0 16px;
-      border-bottom: 1px solid var(--border);
-      gap: 2px;
+      background: var(--bg-2);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-3);
     }
 
-    .inspector-tab {
-      padding: 8px 10px;
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 999px;
       font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-green { color: var(--green); background: var(--green-bg); border: 1px solid var(--green-border); }
+    .pill-blue { color: var(--blue); background: var(--blue-bg); border: 1px solid var(--blue-border); }
+    .pill-yellow { color: var(--yellow); background: var(--yellow-bg); }
+    .pill-red { color: var(--red); background: var(--red-bg); }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+    .live-dot.paused { background: var(--yellow); box-shadow: none; }
+    .live-dot.offline { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text-1);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-0); border-color: var(--border-light); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn-danger { color: var(--red); }
+    .btn-danger:hover:not(:disabled) { background: var(--red-bg); border-color: rgba(239, 68, 68, 0.35); }
+    .btn-active { background: var(--blue-bg); border-color: var(--blue-border); color: #93c5fd; }
+
+    .input {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: var(--text-0);
+      font-family: var(--mono);
+      font-size: 12px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--blue); }
+    .input::placeholder { color: var(--text-3); }
+
+    .method-badge {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+    }
+    .m-get { color: var(--green); }
+    .m-post { color: var(--blue); }
+    .m-put { color: var(--yellow); }
+    .m-patch { color: var(--orange); }
+    .m-delete { color: var(--red); }
+    .m-other { color: var(--purple); }
+
+    .s-2xx { color: var(--green); }
+    .s-3xx { color: var(--blue); }
+    .s-4xx { color: var(--yellow); }
+    .s-5xx { color: var(--red); }
+
+    .req-grid {
+      display: grid;
+      grid-template-columns: 60px 1fr 56px 68px 66px 76px;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .req-row { cursor: pointer; transition: background 90ms ease; }
+    .req-row:hover { background: var(--bg-2); }
+    .req-row.selected { background: var(--blue-bg); border-bottom-color: var(--blue-border); }
+
+    .tab-btn {
+      padding: 9px 12px;
+      font-size: 12px;
       font-weight: 500;
       color: var(--text-2);
-      cursor: pointer;
+      background: transparent;
+      border: none;
       border-bottom: 2px solid transparent;
-      transition: all 0.15s;
-      user-select: none;
+      cursor: pointer;
     }
+    .tab-btn:hover { color: var(--text-0); }
+    .tab-btn.active { color: var(--text-0); border-bottom-color: var(--blue); }
 
-    .inspector-tab:hover {
-      color: var(--text-1);
-    }
-
-    .inspector-tab.active {
-      color: var(--text-0);
-      border-bottom-color: var(--blue);
-    }
-
-    .inspector-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 12px 16px;
-    }
-
-    .inspector-body::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .inspector-body::-webkit-scrollbar-thumb {
-      background: var(--border);
-      border-radius: 3px;
-    }
-
-    .inspector-group {
-      margin-bottom: 16px;
-    }
-
-    .inspector-group-title {
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-3);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 6px;
-    }
-
-    .inspector-row {
-      display: flex;
-      padding: 3px 0;
-      font-size: 12px;
-      gap: 8px;
-    }
-
-    .inspector-key {
-      color: var(--text-2);
-      min-width: 100px;
-      flex-shrink: 0;
-    }
-
-    .inspector-value {
-      color: var(--text-0);
-      font-family: var(--mono);
-      font-size: 11px;
-      word-break: break-all;
-    }
-
-    .inspector-body-content {
+    .code-box {
       background: var(--bg-0);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: 6px;
       padding: 12px;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 11.5px;
+      line-height: 1.6;
       color: var(--text-1);
       white-space: pre-wrap;
-      word-break: break-all;
-      line-height: 1.6;
-      max-height: 300px;
-      overflow-y: auto;
+      word-break: break-word;
+      max-height: 440px;
+      overflow: auto;
     }
-
-    /* JSON syntax highlighting */
     .json-key { color: var(--cyan); }
     .json-string { color: var(--green); }
     .json-number { color: var(--yellow); }
     .json-bool { color: var(--purple); }
     .json-null { color: var(--text-3); }
 
-    /* Empty state */
-    .empty-state {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-3);
-      gap: 8px;
-      padding: 40px;
-    }
-
-    .empty-state svg {
-      width: 40px;
-      height: 40px;
-      opacity: 0.3;
-      margin-bottom: 4px;
-    }
-
-    .empty-state-text {
-      font-size: 13px;
-      text-align: center;
-    }
-
-    .empty-state-hint {
-      font-size: 11px;
-      color: var(--text-3);
-    }
-
-    /* Connection info in sidebar */
-    .conn-info {
-      padding: 12px;
-      border-top: 1px solid var(--border);
-      margin-top: auto;
-    }
-
-    .conn-info-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11px;
-      padding: 3px 8px;
-    }
-
-    .conn-info-label {
-      color: var(--text-3);
-    }
-
-    .conn-info-value {
-      color: var(--text-1);
-      font-family: var(--mono);
-    }
-
-    /* Live badge */
-    .live-badge {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--red);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .live-badge::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--red);
-      animation: pulse 1s ease-in-out infinite;
-    }
-
-    /* Tag/Badge */
-    .badge {
-      font-size: 10px;
-      font-weight: 500;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-
-    .badge-ws {
-      color: var(--purple);
-      background: var(--purple-bg);
-    }
-
-    .badge-http {
-      color: var(--blue);
-      background: var(--blue-bg);
-    }
-
-    /* Bottom bar */
-    .bottom-bar {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      padding: 0 16px;
-      height: 28px;
-      background: var(--bg-2);
-      border-top: 1px solid var(--border);
-      font-size: 11px;
-      color: var(--text-3);
-      gap: 16px;
-    }
-
-    .bottom-bar-item {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    /* WebSocket messages view */
-    .ws-message {
-      display: flex;
-      gap: 8px;
-      padding: 6px 16px;
-      border-bottom: 1px solid var(--border);
+    .toast {
+      position: fixed;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--bg-3);
+      border: 1px solid var(--border-light);
+      color: var(--text-0);
       font-size: 12px;
-      font-family: var(--mono);
-      align-items: flex-start;
-    }
-
-    .ws-direction {
-      font-size: 10px;
-      font-weight: 600;
-      padding: 1px 4px;
-      border-radius: 3px;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .ws-direction.outgoing {
-      color: var(--green);
-      background: var(--green-bg);
-    }
-
-    .ws-direction.incoming {
-      color: var(--blue);
-      background: var(--blue-bg);
-    }
-
-    .ws-payload {
-      color: var(--text-1);
-      font-size: 11px;
-      word-break: break-all;
-      flex: 1;
-    }
-
-    .ws-time {
-      color: var(--text-3);
-      font-size: 10px;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    /* Responsive */
-    @media (max-width: 1100px) {
-      .devtools {
-        grid-template-columns: 220px 1fr 0;
-        grid-template-areas:
-          "header header"
-          "sidebar main";
-      }
-      .inspector { display: none; }
-    }
-
-    @media (max-width: 768px) {
-      .devtools {
-        grid-template-columns: 1fr;
-        grid-template-areas:
-          "header"
-          "main";
-      }
-      .sidebar { display: none; }
+      font-weight: 500;
+      z-index: 100;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
   </style>
 </head>
-<body>
-  <div class="devtools" id="app">
+<body data-initial-subdomain="{{ initialSubdomain }}" data-initial-url="{{ initialTunnelUrl }}" data-version="{{ appVersion }}">
+  <div class="devtools-shell">
     <!-- Header -->
-    <div class="header">
-      <div class="header-brand">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-          <path d="M2 17l10 5 10-5"/>
-          <path d="M2 12l10 5 10-5"/>
+    <header class="dt-header">
+      <div class="flex items-center gap-2 font-semibold text-[14px]">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-green-500">
+          <path d="M4 17l6-6-6-6" />
+          <path d="M12 19h8" />
         </svg>
-        localtunnels
+        <span>localtunnels</span>
+        <span class="pill pill-blue">DevTools</span>
       </div>
-      <span class="header-badge">DevTools</span>
-      <div class="header-sep"></div>
-      <div class="header-status">
-        <span class="status-dot" id="status-dot"></span>
-        <span id="status-text">Connected</span>
+
+      <div style="width:1px;height:18px;background:var(--border);"></div>
+
+      <div class="flex items-center gap-2 text-[12px]" style="color:var(--text-2);">
+        <span class="live-dot" :class="!online() ? 'offline' : (paused() ? 'paused' : '')"></span>
+        <span x-cloak>{{ !online() ? 'Disconnected' : (paused() ? 'Paused' : 'Inspecting Live Traffic') }}</span>
       </div>
-      <div class="header-spacer"></div>
-      <div class="live-badge">Live</div>
-      <div class="header-sep"></div>
-      <div class="header-actions">
-        <button class="header-btn" title="Clear requests" id="btn-clear">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
-          </svg>
-        </button>
-        <button class="header-btn" title="Toggle recording" id="btn-record">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5" fill="var(--red)"/>
-          </svg>
-        </button>
-        <button class="header-btn" title="Settings" id="btn-settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-          </svg>
-        </button>
+
+      <div class="flex items-center gap-2 ml-2" :if="tunnelUrl()" x-cloak>
+        <a :href="tunnelUrl()" target="_blank" rel="noopener" class="mono text-[12px]" style="color:#60a5fa;text-decoration:none;">{{ tunnelUrl() }}</a>
+        <button type="button" class="btn" @click="copyText(tunnelUrl(), 'Tunnel URL')">Copy URL</button>
       </div>
-    </div>
+
+      <div class="flex-1"></div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" class="btn" :class="paused() ? 'btn-active' : ''" @click="togglePause" x-cloak>
+          {{ paused() ? 'Resume' : 'Pause' }}
+        </button>
+        <button type="button" class="btn btn-danger" @click="clearRequests" :disabled="requests().length === 0">Clear</button>
+      </div>
+    </header>
 
     <!-- Sidebar -->
-    <div class="sidebar">
-      <div class="sidebar-section">
-        <div class="sidebar-section-title">Active Tunnels</div>
-
-        <div class="tunnel-card active" data-tunnel="swift-fox">
-          <div class="tunnel-card-header">
-            <span class="tunnel-name">swift-fox</span>
-            <span class="tunnel-status active">active</span>
+    <aside class="dt-sidebar">
+      <div class="p-3" style="border-bottom:1px solid var(--border);">
+        <div class="text-[10px] font-semibold uppercase tracking-wider mb-2" style="color:var(--text-3);">Active Tunnels</div>
+        <div class="flex flex-col gap-1.5">
+          <div
+            :for="sub in activeSubdomains()"
+            class="p-2.5 rounded-md"
+            style="background:var(--bg-3);border:1px solid var(--border-light);"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="mono text-[12px] font-semibold" style="color:var(--text-0);">{{ sub }}</span>
+              <span class="pill pill-green">Online</span>
+            </div>
+            <div class="mono text-[11px] mt-1 truncate" style="color:var(--text-2);" :if="sub === subdomain() && tunnelUrl()">{{ tunnelUrl() }}</div>
           </div>
-          <div class="tunnel-url">swift-fox.localtunnel.dev</div>
-          <div class="tunnel-meta">
-            <span class="tunnel-meta-item">:3000</span>
-            <span class="tunnel-meta-item">47 req</span>
-            <span class="tunnel-meta-item">2m ago</span>
-          </div>
-        </div>
-
-        <div class="tunnel-card" data-tunnel="bold-comet">
-          <div class="tunnel-card-header">
-            <span class="tunnel-name">bold-comet</span>
-            <span class="tunnel-status idle">idle</span>
-          </div>
-          <div class="tunnel-url">bold-comet.localtunnel.dev</div>
-          <div class="tunnel-meta">
-            <span class="tunnel-meta-item">:8080</span>
-            <span class="tunnel-meta-item">12 req</span>
-            <span class="tunnel-meta-item">14m ago</span>
+          <div :if="activeSubdomains().length === 0" class="text-[12px] p-2" style="color:var(--text-3);" x-cloak>
+            Waiting for active tunnel…
           </div>
         </div>
       </div>
 
-      <div class="sidebar-section">
-        <div class="sidebar-section-title">Quick Stats</div>
-        <div class="conn-info-row">
-          <span class="conn-info-label">Uptime</span>
-          <span class="conn-info-value" id="uptime">02:34:17</span>
-        </div>
-        <div class="conn-info-row">
-          <span class="conn-info-label">Total requests</span>
-          <span class="conn-info-value" id="total-requests">59</span>
-        </div>
-        <div class="conn-info-row">
-          <span class="conn-info-label">Bandwidth</span>
-          <span class="conn-info-value" id="bandwidth">1.2 MB</span>
-        </div>
-        <div class="conn-info-row">
-          <span class="conn-info-label">Avg latency</span>
-          <span class="conn-info-value" id="avg-latency">23ms</span>
-        </div>
-      </div>
-
-      <div class="conn-info">
-        <div class="sidebar-section-title">Connection</div>
-        <div class="conn-info-row">
-          <span class="conn-info-label">Server</span>
-          <span class="conn-info-value">localtunnel.dev</span>
-        </div>
-        <div class="conn-info-row">
-          <span class="conn-info-label">Protocol</span>
-          <span class="conn-info-value">wss://</span>
-        </div>
-        <div class="conn-info-row">
-          <span class="conn-info-label">Client ID</span>
-          <span class="conn-info-value">c7f2a</span>
-        </div>
-        <div class="conn-info-row">
-          <span class="conn-info-label">Version</span>
-          <span class="conn-info-value">v{{ version }}</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Main content area -->
-    <div class="main">
-      <!-- Stats row -->
-      <div class="stats-row">
-        <div class="stat-card">
-          <div class="stat-value" id="stat-2xx">42</div>
-          <div class="stat-label" style="color: var(--green)">2xx Success</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-3xx">8</div>
-          <div class="stat-label" style="color: var(--blue)">3xx Redirect</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-4xx">7</div>
-          <div class="stat-label" style="color: var(--yellow)">4xx Client</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-5xx">2</div>
-          <div class="stat-label" style="color: var(--red)">5xx Server</div>
+      <!-- Status Breakdown -->
+      <div class="p-3" style="border-bottom:1px solid var(--border);">
+        <div class="text-[10px] font-semibold uppercase tracking-wider mb-2" style="color:var(--text-3);">Status Summary</div>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2.5 rounded-md text-center" style="background:var(--bg-2);border:1px solid var(--border);">
+            <div class="mono text-[18px] font-bold" x-cloak>{{ stats().totalRequests }}</div>
+            <div class="text-[10px] uppercase" style="color:var(--text-3);">Total</div>
+          </div>
+          <div class="p-2.5 rounded-md text-center" style="background:var(--bg-2);border:1px solid var(--border);">
+            <div class="mono text-[18px] font-bold s-2xx" x-cloak>{{ stats().s2xx }}</div>
+            <div class="text-[10px] uppercase" style="color:var(--text-3);">2xx OK</div>
+          </div>
+          <div class="p-2.5 rounded-md text-center" style="background:var(--bg-2);border:1px solid var(--border);">
+            <div class="mono text-[18px] font-bold s-4xx" x-cloak>{{ stats().s4xx }}</div>
+            <div class="text-[10px] uppercase" style="color:var(--text-3);">4xx Client</div>
+          </div>
+          <div class="p-2.5 rounded-md text-center" style="background:var(--bg-2);border:1px solid var(--border);">
+            <div class="mono text-[18px] font-bold s-5xx" x-cloak>{{ stats().s5xx }}</div>
+            <div class="text-[10px] uppercase" style="color:var(--text-3);">5xx Server</div>
+          </div>
         </div>
       </div>
 
+      <!-- Connection telemetry -->
+      <div class="p-3 mt-auto flex flex-col gap-1.5 text-[11px]" style="border-top:1px solid var(--border);">
+        <div class="flex justify-between">
+          <span style="color:var(--text-3);">Subdomain</span>
+          <span class="mono" style="color:var(--text-1);" x-cloak>{{ subdomain() }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color:var(--text-3);">Uptime</span>
+          <span class="mono" style="color:var(--text-1);" x-cloak>{{ formattedUptime() }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color:var(--text-3);">Traffic In</span>
+          <span class="mono" style="color:var(--text-1);" x-cloak>{{ formatBytes(stats().bytesIn) }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color:var(--text-3);">Traffic Out</span>
+          <span class="mono" style="color:var(--text-1);" x-cloak>{{ formatBytes(stats().bytesOut) }}</span>
+        </div>
+        <div class="flex justify-between">
+          <span style="color:var(--text-3);">Version</span>
+          <span class="mono" style="color:var(--text-1);" x-cloak>v{{ versionStr() }}</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Pane -->
+    <main class="dt-main">
       <!-- Tabs -->
-      <div class="main-tabs">
-        <div class="tab active" data-tab="requests">Requests <span class="tab-count" id="request-count">59</span></div>
-        <div class="tab" data-tab="websocket">WebSocket <span class="tab-count">24</span></div>
-        <div class="tab" data-tab="timeline">Timeline</div>
-      </div>
-
-      <!-- Toolbar -->
-      <div class="toolbar">
-        <input type="text" class="toolbar-input" id="filter-input" placeholder="Filter by path, method, or status..." spellcheck="false" />
-        <button class="toolbar-btn" id="btn-method-filter">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-          All methods
+      <div class="flex items-center px-3 gap-1" style="background:var(--bg-1);border-bottom:1px solid var(--border);">
+        <button type="button" class="tab-btn" :class="mainTab() === 'requests' ? 'active' : ''" @click="mainTab.set('requests')">
+          HTTP Requests <span class="mono text-[10px] ml-1 px-1.5 py-0.5 rounded-full" style="background:var(--bg-3);color:var(--text-2);" x-cloak>{{ filteredRequests().length }}</span>
+        </button>
+        <button type="button" class="tab-btn" :class="mainTab() === 'timeline' ? 'active' : ''" @click="mainTab.set('timeline')">
+          Timeline
         </button>
       </div>
 
-      <!-- Request table (Requests tab) -->
-      <div id="tab-requests">
-        <div class="request-row-header">
+      <!-- Filter toolbar -->
+      <div class="flex items-center gap-2 px-3 py-2" style="border-bottom:1px solid var(--border);background:var(--bg-0);">
+        <input
+          type="text"
+          class="input flex-1"
+          placeholder="Filter by path, method, or status code (e.g. /api, POST, 500)…"
+          x-model="searchQuery"
+        >
+        <div class="flex items-center gap-1">
+          <button
+            :for="m in methodFilters"
+            type="button"
+            class="btn mono text-[11px]"
+            :class="methodFilter() === m ? 'btn-active' : ''"
+            @click="methodFilter.set(m)"
+          >{{ m }}</button>
+        </div>
+      </div>
+
+      <!-- HTTP Requests List -->
+      <div :if="mainTab() === 'requests'" class="flex-1 flex flex-col overflow-hidden" x-cloak>
+        <div class="req-grid text-[10px] font-semibold uppercase tracking-wider" style="background:var(--bg-1);color:var(--text-3);">
           <span>Method</span>
           <span>Path</span>
           <span>Status</span>
           <span>Size</span>
           <span>Time</span>
-          <span>Timestamp</span>
+          <span>At</span>
         </div>
-        <div class="request-list" id="request-list">
-          <!-- Populated by JS -->
+
+        <div class="flex-1 overflow-y-auto">
+          <div
+            :for="req in filteredRequests()"
+            class="req-grid req-row"
+            :class="selectedId() === req.id ? 'selected' : ''"
+            @click="selectedId.set(req.id)"
+          >
+            <span class="method-badge" :class="methodClass(req.method)">{{ req.method }}</span>
+            <span class="mono text-[12px] truncate" style="color:var(--text-0);">{{ req.path }}</span>
+            <span class="mono text-[11px] font-semibold" :class="statusClass(req.status)">{{ req.status }}</span>
+            <span class="mono text-[11px]" style="color:var(--text-2);">{{ req.size }}</span>
+            <span class="mono text-[11px]" style="color:var(--text-2);">{{ req.time }}</span>
+            <span class="mono text-[11px]" style="color:var(--text-3);">{{ req.ts }}</span>
+          </div>
+
+          <div :if="filteredRequests().length === 0" class="flex flex-col items-center justify-center py-16 gap-2" style="color:var(--text-3);" x-cloak>
+            <div class="text-[13px] font-medium" style="color:var(--text-2);">
+              {{ requests().length === 0 ? 'Waiting for incoming requests…' : 'No requests match your filter' }}
+            </div>
+            <div class="mono text-[11px]" :if="tunnelUrl()">Send a request to {{ tunnelUrl() }} to inspect it here</div>
+          </div>
         </div>
       </div>
 
-      <!-- WebSocket tab (hidden by default) -->
-      <div id="tab-websocket" style="display: none; flex: 1; overflow-y: auto;">
-        <!-- Populated by JS -->
-      </div>
-
-      <!-- Timeline tab (hidden by default) -->
-      <div id="tab-timeline" style="display: none;">
-        <div class="empty-state">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
-          </svg>
-          <div class="empty-state-text">Timeline view</div>
-          <div class="empty-state-hint">Visual waterfall of request timing coming soon</div>
+      <!-- Timeline View -->
+      <div :if="mainTab() === 'timeline'" class="flex-1 overflow-y-auto p-3 flex flex-col gap-2" x-cloak>
+        <div
+          :for="req in filteredRequests()"
+          class="p-2.5 rounded-md cursor-pointer"
+          style="background:var(--bg-1);border:1px solid var(--border);"
+          :style="{ borderColor: selectedId() === req.id ? 'var(--blue)' : 'var(--border)' }"
+          @click="selectedId.set(req.id)"
+        >
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="method-badge" :class="methodClass(req.method)">{{ req.method }}</span>
+              <span class="mono truncate" style="color:var(--text-0);">{{ req.path }}</span>
+            </div>
+            <div class="flex items-center gap-2 mono">
+              <span :class="statusClass(req.status)">{{ req.status }}</span>
+              <span style="color:var(--text-2);">{{ req.time }}</span>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background:var(--bg-3);">
+            <div
+              class="h-full rounded-full"
+              :style="{ width: timelineWidth(req), background: req.status >= 500 ? 'var(--red)' : req.status >= 400 ? 'var(--yellow)' : 'var(--green)' }"
+            ></div>
+          </div>
+        </div>
+        <div :if="filteredRequests().length === 0" class="text-center py-14 text-[12px]" style="color:var(--text-3);">
+          No timeline samples recorded yet.
         </div>
       </div>
-    </div>
+    </main>
 
-    <!-- Inspector panel -->
-    <div class="inspector" id="inspector">
-      <div class="inspector-header">
-        <span class="inspector-title" id="inspector-title">Request Details</span>
-        <button class="inspector-close" id="inspector-close">&times;</button>
-      </div>
-      <div class="inspector-tabs">
-        <div class="inspector-tab active" data-inspector-tab="headers">Headers</div>
-        <div class="inspector-tab" data-inspector-tab="body">Body</div>
-        <div class="inspector-tab" data-inspector-tab="response">Response</div>
-      </div>
-      <div class="inspector-body" id="inspector-body">
-        <div class="empty-state">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-          </svg>
-          <div class="empty-state-text">Select a request to inspect</div>
-          <div class="empty-state-hint">Click any row to view headers, body, and response</div>
+    <!-- Right Inspector Panel -->
+    <aside class="dt-inspector">
+      <div class="flex items-center justify-between px-3 py-2.5" style="border-bottom:1px solid var(--border);">
+        <span class="font-semibold text-[12px]">Request Inspector</span>
+        <div class="flex items-center gap-1.5" :if="selectedRequest()" x-cloak>
+          <button type="button" class="btn btn-primary" :disabled="replaying()" @click="replaySelected">
+            {{ replaying() ? 'Replaying…' : 'Replay' }}
+          </button>
+          <button type="button" class="btn" @click="copyCurl">cURL</button>
         </div>
       </div>
-    </div>
+
+      <div class="flex items-center px-3 gap-1" style="border-bottom:1px solid var(--border);" :if="selectedRequest()" x-cloak>
+        <button type="button" class="tab-btn" :class="inspectorTab() === 'headers' ? 'active' : ''" @click="inspectorTab.set('headers')">Headers</button>
+        <button type="button" class="tab-btn" :class="inspectorTab() === 'body' ? 'active' : ''" @click="inspectorTab.set('body')">Request Body</button>
+        <button type="button" class="tab-btn" :class="inspectorTab() === 'response' ? 'active' : ''" @click="inspectorTab.set('response')">Response</button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3">
+        <div :if="!selectedRequest()" class="flex flex-col items-center justify-center h-full text-center gap-1.5" style="color:var(--text-3);" x-cloak>
+          <div class="text-[13px]" style="color:var(--text-2);">Select a request</div>
+          <div class="text-[11px]">Click any row to inspect headers, payloads, response body, or replay it.</div>
+        </div>
+
+        <div :if="selectedRequest() && inspectorTab() === 'headers'" class="flex flex-col gap-4" x-cloak>
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider mb-1.5" style="color:var(--text-3);">General</div>
+            <div class="flex flex-col gap-1 text-[11.5px]">
+              <div class="flex gap-2"><span class="w-20 shrink-0" style="color:var(--text-3);">Method</span><span class="mono">{{ selectedRequest().method }}</span></div>
+              <div class="flex gap-2"><span class="w-20 shrink-0" style="color:var(--text-3);">Path</span><span class="mono break-all">{{ selectedRequest().path }}</span></div>
+              <div class="flex gap-2"><span class="w-20 shrink-0" style="color:var(--text-3);">Status</span><span class="mono font-semibold" :class="statusClass(selectedRequest().status)">{{ selectedRequest().status }}</span></div>
+              <div class="flex gap-2"><span class="w-20 shrink-0" style="color:var(--text-3);">Duration</span><span class="mono">{{ selectedRequest().time }}</span></div>
+              <div class="flex gap-2"><span class="w-20 shrink-0" style="color:var(--text-3);">Size</span><span class="mono">{{ selectedRequest().size }}</span></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider mb-1.5" style="color:var(--text-3);">Request Headers</div>
+            <div class="flex flex-col gap-1 text-[11.5px]">
+              <div :for="pair in headerEntries(selectedRequest().reqHeaders)" class="flex gap-2">
+                <span class="w-28 shrink-0 truncate" style="color:var(--text-2);">{{ pair[0] }}</span>
+                <span class="mono break-all" style="color:var(--text-0);">{{ pair[1] }}</span>
+              </div>
+              <div :if="headerEntries(selectedRequest().reqHeaders).length === 0" class="text-[11px]" style="color:var(--text-3);">None captured</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider mb-1.5" style="color:var(--text-3);">Response Headers</div>
+            <div class="flex flex-col gap-1 text-[11.5px]">
+              <div :for="pair in headerEntries(selectedRequest().resHeaders)" class="flex gap-2">
+                <span class="w-28 shrink-0 truncate" style="color:var(--text-2);">{{ pair[0] }}</span>
+                <span class="mono break-all" style="color:var(--text-0);">{{ pair[1] }}</span>
+              </div>
+              <div :if="headerEntries(selectedRequest().resHeaders).length === 0" class="text-[11px]" style="color:var(--text-3);">None captured</div>
+            </div>
+          </div>
+        </div>
+
+        <div :if="selectedRequest() && inspectorTab() === 'body'" x-cloak>
+          <div :if="selectedRequest().body" class="code-box" x-html="highlightBody(selectedRequest().body)"></div>
+          <div :if="!selectedRequest().body" class="text-center py-10 text-[12px]" style="color:var(--text-3);">No request body</div>
+        </div>
+
+        <div :if="selectedRequest() && inspectorTab() === 'response'" x-cloak>
+          <div :if="selectedRequest().response" class="code-box" x-html="highlightBody(selectedRequest().response)"></div>
+          <div :if="!selectedRequest().response" class="text-center py-10 text-[12px]" style="color:var(--text-3);">No response body captured</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Status Bar -->
+    <footer class="dt-footer">
+      <span class="mono">localtunnels v{{ versionStr() }}</span>
+      <span>•</span>
+      <span x-cloak>{{ requests().length }} captured</span>
+      <span>•</span>
+      <span x-cloak>Uptime {{ formattedUptime() }}</span>
+      <span class="flex-1"></span>
+      <span>Powered by STX + Bun</span>
+    </footer>
   </div>
 
-  <script type="module">
-    // Live data from server API
-    let allRequests = []
-    const tunnelUrl = window.TUNNEL_URL || window.location.origin
+  <div class="toast" :if="toast()" x-cloak>{{ toast() }}</div>
 
-    // DOM refs
-    const requestList = document.getElementById('request-list')
-    const inspectorBody = document.getElementById('inspector-body')
-    const inspectorTitle = document.getElementById('inspector-title')
-    const filterInput = document.getElementById('filter-input')
-    let selectedRequest = null
+  <script client>
+    const bodyDataset = typeof document !== 'undefined' ? document.body.dataset : {}
+    const subdomain = state(bodyDataset.initialSubdomain || 'tunnel')
+    const tunnelUrl = state(bodyDataset.initialUrl || '')
+    const versionStr = state(bodyDataset.version || '0.3.0')
 
-    // Render requests
-    function renderRequests(requests) {
-      requestList.innerHTML = ''
-      requests.forEach(req => {
-        const row = document.createElement('div')
-        row.className = 'request-row'
-        row.dataset.id = req.id
+    const requests = state([])
+    const stats = state({
+      totalRequests: 0,
+      s2xx: 0,
+      s3xx: 0,
+      s4xx: 0,
+      s5xx: 0,
+      uptime: 0,
+      bytesIn: 0,
+      bytesOut: 0,
+      activeSubdomains: [],
+    })
 
-        const statusClass = req.status < 300 ? 's2xx' : req.status < 400 ? 's3xx' : req.status < 500 ? 's4xx' : 's5xx'
-        row.innerHTML = `
-          <span class="method ${req.method.toLowerCase()}">${req.method}</span>
-          <span class="request-path" title="${escapeHtml(req.path)}">${escapeHtml(req.path)}</span>
-          <span class="status-code ${statusClass}">${req.status}</span>
-          <span class="request-size">${req.size}</span>
-          <span class="request-time">${req.time}</span>
-          <span class="request-timestamp">${req.ts}</span>
-        `
-        row.addEventListener('click', () => selectRequest(req, row))
-        requestList.appendChild(row)
+    const online = state(true)
+    const paused = state(false)
+    const replaying = state(false)
+    const mainTab = state('requests')
+    const inspectorTab = state('headers')
+    const selectedId = state(null)
+    const searchQuery = state('')
+    const methodFilter = state('ALL')
+    const methodFilters = ['ALL', 'GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+    const toast = state('')
+    let toastTimer = null
+
+    function showToast(msg) {
+      toast.set(msg)
+      if (toastTimer) clearTimeout(toastTimer)
+      toastTimer = setTimeout(() => toast.set(''), 2200)
+    }
+
+    const activeSubdomains = derived(() => {
+      const list = stats().activeSubdomains || []
+      if (list.length > 0) return list
+      return subdomain() ? [subdomain()] : []
+    })
+
+    const filteredRequests = derived(() => {
+      const q = (searchQuery() || '').trim().toLowerCase()
+      const mf = methodFilter()
+      return requests().filter((r) => {
+        if (mf !== 'ALL' && String(r.method).toUpperCase() !== mf) return false
+        if (!q) return true
+        return String(r.path || '').toLowerCase().includes(q)
+          || String(r.method || '').toLowerCase().includes(q)
+          || String(r.status || '').includes(q)
       })
+    })
+
+    const selectedRequest = derived(() => {
+      const id = selectedId()
+      if (id === null) return null
+      return requests().find(r => r.id === id) || null
+    })
+
+    const formattedUptime = derived(() => {
+      const s = Math.max(0, Math.floor(stats().uptime || 0))
+      const h = String(Math.floor(s / 3600)).padStart(2, '0')
+      const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0')
+      const sec = String(s % 60).padStart(2, '0')
+      return `${h}:${m}:${sec}`
+    })
+
+    function methodClass(method) {
+      const m = String(method || '').toLowerCase()
+      if (m === 'get') return 'm-get'
+      if (m === 'post') return 'm-post'
+      if (m === 'put') return 'm-put'
+      if (m === 'patch') return 'm-patch'
+      if (m === 'delete') return 'm-delete'
+      return 'm-other'
     }
 
-    // Render WebSocket messages (placeholder - live WS tracing not yet available)
-    function renderWsMessages() {
-      const container = document.getElementById('tab-websocket')
-      container.innerHTML = '<div class="empty-state"><div class="empty-state-text">WebSocket tracing</div><div class="empty-state-hint">Live WebSocket message tracing coming soon</div></div>'
+    function statusClass(code) {
+      const n = Number(code) || 0
+      if (n >= 500) return 's-5xx'
+      if (n >= 400) return 's-4xx'
+      if (n >= 300) return 's-3xx'
+      return 's-2xx'
     }
 
-    // Select request
-    function selectRequest(req, row) {
-      document.querySelectorAll('.request-row.selected').forEach(r => r.classList.remove('selected'))
-      row.classList.add('selected')
-      selectedRequest = req
-      inspectorTitle.textContent = `${req.method} ${req.path}`
-      renderInspectorHeaders(req)
+    function formatBytes(n) {
+      const v = Number(n) || 0
+      if (v < 1024) return `${v} B`
+      if (v < 1024 * 1024) return `${(v / 1024).toFixed(1)} KB`
+      return `${(v / (1024 * 1024)).toFixed(2)} MB`
     }
 
-    function renderInspectorHeaders(req) {
-      const statusClass = req.status < 300 ? 's2xx' : req.status < 400 ? 's3xx' : req.status < 500 ? 's4xx' : 's5xx'
-      let html = `
-        <div class="inspector-group">
-          <div class="inspector-group-title">General</div>
-          <div class="inspector-row">
-            <span class="inspector-key">URL</span>
-            <span class="inspector-value">${tunnelUrl}${escapeHtml(req.path)}</span>
-          </div>
-          <div class="inspector-row">
-            <span class="inspector-key">Method</span>
-            <span class="inspector-value"><span class="method ${req.method.toLowerCase()}">${req.method}</span></span>
-          </div>
-          <div class="inspector-row">
-            <span class="inspector-key">Status</span>
-            <span class="inspector-value"><span class="status-code ${statusClass}">${req.status}</span></span>
-          </div>
-          <div class="inspector-row">
-            <span class="inspector-key">Time</span>
-            <span class="inspector-value">${req.time}</span>
-          </div>
-          <div class="inspector-row">
-            <span class="inspector-key">Size</span>
-            <span class="inspector-value">${req.size}</span>
-          </div>
-        </div>
-        <div class="inspector-group">
-          <div class="inspector-group-title">Request Headers</div>
-      `
-      for (const [key, value] of Object.entries(req.headers)) {
-        html += `<div class="inspector-row">
-          <span class="inspector-key">${escapeHtml(key)}</span>
-          <span class="inspector-value">${escapeHtml(String(value))}</span>
-        </div>`
-      }
-      html += '</div>'
-      inspectorBody.innerHTML = html
+    function headerEntries(obj) {
+      if (!obj || typeof obj !== 'object') return []
+      return Object.entries(obj)
     }
 
-    function renderInspectorBody(req) {
-      if (!req.body) {
-        inspectorBody.innerHTML = `<div class="empty-state">
-          <div class="empty-state-text">No request body</div>
-          <div class="empty-state-hint">This request did not include a body</div>
-        </div>`
-        return
-      }
-      inspectorBody.innerHTML = `
-        <div class="inspector-group">
-          <div class="inspector-group-title">Request Body</div>
-          <div class="inspector-body-content">${syntaxHighlight(req.body)}</div>
-        </div>
-      `
+    function parseMs(timeStr) {
+      const m = String(timeStr || '0').match(/(\d+(?:\.\d+)?)/)
+      return m ? Number(m[1]) : 1
     }
 
-    function renderInspectorResponse(req) {
-      if (!req.response) {
-        inspectorBody.innerHTML = `<div class="empty-state">
-          <div class="empty-state-text">No response body</div>
-        </div>`
-        return
-      }
-      inspectorBody.innerHTML = `
-        <div class="inspector-group">
-          <div class="inspector-group-title">Response Body</div>
-          <div class="inspector-body-content">${syntaxHighlight(req.response)}</div>
-        </div>
-      `
+    function timelineWidth(req) {
+      const all = filteredRequests()
+      const maxMs = Math.max(10, ...all.map(r => parseMs(r.time)))
+      const pct = Math.min(100, Math.max(4, Math.round((parseMs(req.time) / maxMs) * 100)))
+      return `${pct}%`
     }
 
-    function syntaxHighlight(str) {
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+    }
+
+    function highlightBody(raw) {
+      let text = String(raw || '')
       try {
-        const obj = JSON.parse(str)
-        str = JSON.stringify(obj, null, 2)
-      } catch {}
-      return escapeHtml(str)
-        .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
-        .replace(/: "([^"]*)"/g, ': <span class="json-string">"$1"</span>')
-        .replace(/: (\d+)/g, ': <span class="json-number">$1</span>')
+        text = JSON.stringify(JSON.parse(text), null, 2)
+      }
+      catch {}
+      return escapeHtml(text)
+        .replace(/&quot;([^&]+)&quot;:/g, '<span class="json-key">"$1"</span>:')
+        .replace(/: &quot;([^&]*)&quot;/g, ': <span class="json-string">"$1"</span>')
+        .replace(/: (-?\d+(?:\.\d+)?)/g, ': <span class="json-number">$1</span>')
         .replace(/: (true|false)/g, ': <span class="json-bool">$1</span>')
         .replace(/: (null)/g, ': <span class="json-null">null</span>')
     }
 
-    function escapeHtml(text) {
-      const d = document.createElement('div')
-      d.textContent = text
-      return d.innerHTML
-    }
-
-    // Tab switching (main)
-    document.querySelectorAll('.main-tabs .tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.main-tabs .tab').forEach(t => t.classList.remove('active'))
-        tab.classList.add('active')
-        const tabName = tab.dataset.tab
-
-        document.getElementById('tab-requests').style.display = tabName === 'requests' ? '' : 'none'
-        document.getElementById('tab-websocket').style.display = tabName === 'websocket' ? '' : 'none'
-        document.getElementById('tab-timeline').style.display = tabName === 'timeline' ? '' : 'none'
-
-        if (tabName === 'websocket') renderWsMessages()
-      })
-    })
-
-    // Inspector tab switching
-    document.querySelectorAll('.inspector-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        if (!selectedRequest) return
-        document.querySelectorAll('.inspector-tab').forEach(t => t.classList.remove('active'))
-        tab.classList.add('active')
-        const tabName = tab.dataset.inspectorTab
-
-        if (tabName === 'headers') renderInspectorHeaders(selectedRequest)
-        else if (tabName === 'body') renderInspectorBody(selectedRequest)
-        else if (tabName === 'response') renderInspectorResponse(selectedRequest)
-      })
-    })
-
-    // Filter
-    filterInput.addEventListener('input', () => {
-      const q = filterInput.value.toLowerCase()
-      const filtered = allRequests.filter(r =>
-        r.path.toLowerCase().includes(q)
-        || r.method.toLowerCase().includes(q)
-        || String(r.status).includes(q)
-      )
-      renderRequests(filtered)
-    })
-
-    // Clear
-    document.getElementById('btn-clear').addEventListener('click', () => {
-      requestList.innerHTML = ''
-      inspectorBody.innerHTML = `<div class="empty-state">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-          <polyline points="14 2 14 8 20 8"/>
-        </svg>
-        <div class="empty-state-text">Requests cleared</div>
-        <div class="empty-state-hint">New requests will appear as they come in</div>
-      </div>`
-      selectedRequest = null
-    })
-
-    // Tunnel card selection
-    document.querySelectorAll('.tunnel-card').forEach(card => {
-      card.addEventListener('click', () => {
-        document.querySelectorAll('.tunnel-card').forEach(c => c.classList.remove('active'))
-        card.classList.add('active')
-      })
-    })
-
-    // Uptime counter (updated from stats API)
-    let uptimeSeconds = 0
-    setInterval(() => {
-      uptimeSeconds++
-      const h = String(Math.floor(uptimeSeconds / 3600)).padStart(2, '0')
-      const m = String(Math.floor((uptimeSeconds % 3600) / 60)).padStart(2, '0')
-      const s = String(uptimeSeconds % 60).padStart(2, '0')
-      document.getElementById('uptime').textContent = `${h}:${m}:${s}`
-    }, 1000)
-
-    // Update stats counters from server data
-    function updateStats(stats) {
-      if (stats.uptime) uptimeSeconds = stats.uptime
-      document.getElementById('total-requests').textContent = stats.totalRequests || 0
-      document.getElementById('stat-2xx').textContent = stats.s2xx || 0
-      document.getElementById('stat-3xx').textContent = stats.s3xx || 0
-      document.getElementById('stat-4xx').textContent = stats.s4xx || 0
-      document.getElementById('stat-5xx').textContent = stats.s5xx || 0
-    }
-
-    // Poll server for live request data
-    let lastSeenId = 0
-
-    async function pollRequests() {
+    async function copyText(text, label) {
+      if (!text) return
       try {
-        const [reqRes, statsRes] = await Promise.all([
-          fetch('/devtools/api/requests'),
-          fetch('/devtools/api/stats'),
-        ])
-        if (reqRes.ok) {
-          const requests = await reqRes.json()
-          // Find new requests since last poll
-          const newRequests = requests.filter(r => r.id > lastSeenId)
-          if (newRequests.length > 0) {
-            allRequests.push(...newRequests)
-            lastSeenId = Math.max(...requests.map(r => r.id))
-
-            // Append new rows without full re-render
-            for (const req of newRequests) {
-              const statusClass = req.status < 300 ? 's2xx' : req.status < 400 ? 's3xx' : req.status < 500 ? 's4xx' : 's5xx'
-              const row = document.createElement('div')
-              row.className = 'request-row'
-              row.dataset.id = req.id
-              row.innerHTML = `
-                <span class="method ${req.method.toLowerCase()}">${req.method}</span>
-                <span class="request-path">${escapeHtml(req.path)}</span>
-                <span class="status-code ${statusClass}">${req.status}</span>
-                <span class="request-size">${req.size}</span>
-                <span class="request-time">${req.time}</span>
-                <span class="request-timestamp">${req.ts}</span>
-              `
-              row.addEventListener('click', () => selectRequest(req, row))
-              requestList.appendChild(row)
-            }
-
-            document.getElementById('request-count').textContent = allRequests.length
-
-            // Auto-scroll if near bottom
-            if (requestList.scrollHeight - requestList.scrollTop - requestList.clientHeight < 100) {
-              requestList.scrollTop = requestList.scrollHeight
-            }
-          }
-        }
-        if (statsRes.ok) {
-          updateStats(await statsRes.json())
-        }
-      } catch (err) {
-        console.debug('DevTools poll error:', err)
+        await navigator.clipboard.writeText(String(text))
+        showToast(`${label} copied`)
+      }
+      catch {
+        showToast(`Copied ${label}`)
       }
     }
 
-    // Initial load
-    await pollRequests()
-    renderRequests(allRequests)
+    function copyCurl() {
+      const req = selectedRequest()
+      if (!req) return
+      const base = (tunnelUrl() || window.location.origin).replace(/\/$/, '')
+      const parts = [`curl -X ${req.method} '${base}${req.path}'`]
+      for (const [k, v] of headerEntries(req.reqHeaders)) {
+        if (k.toLowerCase() === 'host' || k.toLowerCase() === 'content-length') continue
+        parts.push(`-H '${k}: ${String(v).replace(/'/g, "'\\''")}'`)
+      }
+      if (req.body) {
+        parts.push(`--data-raw '${String(req.body).replace(/'/g, "'\\''")}'`)
+      }
+      void copyText(parts.join(' \\\n  '), 'cURL command')
+    }
 
-    // Poll every 2 seconds
-    setInterval(pollRequests, 2000)
+    function togglePause() {
+      paused.set(!paused())
+      showToast(paused() ? 'Capture paused' : 'Capture resumed')
+    }
+
+    async function clearRequests() {
+      try {
+        await fetch('/devtools/api/requests', { method: 'DELETE' })
+        requests.set([])
+        selectedId.set(null)
+        showToast('Requests cleared')
+      }
+      catch {
+        showToast('Could not clear requests')
+      }
+    }
+
+    async function replaySelected() {
+      const req = selectedRequest()
+      if (!req || replaying()) return
+      replaying.set(true)
+      try {
+        const res = await fetch('/devtools/api/replay', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ requestId: req.id }),
+        })
+        const data = await res.json()
+        if (data.success) {
+          showToast(`Replayed → ${data.status}`)
+          await poll()
+        }
+        else {
+          showToast(data.error || 'Replay failed')
+        }
+      }
+      catch {
+        showToast('Replay failed')
+      }
+      finally {
+        replaying.set(false)
+      }
+    }
+
+    async function poll() {
+      try {
+        const [reqRes, statsRes] = await Promise.all([
+          paused() ? Promise.resolve(null) : fetch('/devtools/api/requests'),
+          fetch('/devtools/api/stats'),
+        ])
+        if (reqRes && reqRes.ok) {
+          const list = await reqRes.json()
+          if (Array.isArray(list)) {
+            requests.set(list.slice().reverse())
+          }
+        }
+        if (statsRes && statsRes.ok) {
+          const s = await statsRes.json()
+          stats.set({
+            totalRequests: s.totalRequests || 0,
+            s2xx: s.s2xx || 0,
+            s3xx: s.s3xx || 0,
+            s4xx: s.s4xx || 0,
+            s5xx: s.s5xx || 0,
+            uptime: s.uptime || 0,
+            bytesIn: s.bytesIn || 0,
+            bytesOut: s.bytesOut || 0,
+            activeSubdomains: Array.isArray(s.activeSubdomains) ? s.activeSubdomains : [],
+          })
+          if (s.subdomain) subdomain.set(s.subdomain)
+          if (s.tunnelUrl) tunnelUrl.set(s.tunnelUrl)
+          if (s.version) versionStr.set(s.version)
+          online.set(true)
+        }
+      }
+      catch {
+        online.set(false)
+      }
+    }
+
+    onMount(() => {
+      void poll()
+      const timer = setInterval(() => { void poll() }, 1500)
+      return () => clearInterval(timer)
+    })
   </script>
 </body>
 </html>

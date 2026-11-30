@@ -20,7 +20,7 @@ cpSync(join(pkgRoot, '..', '..', 'README.md'), join(pkgRoot, 'README.md'))
 // types. Bun roots these at dist/src/... and dist/bin/...; the dtsx plugin
 // mirrors that layout so the package.json `types` fields resolve.
 await Bun.build({
-  entrypoints: ['./src/index.ts', './src/cloud/index.ts', './src/vpn/index.ts', './bin/cli.ts'],
+  entrypoints: ['./src/index.ts', './src/cloud/index.ts', './src/vpn/index.ts', './src/desk/index.ts', './bin/cli.ts'],
   outdir: './dist',
   format: 'esm',
   target: 'bun',
@@ -29,12 +29,16 @@ await Bun.build({
     'process.env.NODE_ENV': '"production"',
   },
   splitting: true,
-  external: ['ts-cloud', '@stacksjs/ts-cloud', '@stacksjs/ts-cloud/*', '@stacksjs/ts-analytics'],
+  external: ['ts-cloud', '@stacksjs/ts-cloud', '@stacksjs/ts-cloud/*', '@stacksjs/ts-analytics', '@stacksjs/stx'],
   // root: '.' emits declarations at dist/src/... and dist/bin/... to match
   // where Bun roots the JS (common ancestor of the entrypoints) and the
   // package.json `types` paths. Without it the plugin defaults the d.ts root
   // to ./src and emits dist/index.d.ts, which the exports map can't find.
   plugins: [dts({ root: '.' })],
 })
+
+// Ship the STX devtools & marketing views alongside the compiled dist/src/
+// bundles so published installs can render `/devtools` and deploy the site.
+cpSync(join(pkgRoot, 'src', 'ui'), join(pkgRoot, 'dist', 'src', 'ui'), { recursive: true })
 
 console.log('Built')

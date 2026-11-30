@@ -185,7 +185,7 @@ function render(route: string, stored: Record<string, string> = {}, host: Host =
    * run's host, where nobody is listening any more. Everything the bundle
    * leaves behind is cleared, which is what starting the app again means.
    */
-  for (const left of ['craft', 'navigator', 'stx', '__stx_host', '__stx_latestSetup', '__stxNativeUnmount'])
+  for (const left of ['craft', 'navigator', 'stx', '__stx_host', '__stx_latestSetup', '__stxNativeUnmount', '__stxModules', '__stxModuleBundles'])
     delete globals[left]
 
   globals.localStorage = {
@@ -1017,7 +1017,7 @@ describe('this device’s key', () => {
    * peer list, which is the only thing anybody does with it.
    */
   it('is shortened rather than printed whole', () => {
-    expect(source).toContain('slice(0, 16)')
+    expect(source).toMatch(/slice\(0,\s*16\)/)
   })
 
   /*
@@ -1171,5 +1171,40 @@ describe('the coordinator banner', () => {
     const up = await screen.settle()
     expect(up.text).toContain('Connected')
     expect(up.text).not.toContain('Lost touch')
+  })
+})
+
+describe('Remote Desk and Local Tunnels screens', () => {
+  it('offers Remote Desk and Local Tunnels navigation rows on the connect screen', () => {
+    const screen = render('connect')
+    expect(screen.text).toContain('Remote Desk')
+    expect(screen.text).toContain('Local Tunnels')
+  })
+
+  it('renders the Remote Desk screen with 9-digit Desk ID form, quality options, and saved desks', () => {
+    const stored: Record<string, string> = {
+      'buddyvpn.mobile.desks': JSON.stringify([
+        { id: '482910374', alias: 'Studio Mac', relayUrl: 'wss://api.localtunnel.dev/desk/ws', os: 'macOS' },
+      ]),
+    }
+    const screen = render('desk', stored)
+    expect(screen.text).toContain('Ready to connect')
+    expect(screen.text).toContain('9-Digit Desk ID')
+    expect(screen.text).toContain('Studio Mac')
+    expect(screen.text).toContain('482 910 374')
+    expect(screen.text).toContain('Balanced')
+  })
+
+  it('renders the Local Tunnels screen with saved tunnels and request inspector', () => {
+    const stored: Record<string, string> = {
+      'buddyvpn.mobile.tunnels': JSON.stringify([
+        { id: 'tun-1', label: 'Stripe Hook', url: 'https://stripe.localtunnel.dev' },
+      ]),
+    }
+    const screen = render('tunnels', stored)
+    expect(screen.text).toContain('Monitor a Local Tunnel')
+    expect(screen.text).toContain('Stripe Hook')
+    expect(screen.text).toContain('https://stripe.localtunnel.dev')
+    expect(screen.text).toContain('Recent Requests')
   })
 })

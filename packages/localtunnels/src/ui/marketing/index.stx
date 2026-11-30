@@ -1,9 +1,19 @@
+<script server>
+import { version as pkgVersion } from '../../../package.json'
+const appVersion = typeof version !== 'undefined' ? version : pkgVersion
+const year = new Date().getFullYear()
+</script>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>localtunnels - Expose your localhost to the world</title>
+  <title>localtunnels — Tunnels, WireGuard VPN &amp; Remote Desk</title>
+  <meta name="description" content="Open-source ngrok alternative, 1-click WireGuard VPN, and AnyDesk-style Remote Desk powered by Bun, Zig, Craft, and STX.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     @font-face {
       font-family: 'Lilex';
@@ -12,760 +22,287 @@
       font-style: normal;
       font-display: swap;
     }
-    @font-face {
-      font-family: 'Lilex';
-      src: url('/fonts/Lilex-Italic.woff2') format('woff2');
-      font-weight: 100 900;
-      font-style: italic;
-      font-display: swap;
+    *, *::before, *::after { box-sizing: border-box; }
+    :root {
+      --bg-0: #09090b;
+      --bg-1: #111115;
+      --bg-2: #18181f;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --ink: #fafafa;
+      --muted: #a1a1aa;
+      --subtle: #71717a;
+      --green: #22c55e;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --mono: 'Lilex', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-  </style>
-
-  <script>
-    const version = '0.2.7'
-    const year = new Date().getFullYear()
-  </script>
-
-  <style>
-    *, *::before, *::after {
+    html, body {
       margin: 0;
       padding: 0;
-      box-sizing: border-box;
-    }
-
-    :root {
-      --green: #00ff41;
-      --green-dim: #00cc33;
-      --green-dark: #009922;
-      --green-glow: rgba(0, 255, 65, 0.15);
-      --green-faint: rgba(0, 255, 65, 0.06);
-      --bg: #0a0a0a;
-      --bg-light: #111111;
-      --bg-lighter: #1a1a1a;
-      --gray: #333333;
-      --gray-text: #555555;
-      --white: #e0e0e0;
-      --cyan: #00e5ff;
-      --yellow: #ffd600;
-      --red: #ff1744;
-    }
-
-    html, body {
-      height: 100%;
-      background: var(--bg);
-      color: var(--green);
-      font-family: 'Lilex', 'Fira Code', 'SF Mono', 'Cascadia Code', monospace;
-      font-size: 14px;
+      background: var(--bg-0);
+      color: var(--ink);
+      font-family: var(--sans);
       line-height: 1.6;
-      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
     }
-
-    ::selection {
-      background: var(--green);
-      color: var(--bg);
+    [x-cloak] { display: none !important; }
+    .mono { font-family: var(--mono); }
+    .hero-glow {
+      background:
+        radial-gradient(60% 45% at 50% 0%, rgba(59, 130, 246, 0.18), transparent 70%),
+        radial-gradient(40% 35% at 80% 10%, rgba(34, 197, 94, 0.14), transparent 70%);
     }
-
-    /* Scanline effect */
-    body::before {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 2px,
-        rgba(0, 0, 0, 0.08) 2px,
-        rgba(0, 0, 0, 0.08) 4px
-      );
-      pointer-events: none;
-      z-index: 9999;
+    .glass-card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: border-color 150ms ease, transform 150ms ease;
     }
-
-    /* CRT vignette */
-    body::after {
-      content: '';
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(
-        ellipse at center,
-        transparent 60%,
-        rgba(0, 0, 0, 0.4) 100%
-      );
-      pointer-events: none;
-      z-index: 9998;
+    .glass-card:hover {
+      border-color: var(--border-strong);
     }
-
-    .terminal {
-      height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .terminal-header {
-      display: flex;
+    .pill-badge {
+      display: inline-flex;
       align-items: center;
-      padding: 10px 16px;
-      background: var(--bg-lighter);
-      border-bottom: 1px solid var(--gray);
-      gap: 12px;
-      user-select: none;
-      -webkit-app-region: drag;
-    }
-
-    .terminal-dots {
-      display: flex;
-      gap: 8px;
-    }
-
-    .terminal-dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      -webkit-app-region: no-drag;
-      cursor: pointer;
-    }
-
-    .terminal-dot.red { background: #ff5f57; }
-    .terminal-dot.yellow { background: #ffbd2e; }
-    .terminal-dot.green { background: #28c840; }
-
-    .terminal-title {
-      flex: 1;
-      text-align: center;
-      color: var(--gray-text);
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: 999px;
       font-size: 12px;
-      letter-spacing: 0.5px;
+      font-weight: 500;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      color: #4ade80;
     }
-
-    .terminal-body {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px 24px;
-      scroll-behavior: smooth;
-    }
-
-    .terminal-body::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .terminal-body::-webkit-scrollbar-track {
-      background: var(--bg);
-    }
-
-    .terminal-body::-webkit-scrollbar-thumb {
-      background: var(--gray);
-      border-radius: 3px;
-    }
-
-    .terminal-body::-webkit-scrollbar-thumb:hover {
-      background: var(--green-dark);
-    }
-
-    /* ASCII art */
-    .ascii-art {
-      color: var(--green);
-      white-space: pre;
-      font-size: 11px;
-      line-height: 1.2;
-      margin-bottom: 8px;
-      text-shadow: 0 0 10px var(--green-glow);
-    }
-
-    .tagline {
-      color: var(--green-dim);
-      margin-bottom: 4px;
-      font-size: 13px;
-    }
-
-    .version-info {
-      color: var(--gray-text);
-      font-size: 12px;
-      margin-bottom: 24px;
-    }
-
-    /* Output lines */
-    .line {
-      margin-bottom: 2px;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .line.empty {
-      height: 1.6em;
-    }
-
-    .prompt-prefix {
-      color: var(--cyan);
-    }
-
-    .prompt-symbol {
-      color: var(--green);
-      margin: 0 4px;
-    }
-
-    .cmd-text {
-      color: var(--white);
-    }
-
-    /* Help output */
-    .help-section {
-      margin: 8px 0;
-    }
-
-    .help-title {
-      color: var(--yellow);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .help-cmd {
-      display: inline-block;
-      min-width: 280px;
-      color: var(--green);
-    }
-
-    .help-desc {
-      color: var(--gray-text);
-    }
-
-    .help-flag {
-      display: inline-block;
-      min-width: 320px;
-      color: var(--cyan);
-    }
-
-    .help-default {
-      color: var(--green-dark);
-      font-size: 12px;
-    }
-
-    .help-example {
-      color: var(--green-dim);
-      padding-left: 4px;
-    }
-
-    .help-example .dollar {
-      color: var(--gray-text);
-    }
-
-    .success { color: var(--green); }
-    .info { color: var(--cyan); }
-    .warning { color: var(--yellow); }
-    .error { color: var(--red); }
-    .dim { color: var(--gray-text); }
-    .bright { color: var(--white); }
-
-    /* Input area */
-    .input-area {
-      display: flex;
-      align-items: center;
-      padding: 12px 24px 16px;
-      border-top: 1px solid var(--gray);
-      background: var(--bg);
-    }
-
-    .input-area .prompt-prefix {
-      white-space: nowrap;
-    }
-
-    .input-area .prompt-symbol {
-      white-space: nowrap;
-    }
-
-    #terminal-input {
-      flex: 1;
+    .tab-pill {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid transparent;
       background: transparent;
-      border: none;
-      outline: none;
-      color: var(--white);
-      font-family: inherit;
-      font-size: inherit;
-      caret-color: var(--green);
-      padding-left: 4px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 130ms ease;
     }
-
-    #terminal-input::placeholder {
-      color: var(--gray);
+    .tab-pill:hover { color: var(--ink); background: rgba(255, 255, 255, 0.04); }
+    .tab-pill.active {
+      background: var(--bg-2);
+      border-color: var(--border-strong);
+      color: var(--ink);
     }
-
-    /* Typing animation for initial boot */
-    .typewriter {
-      overflow: hidden;
-      animation: reveal 0.02s steps(1) forwards;
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0; }
-    }
-
-    .cursor-blink::after {
-      content: '\2588';
-      animation: blink 1s step-end infinite;
-      color: var(--green);
-    }
-
-    /* Glow pulse on the ASCII art */
-    @keyframes glow-pulse {
-      0%, 100% { text-shadow: 0 0 10px var(--green-glow); }
-      50% { text-shadow: 0 0 20px var(--green-glow), 0 0 40px rgba(0, 255, 65, 0.08); }
-    }
-
-    .ascii-art {
-      animation: glow-pulse 4s ease-in-out infinite;
-    }
-
-    /* Links */
-    a {
-      color: var(--cyan);
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
       text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-2);
+      color: var(--ink);
+      transition: background 140ms ease, transform 140ms ease;
     }
-
-    a:hover {
-      text-decoration: underline;
+    .btn:hover { background: #23232c; }
+    .btn-primary {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: #3b82f6;
+      color: #fff;
     }
-
-    /* Boot sequence animation */
-    .boot-line {
-      opacity: 0;
-      animation: fade-in 0.1s forwards;
+    .btn-primary:hover { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .terminal-box {
+      background: #060608;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
     }
-
-    @keyframes fade-in {
-      to { opacity: 1; }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      background: #121218;
+      border-bottom: 1px solid var(--border);
     }
-
-    /* Connection simulation */
-    .connection-demo {
-      border: 1px solid var(--gray);
-      border-radius: 4px;
-      padding: 12px 16px;
-      margin: 8px 0;
-      background: var(--bg-light);
-    }
-
-    .connection-demo .status-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      margin-right: 8px;
-      animation: blink 2s ease-in-out infinite;
-    }
-
-    /* Features grid in info */
-    .feature-item {
-      padding-left: 20px;
-    }
-
-    .feature-item::before {
-      content: none;
-    }
-
-    .check {
-      color: var(--green);
-    }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      html, body { font-size: 12px; }
-      .ascii-art { font-size: 8px; }
-      .terminal-body { padding: 12px 16px; }
-      .input-area { padding: 10px 16px 14px; }
-      .help-cmd, .help-flag { min-width: auto; display: block; }
-      .help-desc { display: block; padding-left: 20px; }
-    }
+    .dot { width: 11px; height: 11px; border-radius: 50%; }
   </style>
 </head>
 <body>
-  <div class="terminal">
-    <div class="terminal-header">
-      <div class="terminal-dots">
-        <div class="terminal-dot red"></div>
-        <div class="terminal-dot yellow"></div>
-        <div class="terminal-dot green"></div>
+  <div class="hero-glow min-h-screen flex flex-col">
+    <!-- Nav -->
+    <header class="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 text-[16px] font-bold tracking-tight" style="color:var(--ink);text-decoration:none;">
+        <span class="w-7 h-7 rounded-lg flex items-center justify-center mono text-[13px] font-bold" style="background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.35);color:#4ade80;">lt</span>
+        <span>localtunnels</span>
+        <span class="mono text-[11px] px-2 py-0.5 rounded-full" style="background:var(--bg-2);color:var(--muted);border:1px solid var(--border);">v{{ appVersion }}</span>
+      </a>
+      <nav class="flex items-center gap-5 text-[13px]" style="color:var(--muted);">
+        <a href="#suite" style="color:inherit;text-decoration:none;">Suite</a>
+        <a href="#cli" style="color:inherit;text-decoration:none;">CLI</a>
+        <a href="/docs/" style="color:inherit;text-decoration:none;">Docs</a>
+        <a href="https://github.com/stacksjs/localtunnels" target="_blank" rel="noopener" class="btn btn-sm">GitHub</a>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="w-full max-w-5xl mx-auto px-6 pt-12 pb-16 text-center flex flex-col items-center">
+      <div class="pill-badge mb-6">
+        <span class="w-2 h-2 rounded-full" style="background:#22c55e;"></span>
+        <span>Self-hostable Tunnels · WireGuard VPN · Remote Desk</span>
       </div>
-      <div class="terminal-title">localtunnels &mdash; zsh</div>
-      <div style="width: 52px;"></div>
-    </div>
 
-    <div class="terminal-body" id="output">
-      <div class="ascii-art">
- _                 _ _                         _
-| | ___   ___ __ _| | |_ _   _ _ __  _ __   ___| |___
-| |/ _ \ / __/ _` | | __| | | | '_ \| '_ \ / _ \ / __|
-| | (_) | (_| (_| | | |_| |_| | | | | | | |  __/ \__ \
-|_|\___/ \___\__,_|_|\__|\__,_|_| |_|_| |_|\___|_|___/</div>
-      <div class="tagline">Expose your localhost to the world. Simple. Fast. Secure.</div>
-      <div class="version-info">v{{ version }} &middot; <a href="https://github.com/stacksjs/localtunnels" target="_blank">github.com/stacksjs/localtunnels</a></div>
+      <h1 class="text-[42px] md:text-[60px] font-extrabold tracking-tight leading-[1.08] max-w-4xl m-0">
+        One toolkit for localhost tunnels,
+        <span style="background:linear-gradient(90deg,#4ade80,#60a5fa,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">instant VPN &amp; Remote Desk.</span>
+      </h1>
 
-      <div class="line dim">Welcome to localtunnels interactive shell.</div>
-      <div class="line dim">Type <span class="bright">help</span> to see available commands, or <span class="bright">demo</span> to see it in action.</div>
-      <div class="line empty"></div>
-    </div>
+      <p class="text-[17px] max-w-2xl mt-5 mb-8" style="color:var(--muted);">
+        Expose local servers like ngrok with live DevTools replay, connect with a 1-click WireGuard VPN on macOS &amp; mobile, and control remote machines by 9-digit Desk ID like AnyDesk — all built with Bun, Zig, Craft, and STX.
+      </p>
 
-    <div class="input-area">
-      <span class="prompt-prefix">localtunnels</span>
-      <span class="prompt-symbol">~$</span>
-      <input type="text" id="terminal-input" placeholder="type a command..." autofocus spellcheck="false" autocomplete="off" />
-    </div>
+      <!-- Install command bar -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mb-10">
+        <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl mono text-[13px]" style="background:var(--bg-1);border:1px solid var(--border-strong);">
+          <span style="color:#4ade80;">$</span>
+          <span>bun add -g localtunnels</span>
+          <button type="button" class="btn btn-sm" @click="copyInstall" x-cloak>{{ copiedInstall() ? 'Copied!' : 'Copy' }}</button>
+        </div>
+        <a href="/docs/" class="btn btn-primary">Read the Docs</a>
+      </div>
+
+      <!-- Interactive Terminal Showcase -->
+      <div id="cli" class="terminal-box w-full max-w-4xl text-left">
+        <div class="terminal-bar">
+          <span class="dot" style="background:#ff5f57;"></span>
+          <span class="dot" style="background:#ffbd2e;"></span>
+          <span class="dot" style="background:#28c840;"></span>
+          <div class="flex items-center gap-1 ml-3">
+            <button type="button" class="tab-pill" :class="mode() === 'tunnel' ? 'active' : ''" @click="mode.set('tunnel')">Local Tunnels</button>
+            <button type="button" class="tab-pill" :class="mode() === 'vpn' ? 'active' : ''" @click="mode.set('vpn')">BuddyVPN</button>
+            <button type="button" class="tab-pill" :class="mode() === 'desk' ? 'active' : ''" @click="mode.set('desk')">Remote Desk</button>
+            <button type="button" class="tab-pill" :class="mode() === 'deploy' ? 'active' : ''" @click="mode.set('deploy')">Self-Host</button>
+          </div>
+          <div class="flex-1"></div>
+          <button type="button" class="btn btn-sm" @click="copyActiveCmd" x-cloak>{{ copiedCmd() ? 'Copied' : 'Copy CLI' }}</button>
+        </div>
+
+        <div class="p-6 mono text-[13px] leading-relaxed">
+          <div :if="mode() === 'tunnel'" x-cloak>
+            <div style="color:#4ade80;">$ lt start --port 3000 --subdomain myapp</div>
+            <div class="mt-3" style="color:var(--muted);">
+              <div>  <span style="color:#60a5fa;">Public URL</span>   https://myapp.localtunnel.dev</div>
+              <div>  <span style="color:#60a5fa;">Forwarding</span>   http://localhost:3000</div>
+              <div>  <span style="color:#60a5fa;">DevTools</span>     https://myapp.localtunnel.dev/devtools</div>
+              <div class="mt-3" style="color:#a1a1aa;">  POST  /api/webhooks/stripe   <span style="color:#4ade80;">200 OK</span>   14ms   [Replay ready]</div>
+              <div style="color:#a1a1aa;">  GET   /api/users/me          <span style="color:#4ade80;">200 OK</span>    4ms</div>
+            </div>
+          </div>
+
+          <div :if="mode() === 'vpn'" x-cloak>
+            <div style="color:#4ade80;">$ lt vpn connect --region us-east-1</div>
+            <div class="mt-3" style="color:var(--muted);">
+              <div>  <span style="color:#60a5fa;">Engine</span>       libltvpn (WireGuard v1, native Zig core)</div>
+              <div>  <span style="color:#60a5fa;">Interface</span>    utun7 · 10.66.0.4/32</div>
+              <div>  <span style="color:#60a5fa;">Exit Node</span>    Virginia, US (us-east-1)</div>
+              <div class="mt-3" style="color:#4ade80;">  ● Tunnel up — all traffic encrypted &amp; verified</div>
+            </div>
+          </div>
+
+          <div :if="mode() === 'desk'" x-cloak>
+            <div style="color:#4ade80;">$ lt desk:relay --port 4040</div>
+            <div class="mt-3" style="color:var(--muted);">
+              <div>  <span style="color:#60a5fa;">Desk Relay</span>   ws://0.0.0.0:4040 (zero-storage signaling)</div>
+              <div>  <span style="color:#60a5fa;">Your Desk ID</span> 482 910 374 · Unattended PIN enabled</div>
+              <div>  <span style="color:#60a5fa;">Controls</span>     Mouse · Keyboard · Clipboard · File Transfer</div>
+              <div class="mt-3" style="color:#c084fc;">  ● Connected to Studio Mac (macOS) · 18ms latency</div>
+            </div>
+          </div>
+
+          <div :if="mode() === 'deploy'" x-cloak>
+            <div style="color:#4ade80;">$ lt deploy --domain tunnel.yourdomain.com --region us-east-1</div>
+            <div class="mt-3" style="color:var(--muted);">
+              <div>  <span style="color:#60a5fa;">TLS Cert</span>     Wildcard ACM / Let's Encrypt automatic</div>
+              <div>  <span style="color:#60a5fa;">Endpoints</span>    HTTPS Tunnels + /devtools + /desk/ws relay</div>
+              <div>  <span style="color:#60a5fa;">Cost</span>         Runs on your own single AWS / VPS instance</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 Pillars -->
+    <section id="suite" class="w-full max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="glass-card p-6 flex flex-col gap-3">
+        <div class="mono text-[12px] font-semibold uppercase tracking-wider" style="color:#4ade80;">01 · Local Tunnels</div>
+        <h3 class="text-[20px] font-bold m-0">ngrok-grade HTTP &amp; WS Tunnels</h3>
+        <p class="text-[14px] m-0" style="color:var(--muted);">
+          Share any local port over HTTPS with custom subdomains, QR codes, live request inspection, cURL export, and 1-click webhook replay in DevTools.
+        </p>
+      </div>
+
+      <div class="glass-card p-6 flex flex-col gap-3">
+        <div class="mono text-[12px] font-semibold uppercase tracking-wider" style="color:#60a5fa;">02 · BuddyVPN</div>
+        <h3 class="text-[20px] font-bold m-0">1-Click Native WireGuard VPN</h3>
+        <p class="text-[14px] m-0" style="color:var(--muted);">
+          Always one click away in the macOS menu bar, sidebar quick-toggle, and iOS/Android Craft app. Includes split LAN routing, custom DNS, and instant QR phone pairing.
+        </p>
+      </div>
+
+      <div class="glass-card p-6 flex flex-col gap-3">
+        <div class="mono text-[12px] font-semibold uppercase tracking-wider" style="color:#c084fc;">03 · Remote Desk</div>
+        <h3 class="text-[20px] font-bold m-0">AnyDesk-style Remote Control</h3>
+        <p class="text-[14px] m-0" style="color:var(--muted);">
+          Connect to any machine using a 9-digit Desk ID with interactive approval or scrypt-hashed unattended PIN, quality tiers, clipboard sync, file transfer, and an address book.
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto px-6 py-10 mt-auto flex flex-wrap items-center justify-between gap-4 text-[13px]" style="border-top:1px solid var(--border);color:var(--subtle);">
+      <div>© {{ year }} Stacks.js · MIT License · Built with STX &amp; Craft</div>
+      <div class="flex items-center gap-5">
+        <a href="/docs/" style="color:var(--muted);text-decoration:none;">Documentation</a>
+        <a href="https://github.com/stacksjs/localtunnels" target="_blank" rel="noopener" style="color:var(--muted);text-decoration:none;">GitHub</a>
+      </div>
+    </footer>
   </div>
 
-  <script type="module">
-    const output = document.getElementById('output')
-    const input = document.getElementById('terminal-input')
-    const commandHistory = []
-    let historyIndex = -1
+  <script client>
+    const mode = state('tunnel')
+    const copiedInstall = state(false)
+    const copiedCmd = state(false)
 
-    function addLine(html, className = '') {
-      const div = document.createElement('div')
-      div.className = `line ${className}`.trim()
-      div.innerHTML = html
-      output.appendChild(div)
-    }
-
-    function addEmpty() {
-      addLine('', 'empty')
-    }
-
-    function addPrompt(cmd) {
-      addLine(`<span class="prompt-prefix">localtunnels</span><span class="prompt-symbol">~$</span> <span class="cmd-text">${escapeHtml(cmd)}</span>`)
-    }
-
-    function escapeHtml(text) {
-      const d = document.createElement('div')
-      d.textContent = text
-      return d.innerHTML
-    }
-
-    function scrollToBottom() {
-      output.scrollTop = output.scrollHeight
-    }
-
-    // Commands
     const commands = {
-      help() {
-        addLine('<span class="help-title">LOCALTUNNELS CLI</span>')
-        addLine('<span class="dim">A simple and smart tunneling solution</span>')
-        addEmpty()
-        addLine('<span class="help-title">USAGE</span>')
-        addLine('  <span class="help-example"><span class="dollar">$</span> localtunnels &lt;command&gt; [options]</span>')
-        addEmpty()
-
-        addLine('<span class="help-title">COMMANDS</span>')
-        addLine('  <span class="help-cmd">start</span> <span class="help-desc">Start a tunnel client (default)</span>')
-        addLine('  <span class="help-cmd">server</span> <span class="help-desc">Start a self-hosted tunnel server</span>')
-        addLine('  <span class="help-cmd">deploy</span> <span class="help-desc">Deploy tunnel server to AWS EC2</span>')
-        addLine('  <span class="help-cmd">destroy</span> <span class="help-desc">Tear down deployed AWS infrastructure</span>')
-        addLine('  <span class="help-cmd">status</span> <span class="help-desc">Check tunnel server status</span>')
-        addLine('  <span class="help-cmd">info</span> <span class="help-desc">Show localtunnels information &amp; examples</span>')
-        addLine('  <span class="help-cmd">version</span> <span class="help-desc">Show version number</span>')
-        addEmpty()
-
-        addLine('<span class="help-title">START OPTIONS</span>')
-        addLine('  <span class="help-flag">-p, --port &lt;port&gt;</span> <span class="help-desc">Local port to expose</span> <span class="help-default">[default: 3000]</span>')
-        addLine('  <span class="help-flag">-s, --subdomain &lt;name&gt;</span> <span class="help-desc">Request a specific subdomain</span>')
-        addLine('  <span class="help-flag">-h, --host &lt;host&gt;</span> <span class="help-desc">Local hostname</span> <span class="help-default">[default: localhost]</span>')
-        addLine('  <span class="help-flag">--server &lt;url&gt;</span> <span class="help-desc">Tunnel server URL</span> <span class="help-default">[default: localtunnel.dev]</span>')
-        addLine('  <span class="help-flag">--secure</span> <span class="help-desc">Use secure WebSocket (wss://)</span>')
-        addLine('  <span class="help-flag">--verbose</span> <span class="help-desc">Enable verbose logging</span>')
-        addLine('  <span class="help-flag">--no-manage-hosts</span> <span class="help-desc">Disable automatic DNS management</span>')
-        addEmpty()
-
-        addLine('<span class="help-title">SERVER OPTIONS</span>')
-        addLine('  <span class="help-flag">-p, --port &lt;port&gt;</span> <span class="help-desc">Port to listen on</span> <span class="help-default">[default: 3000]</span>')
-        addLine('  <span class="help-flag">-h, --host &lt;host&gt;</span> <span class="help-desc">Host to bind to</span> <span class="help-default">[default: 0.0.0.0]</span>')
-        addLine('  <span class="help-flag">--domain &lt;domain&gt;</span> <span class="help-desc">Domain for tunnel URLs</span> <span class="help-default">[default: localhost]</span>')
-        addLine('  <span class="help-flag">--verbose</span> <span class="help-desc">Enable verbose logging</span>')
-        addEmpty()
-
-        addLine('<span class="help-title">DEPLOY OPTIONS</span>')
-        addLine('  <span class="help-flag">--region &lt;region&gt;</span> <span class="help-desc">AWS region</span> <span class="help-default">[default: us-east-1]</span>')
-        addLine('  <span class="help-flag">--domain &lt;domain&gt;</span> <span class="help-desc">Domain for tunnel URLs</span>')
-        addLine('  <span class="help-flag">--instance-type &lt;type&gt;</span> <span class="help-desc">EC2 instance type</span> <span class="help-default">[default: t3.micro]</span>')
-        addLine('  <span class="help-flag">--key-name &lt;name&gt;</span> <span class="help-desc">EC2 key pair name for SSH</span>')
-        addLine('  <span class="help-flag">--enable-ssl</span> <span class="help-desc">Enable SSL via Caddy reverse proxy</span>')
-        addLine('  <span class="help-flag">--porkbun-api-key &lt;key&gt;</span> <span class="help-desc">Porkbun API key</span>')
-        addLine('  <span class="help-flag">--porkbun-secret-key &lt;key&gt;</span> <span class="help-desc">Porkbun secret key</span>')
-        addEmpty()
-
-        addLine('<span class="help-title">EXAMPLES</span>')
-        addLine('  <span class="help-example"><span class="dollar">$</span> localtunnels start --port 8080</span>')
-        addLine('  <span class="help-example"><span class="dollar">$</span> localtunnels start --port 3000 --subdomain myapp</span>')
-        addLine('  <span class="help-example"><span class="dollar">$</span> localtunnels server --port 3000 --domain tunnel.example.com</span>')
-        addLine('  <span class="help-example"><span class="dollar">$</span> localtunnels deploy --domain tunnel.example.com --enable-ssl</span>')
-        addLine('  <span class="help-example"><span class="dollar">$</span> localtunnels status --server tunnel.example.com</span>')
-        addEmpty()
-
-        addLine('<span class="dim">Documentation: <a href="https://localtunnels.sh" target="_blank">https://localtunnels.sh</a></span>')
-        addLine('<span class="dim">GitHub:        <a href="https://github.com/stacksjs/localtunnels" target="_blank">https://github.com/stacksjs/localtunnels</a></span>')
-      },
-
-      start() {
-        addLine('<span class="info">Connecting to tunnel server...</span>')
-        setTimeout(() => {
-          addLine('<span class="success">  Connected!</span>')
-          addEmpty()
-          addLine('<div class="connection-demo"><span class="status-dot"></span><span class="bright">Tunnel active</span></div>')
-          addLine('  <span class="dim">Public URL:</span>  <span class="success">https://swift-fox.localtunnel.dev</span>')
-          addLine('  <span class="dim">Forwarding:</span>  <span class="bright">localhost:3000</span> <span class="dim">&rarr;</span> <span class="success">swift-fox.localtunnel.dev</span>')
-          addLine('  <span class="dim">Subdomain:</span>  <span class="bright">swift-fox</span>')
-          addLine('  <span class="dim">Protocol:</span>   <span class="bright">wss://</span>')
-          addEmpty()
-          addLine('<span class="dim">Press Ctrl+C to disconnect</span>')
-          scrollToBottom()
-        }, 1200)
-      },
-
-      demo() {
-        addLine('<span class="info">Running demo...</span>')
-        addEmpty()
-
-        const steps = [
-          { delay: 400, html: '<span class="dim">1.</span> <span class="bright">Starting local dev server on port 3000...</span>' },
-          { delay: 800, html: '<span class="success">   Server running at http://localhost:3000</span>' },
-          { delay: 1200, html: '' },
-          { delay: 1400, html: '<span class="dim">2.</span> <span class="bright">Connecting to localtunnel.dev...</span>' },
-          { delay: 2200, html: '<span class="success">   Tunnel established!</span>' },
-          { delay: 2400, html: '' },
-          { delay: 2600, html: '<div class="connection-demo"><span class="status-dot"></span><span class="bright">Tunnel active</span></div>' },
-          { delay: 2800, html: '  <span class="dim">Public URL:</span>  <a href="#" class="success">https://bold-comet.localtunnel.dev</a>' },
-          { delay: 3000, html: '  <span class="dim">Forwarding:</span>  localhost:3000 <span class="dim">&rarr;</span> bold-comet.localtunnel.dev' },
-          { delay: 3200, html: '' },
-          { delay: 3400, html: '<span class="dim">3.</span> <span class="bright">Incoming requests:</span>' },
-          { delay: 3800, html: '  <span class="success">GET</span>  <span class="bright">/</span>                 <span class="dim">200</span> <span class="dim">12ms</span>' },
-          { delay: 4200, html: '  <span class="success">GET</span>  <span class="bright">/api/users</span>       <span class="dim">200</span> <span class="dim">45ms</span>' },
-          { delay: 4600, html: '  <span class="warning">POST</span> <span class="bright">/api/webhook</span>     <span class="dim">201</span> <span class="dim">89ms</span>' },
-          { delay: 5000, html: '  <span class="success">GET</span>  <span class="bright">/assets/style.css</span> <span class="dim">200</span> <span class="dim">3ms</span>' },
-          { delay: 5400, html: '' },
-          { delay: 5600, html: '<span class="dim">Share the URL with anyone to access your local server.</span>' },
-          { delay: 5800, html: '<span class="dim">That\'s it. No accounts, no config files, no complex setup.</span>' },
-        ]
-
-        steps.forEach(step => {
-          setTimeout(() => {
-            if (step.html === '') addEmpty()
-            else addLine(step.html)
-            scrollToBottom()
-          }, step.delay)
-        })
-      },
-
-      version() {
-        addLine(`<span class="bright">localtunnels</span> <span class="success">v0.2.7</span>`)
-        addLine('<span class="dim">Runtime: Bun</span>')
-        addLine('<span class="dim">Platform: ' + navigator.platform + '</span>')
-      },
-
-      info() {
-        addLine('<span class="help-title">LOCALTUNNELS</span>')
-        addLine('<span class="dim">A simple and smart tunneling solution.</span>')
-        addLine('<span class="dim">Expose your localhost to the world.</span>')
-        addEmpty()
-
-        addLine('<span class="help-title">FEATURES</span>')
-        addLine('  <span class="check">\u2713</span> <span class="bright">Zero-config</span> <span class="dim">- works out of the box</span>')
-        addLine('  <span class="check">\u2713</span> <span class="bright">Smart subdomains</span> <span class="dim">- memorable auto-generated names</span>')
-        addLine('  <span class="check">\u2713</span> <span class="bright">Self-hostable</span> <span class="dim">- deploy your own server in one command</span>')
-        addLine('  <span class="check">\u2713</span> <span class="bright">HTTPS support</span> <span class="dim">- automatic SSL via Caddy</span>')
-        addLine('  <span class="check">\u2713</span> <span class="bright">AWS deployment</span> <span class="dim">- one-command EC2 infrastructure</span>')
-        addLine('  <span class="check">\u2713</span> <span class="bright">WebSocket-based</span> <span class="dim">- fast, bidirectional communication</span>')
-        addLine('  <span class="check">\u2713</span> <span class="bright">Auto-reconnect</span> <span class="dim">- exponential backoff with jitter</span>')
-        addLine('  <span class="check">\u2713</span> <span class="bright">Prometheus metrics</span> <span class="dim">- built-in monitoring</span>')
-        addLine('  <span class="check">\u2713</span> <span class="bright">Cross-platform</span> <span class="dim">- Linux, macOS, Windows</span>')
-        addLine('  <span class="check">\u2713</span> <span class="bright">TypeScript API</span> <span class="dim">- full programmatic control</span>')
-        addEmpty()
-
-        addLine('<span class="help-title">QUICK START</span>')
-        addLine('  <span class="help-example"><span class="dollar">$</span> bun i -g localtunnels</span>')
-        addLine('  <span class="help-example"><span class="dollar">$</span> localtunnels start --port 3000</span>')
-        addEmpty()
-
-        addLine('<span class="help-title">PROGRAMMATIC USAGE</span>')
-        addLine('  <span class="dim">import</span> <span class="bright">{ startLocalTunnel }</span> <span class="dim">from</span> <span class="success">\'localtunnels\'</span>')
-        addEmpty()
-        addLine('  <span class="dim">const</span> <span class="bright">client</span> <span class="dim">= await</span> <span class="bright">startLocalTunnel</span><span class="dim">({</span>')
-        addLine('    <span class="cyan">port</span><span class="dim">:</span> <span class="yellow">3000</span><span class="dim">,</span>')
-        addLine('    <span class="cyan">subdomain</span><span class="dim">:</span> <span class="success">\'myapp\'</span><span class="dim">,</span>')
-        addLine('    <span class="cyan">onConnect</span><span class="dim">:</span> <span class="bright">(info)</span> <span class="dim">=></span> <span class="bright">console.log</span><span class="dim">(</span><span class="bright">info.url</span><span class="dim">)</span>')
-        addLine('  <span class="dim">})</span>')
-        addEmpty()
-
-        addLine('<span class="dim">License: MIT &middot; Author: Chris Breuer &lt;chris@stacksjs.com&gt;</span>')
-      },
-
-      server() {
-        addLine('<span class="info">Starting tunnel server...</span>')
-        setTimeout(() => {
-          addLine('<span class="success">  Tunnel server running!</span>')
-          addEmpty()
-          addLine('  <span class="dim">Listening on:</span>  <span class="bright">0.0.0.0:3000</span>')
-          addLine('  <span class="dim">Domain:</span>       <span class="bright">localhost</span>')
-          addLine('  <span class="dim">Health:</span>       <span class="success">http://localhost:3000/health</span>')
-          addLine('  <span class="dim">Metrics:</span>      <span class="success">http://localhost:3000/metrics</span>')
-          addEmpty()
-          addLine('<span class="dim">Waiting for tunnel clients...</span>')
-          scrollToBottom()
-        }, 800)
-      },
-
-      status() {
-        addLine('<span class="info">Checking server status...</span>')
-        setTimeout(() => {
-          addLine('<span class="success">  Server is online</span>')
-          addEmpty()
-          addLine('  <span class="dim">Uptime:</span>          <span class="bright">3d 14h 22m</span>')
-          addLine('  <span class="dim">Active tunnels:</span>  <span class="bright">12</span>')
-          addLine('  <span class="dim">Total served:</span>    <span class="bright">1,847</span>')
-          addLine('  <span class="dim">Bandwidth:</span>       <span class="bright">2.4 GB</span>')
-          addLine('  <span class="dim">Latency:</span>         <span class="bright">14ms</span>')
-          scrollToBottom()
-        }, 600)
-      },
-
-      deploy() {
-        addLine('<span class="info">Deploying to AWS EC2...</span>')
-        const steps = [
-          { delay: 500, html: '  <span class="dim">[1/6]</span> Creating security group...' },
-          { delay: 1200, html: '  <span class="success">\u2713</span> Security group created' },
-          { delay: 1800, html: '  <span class="dim">[2/6]</span> Launching EC2 instance (t3.micro)...' },
-          { delay: 3000, html: '  <span class="success">\u2713</span> Instance launched (i-0a1b2c3d4e5f)' },
-          { delay: 3500, html: '  <span class="dim">[3/6]</span> Allocating Elastic IP...' },
-          { delay: 4200, html: '  <span class="success">\u2713</span> Elastic IP: 52.14.88.201' },
-          { delay: 4600, html: '  <span class="dim">[4/6]</span> Configuring DNS (Route53)...' },
-          { delay: 5400, html: '  <span class="success">\u2713</span> *.tunnel.example.com \u2192 52.14.88.201' },
-          { delay: 5800, html: '  <span class="dim">[5/6]</span> Installing tunnel server...' },
-          { delay: 7000, html: '  <span class="success">\u2713</span> Server installed and running' },
-          { delay: 7400, html: '  <span class="dim">[6/6]</span> Configuring SSL (Caddy + Porkbun)...' },
-          { delay: 8500, html: '  <span class="success">\u2713</span> SSL configured and active' },
-          { delay: 8800, html: '' },
-          { delay: 9000, html: '<span class="success">  Deployment complete!</span>' },
-          { delay: 9200, html: '  <span class="dim">Server URL:</span> <span class="success">https://tunnel.example.com</span>' },
-          { delay: 9400, html: '  <span class="dim">Connect:</span>    <span class="help-example"><span class="dollar">$</span> localtunnels start --server tunnel.example.com</span>' },
-        ]
-
-        steps.forEach(step => {
-          setTimeout(() => {
-            if (step.html === '') addEmpty()
-            else addLine(step.html)
-            scrollToBottom()
-          }, step.delay)
-        })
-      },
-
-      clear() {
-        const header = output.querySelector('.ascii-art')
-        const tagline = output.querySelector('.tagline')
-        const versionInfo = output.querySelector('.version-info')
-
-        output.innerHTML = ''
-        if (header) output.appendChild(header)
-        if (tagline) output.appendChild(tagline)
-        if (versionInfo) output.appendChild(versionInfo)
-        addEmpty()
-      },
-
-      neofetch() {
-        addLine('<span class="success">        .--.</span>          <span class="bright">localtunnels</span> <span class="dim">@</span> <span class="bright">v0.2.7</span>')
-        addLine('<span class="success">       |o_o |</span>         <span class="dim">-----------</span>')
-        addLine('<span class="success">       |:_/ |</span>         <span class="cyan">Runtime:</span>   <span class="bright">Bun</span>')
-        addLine('<span class="success">      //   \\ \\</span>        <span class="cyan">Protocol:</span>  <span class="bright">WebSocket</span>')
-        addLine('<span class="success">     (|     | )</span>       <span class="cyan">License:</span>   <span class="bright">MIT</span>')
-        addLine('<span class="success">    /\'\\_   _/`\\</span>      <span class="cyan">Platform:</span>  <span class="bright">' + navigator.platform + '</span>')
-        addLine('<span class="success">    \\___)=(___/</span>      <span class="cyan">Max Conn:</span>  <span class="bright">10,000</span>')
-        addLine('                       <span class="cyan">Payload:</span>   <span class="bright">64MB</span>')
-      },
+      tunnel: 'lt start --port 3000 --subdomain myapp',
+      vpn: 'lt vpn connect --region us-east-1',
+      desk: 'lt desk:relay --port 4040',
+      deploy: 'lt deploy --domain tunnel.yourdomain.com --region us-east-1',
     }
 
-    // Handle input
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        const cmd = input.value.trim()
-        input.value = ''
-
-        if (cmd) {
-          commandHistory.unshift(cmd)
-          historyIndex = -1
-          addPrompt(cmd)
-
-          const handler = commands[cmd.toLowerCase().split(' ')[0]]
-          if (handler) {
-            handler()
-          } else if (cmd.toLowerCase() === 'ls') {
-            addLine('<span class="bright">bin/</span>  <span class="bright">src/</span>  <span class="bright">test/</span>  <span class="bright">docs/</span>  <span class="dim">package.json</span>  <span class="dim">tunnel.config.ts</span>  <span class="dim">README.md</span>')
-          } else if (cmd.toLowerCase() === 'whoami') {
-            addLine('<span class="bright">tunnel-user</span>')
-          } else if (cmd.toLowerCase() === 'date') {
-            addLine(`<span class="bright">${new Date().toString()}</span>`)
-          } else if (cmd.toLowerCase() === 'exit') {
-            addLine('<span class="dim">Goodbye.</span>')
-            setTimeout(() => {
-              document.body.style.opacity = '0'
-              document.body.style.transition = 'opacity 0.5s'
-            }, 300)
-          } else {
-            addLine(`<span class="error">command not found:</span> <span class="bright">${escapeHtml(cmd)}</span>`)
-            addLine('<span class="dim">Type <span class="bright">help</span> to see available commands</span>')
-          }
-          addEmpty()
-          scrollToBottom()
-        }
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault()
-        if (historyIndex < commandHistory.length - 1) {
-          historyIndex++
-          input.value = commandHistory[historyIndex]
-        }
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault()
-        if (historyIndex > 0) {
-          historyIndex--
-          input.value = commandHistory[historyIndex]
-        } else {
-          historyIndex = -1
-          input.value = ''
-        }
-      } else if (e.key === 'Tab') {
-        e.preventDefault()
-        const partial = input.value.toLowerCase()
-        const cmds = Object.keys(commands)
-        const match = cmds.find(c => c.startsWith(partial))
-        if (match) input.value = match
-      } else if (e.key === 'l' && e.ctrlKey) {
-        e.preventDefault()
-        commands.clear()
+    async function copyInstall() {
+      try {
+        await navigator.clipboard.writeText('bun add -g localtunnels')
       }
-    })
+      catch {}
+      copiedInstall.set(true)
+      setTimeout(() => copiedInstall.set(false), 1800)
+    }
 
-    // Focus input on click anywhere
-    document.addEventListener('click', () => input.focus())
-    document.addEventListener('keydown', (e) => {
-      if (e.target !== input && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        input.focus()
+    async function copyActiveCmd() {
+      const cmd = commands[mode()] || commands.tunnel
+      try {
+        await navigator.clipboard.writeText(cmd)
       }
-    })
-  </script>
-
-  <script data-site="localtunnel-dev">
-  (function(){
-    'use strict';
-    var s='localtunnel-dev',e='https://analytics.stacksjs.com/collect';
-    if(navigator.doNotTrack==='1')return;
-    var sid=sessionStorage.getItem('sa_s')||Math.random().toString(36).slice(2);
-    sessionStorage.setItem('sa_s',sid);
-    navigator.sendBeacon(e,JSON.stringify({
-      s:s,sid:sid,e:'pageview',
-      u:location.href,r:document.referrer,t:document.title,
-      sw:screen.width,sh:screen.height
-    }));
-  })();
+      catch {}
+      copiedCmd.set(true)
+      setTimeout(() => copiedCmd.set(false), 1800)
+    }
   </script>
 </body>
 </html>

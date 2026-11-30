@@ -7,10 +7,15 @@
   "license": "MIT",
   "scripts": {
     "typecheck": "bunx tsc --noEmit --project tsconfig.json",
+    "build:web": "bun run scripts/build-web.ts",
     "build:app": "bun run scripts/build-app.ts",
     "dev": "bun run src/launcher.ts agent"
   },
   "dependencies": {
+    "@stacksjs/desktop": "0.2.973",
+    "@stacksjs/stx": "0.2.973",
+    "craft-native": "0.0.554",
+    "localtunnels": "workspace:*",
     "uqr": "^0.1.2"
   }
 }

@@ -151,6 +151,16 @@ const openSettings = () => {
   navigation.push('settings')
 }
 
+const openDesk = () => {
+  haptics.selection()
+  navigation.push('desk')
+}
+
+const openTunnels = () => {
+  haptics.selection()
+  navigation.push('tunnels')
+}
+
 const toggle = () => {
   if (busy() || !deployed() || unpaired()) return
   haptics.impact('medium')
@@ -386,6 +396,26 @@ const toggle = () => {
       <a class="flex-row items-center gap-3 px-4 py-3" @click="openSettings">
         <icon class="i-lucide-settings shrink-0 text-base text-gray-400"></icon>
         <text class="flex-1 text-base text-gray-900 dark:text-gray-100">Settings</text>
+        <icon class="i-lucide-chevron-right shrink-0 text-base text-gray-400"></icon>
+      </a>
+    </view>
+
+    <text class="px-1 pb-2 pt-5 text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Tools</text>
+    <view class="overflow-hidden rounded-2xl bg-white dark:bg-gray-900">
+      <a class="flex-row items-center gap-3 px-4 py-3" @click="openDesk">
+        <icon class="i-lucide-globe shrink-0 text-base text-blue-600" symbol="desktopcomputer"></icon>
+        <view class="flex-1">
+          <text class="text-base text-gray-900 dark:text-gray-100">Remote Desk</text>
+          <text class="pt-0.5 text-xs text-gray-500 dark:text-gray-400">Connect by 9-digit Desk ID</text>
+        </view>
+        <icon class="i-lucide-chevron-right shrink-0 text-base text-gray-400"></icon>
+      </a>
+      <a class="flex-row items-center gap-3 border-t border-gray-200 px-4 py-3 dark:border-gray-800" @click="openTunnels">
+        <icon class="i-lucide-link shrink-0 text-base text-green-600" symbol="link"></icon>
+        <view class="flex-1">
+          <text class="text-base text-gray-900 dark:text-gray-100">Local Tunnels</text>
+          <text class="pt-0.5 text-xs text-gray-500 dark:text-gray-400">Inspect HTTP traffic &amp; replay requests</text>
+        </view>
         <icon class="i-lucide-chevron-right shrink-0 text-base text-gray-400"></icon>
       </a>
     </view>

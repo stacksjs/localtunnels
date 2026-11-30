@@ -43,6 +43,10 @@
     "./vpn": {
       "types": "./dist/src/vpn/index.d.ts",
       "import": "./dist/src/vpn/index.js"
+    },
+    "./desk": {
+      "types": "./dist/src/desk/index.d.ts",
+      "import": "./dist/src/desk/index.js"
     }
   },
   "module": "./dist/src/index.js",
@@ -63,6 +67,7 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@stacksjs/stx": "0.2.973",
     "bunfig": "^0.15.6"
   },
   "devDependencies": {

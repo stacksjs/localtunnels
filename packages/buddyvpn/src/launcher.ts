@@ -251,9 +251,9 @@ const windowProcess = spawnCraft([
   ...frameAutosave,
   ...appName,
   '--width',
-  '380',
+  '1080',
   '--height',
-  '620',
+  '720',
 ])
 
 /**
@@ -304,9 +304,9 @@ const trayProcess = runtimeSupports('--tray-popover')
        * the resize.
        */
       '--width',
-      '300',
-      '--height',
       '320',
+      '--height',
+      '380',
     ])
   : null
 

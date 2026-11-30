@@ -150,6 +150,9 @@ console.log(`[buddyvpn] craft runtime: ${path.relative(ROOT, craft)} (SDK ${link
 fs.copyFileSync(craft, path.join(macosDir, 'craft-runtime'))
 fs.chmodSync(path.join(macosDir, 'craft-runtime'), 0o755)
 
+// Compile the STX desktop UI into web/index.html before bundling Resources/web/.
+run('bun', ['run', path.join(PACKAGE_DIR, 'scripts/build-web.ts')])
+
 fs.cpSync(path.join(PACKAGE_DIR, 'web'), path.join(resourcesDir, 'web'), { recursive: true })
 
 // ── 4. The icon ─────────────────────────────────────────────────

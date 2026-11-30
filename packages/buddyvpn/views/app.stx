@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ appName || 'BuddyVPN' }}</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --app-bg: #f5f5f7;
+      --sidebar-bg: rgba(242, 242, 247, 0.82);
+      --surface: #ffffff;
+      --surface-soft: #f0f0f4;
+      --surface-inset: #e8e8ee;
+      --line: rgba(60, 60, 67, 0.14);
+      --line-soft: rgba(60, 60, 67, 0.08);
+      --ink: #1d1d1f;
+      --secondary: #6e6e73;
+      --tertiary: #8e8e93;
+      --hover: rgba(0, 0, 0, 0.045);
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --green: #248a3d;
+      --green-soft: rgba(36, 138, 61, 0.13);
+      --orange: #c45d00;
+      --orange-soft: rgba(196, 93, 0, 0.13);
+      --red: #d70015;
+      --red-soft: rgba(215, 0, 21, 0.13);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --app-bg: #161618;
+        --sidebar-bg: rgba(28, 28, 30, 0.78);
+        --surface: #222225;
+        --surface-soft: #2c2c30;
+        --surface-inset: #1b1b1e;
+        --line: rgba(255, 255, 255, 0.11);
+        --line-soft: rgba(255, 255, 255, 0.06);
+        --ink: #f5f5f7;
+        --secondary: #a1a1a6;
+        --tertiary: #6e6e73;
+        --hover: rgba(255, 255, 255, 0.06);
+        --accent: #0a84ff;
+        --accent-soft: rgba(10, 132, 255, 0.18);
+        --green: #30d158;
+        --green-soft: rgba(48, 209, 88, 0.16);
+        --orange: #ff9f0a;
+        --orange-soft: rgba(255, 159, 10, 0.16);
+        --red: #ff453a;
+        --red-soft: rgba(255, 69, 58, 0.16);
+        --purple: #a78bfa;
+        --purple-soft: rgba(167, 139, 250, 0.16);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--app-bg);
+      color: var(--ink);
+      font-family: -apple-system, 'SF Pro Text', BlinkMacSystemFont, system-ui, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :root[data-craft-native-sidebar] body {
+      background: transparent;
+    }
+
+    .mono {
+      font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--app-bg);
+    }
+
+    :root[data-craft-native-sidebar] .app-shell {
+      background: transparent;
+    }
+
+    .sidebar {
+      width: 244px;
+      flex: none;
+      display: flex;
+      flex-direction: column;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--line);
+      user-select: none;
+    }
+
+    .drag-strip {
+      --band: calc(
+        2 * var(--craft-window-buttons-y, var(--craft-window-controls-inset-y, 0px))
+        + var(--craft-window-buttons-height, var(--craft-window-controls-height, 0px))
+      );
+      height: max(46px, var(--band));
+      flex: none;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+    }
+
+    .content-pane {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--app-bg);
+      overflow: hidden;
+    }
+
+    .topbar {
+      --band: calc(
+        2 * var(--craft-window-buttons-y, var(--craft-window-controls-inset-y, 0px))
+        + var(--craft-window-buttons-height, var(--craft-window-controls-height, 0px))
+      );
+      height: max(46px, var(--band));
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--line-soft);
+      background: var(--surface);
+      user-select: none;
+    }
+
+    .scroll-area {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 20px 24px 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 11px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--secondary);
+      font: inherit;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .nav-btn:hover { background: var(--hover); color: var(--ink); }
+    .nav-btn.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: transparent;
+      color: var(--red);
+    }
+    .btn-danger:hover:not(:disabled) { filter: brightness(0.96); background: var(--red-soft); }
+    .btn-success {
+      background: var(--green);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .btn-success:hover:not(:disabled) { filter: brightness(1.06); background: var(--green); }
+
+    .input {
+      width: 100%;
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--surface-inset);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent); background: var(--surface); }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-orange { background: var(--orange-soft); color: var(--orange); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+    .pill-blue { background: var(--accent-soft); color: var(--accent); }
+    .pill-neutral { background: var(--surface-soft); color: var(--secondary); }
+
+    .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+    .dot-green { background: var(--green); }
+    .dot-orange { background: var(--orange); }
+    .dot-red { background: var(--red); }
+    .dot-gray { background: var(--tertiary); }
+
+    /* Tactile VPN Power Ring */
+    .power-btn {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 148px;
+      height: 148px;
+      border-radius: 50%;
+      border: 1.5px solid var(--line);
+      background: var(--surface-inset);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.12s ease;
+    }
+    .power-btn:hover:not(:disabled) { background: var(--surface-soft); border-color: var(--secondary); }
+    .power-btn:active:not(:disabled) { transform: scale(0.97); }
+    .power-btn:disabled { opacity: 0.45; cursor: default; }
+    .power-btn.state-on {
+      background: var(--red-soft);
+      border-color: var(--red);
+      color: var(--red);
+      box-shadow: 0 0 0 10px rgba(215, 0, 21, 0.08);
+    }
+    .power-btn.state-busy {
+      background: var(--orange-soft);
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+    .power-ring {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      background: conic-gradient(from 0deg, transparent 0deg, currentColor 300deg, transparent 330deg);
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+    }
+    .power-btn.state-busy .power-ring {
+      opacity: 1;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toggle {
+      flex: none;
+      appearance: none;
+      -webkit-appearance: none;
+      width: 38px;
+      height: 22px;
+      border-radius: 11px;
+      background: var(--surface-inset);
+      border: 1px solid var(--line);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .toggle:checked { background: var(--green); border-color: transparent; }
+    .toggle:checked::after { transform: translateX(16px); }
+    .toggle:disabled { opacity: 0.45; cursor: default; }
+
+    .qr-box {
+      display: inline-block;
+      padding: 10px;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid var(--line-soft);
+    }
+    .qr-box svg { display: block; width: 168px; height: 168px; }
+
+    .desk-stage {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      background: #0d0d10;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+    }
+    .desk-stage img {
+      display: block;
+      max-width: 100%;
+      max-height: 520px;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .desk-stage.fit-actual { overflow: auto; align-items: flex-start; justify-content: flex-start; }
+    .desk-stage.fit-actual img { max-width: none; max-height: none; }
+
+    .method-badge { font-size: 11px; font-weight: 700; font-family: ui-monospace, Menlo, monospace; }
+    .m-get { color: var(--green); }
+    .m-post { color: var(--accent); }
+    .m-put, .m-patch { color: var(--orange); }
+    .m-delete { color: var(--red); }
+
+    /* Compact menu bar popover */
+    .compact-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      padding: 14px 16px;
+      background: var(--app-bg);
+      overflow-y: auto;
+    }
+    .power-btn.compact-power { width: 92px; height: 92px; }
+  </style>
+</head>
+<body>
+  <script client>
+    const compact = state(typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('compact'))
+    const activeTab = state('desk')
+    const toast = state('')
+    let toastTimer = null
+
+    function notifyToast(msg) {
+      toast.set(msg)
+      if (toastTimer) clearTimeout(toastTimer)
+      toastTimer = setTimeout(() => toast.set(''), 2600)
+    }
+
+    async function post(url, payload) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload || {}),
+        })
+        const data = await res.json().catch(() => null)
+        return data || { success: false, error: 'The agent gave no answer' }
+      }
+      catch (err) {
+        return { success: false, error: err?.message || 'Network error' }
+      }
+    }
+
+    async function copyText(text, label) {
+      if (!text) return
+      try {
+        if (window.craft?.clipboard?.writeText)
+          await window.craft.clipboard.writeText(text)
+        else if (navigator.clipboard?.writeText)
+          await navigator.clipboard.writeText(text)
+        notifyToast(label ? `Copied ${label}` : 'Copied to clipboard')
+      }
+      catch {
+        notifyToast('Could not copy to clipboard')
+      }
+    }
+
+    // ── VPN State ───────────────────────────────────────────────────────
+    const vpnStatus = state(null)
+    const vpnPhase = state('')
+    const vpnError = state('')
+    const vpnRegion = state(null)
+    const vpnConnectedSince = state(null)
+    const vpnClockTick = state(0)
+    const vpnEgress = state(null)
+    const vpnConfig = state(null)
+    const pairingState = state(null)
+    const pairingOpen = state(false)
+    let autoConnectDone = false
+
+    const vpnRegions = derived(() => (vpnStatus()?.regions) || [])
+    const vpnConnected = derived(() => Boolean(vpnStatus()?.managedPid))
+    const vpnCoordinator = derived(() => (vpnStatus()?.coordinator) || { reachable: true, message: null, detail: null })
+    const vpnForgotten = derived(() => vpnConnected() && vpnCoordinator().reachable === false)
+    const vpnCoreReady = derived(() => Boolean(vpnStatus()?.core?.available && vpnStatus()?.core?.healthy))
+    const vpnCurrentRegion = derived(() => vpnRegions().find(r => r.id === vpnRegion()) || vpnRegions()[0] || null)
+
+    const vpnBlocker = derived(() => {
+      const s = vpnStatus()
+      if (!s) return { short: 'Checking…', detail: 'Reading this Mac’s VPN state…' }
+      if (!s.supported) return { short: 'Not supported here', detail: 'Full-tunnel WireGuard requires macOS.' }
+      if (!vpnCoreReady()) return { short: 'VPN core needs attention', detail: s.core?.detail || 'The native libltvpn core is not healthy.' }
+      const here = vpnCurrentRegion()
+      if (!here) return { short: 'No locations', detail: 'No locations are configured.' }
+      if (!here.configured) return { short: `No server in ${here.country} yet`, detail: `Deploy one: bun run deploy:vpn --region ${here.id}` }
+      return null
+    })
+
+    const vpnStatusLabel = derived(() => {
+      if (vpnError()) return 'Something went wrong'
+      if (vpnPhase() === 'connecting') return 'Connecting…'
+      if (vpnPhase() === 'disconnecting') return 'Disconnecting…'
+      if (vpnConnected()) return 'Connected'
+      if (!vpnStatus()) return 'Checking…'
+      return 'Not connected'
+    })
+
+    const vpnClockText = derived(() => {
+      void vpnClockTick()
+      if (!vpnConnected() || vpnConnectedSince() === null) return ''
+      const total = Math.max(0, Math.floor((Date.now() - vpnConnectedSince()) / 1000))
+      const pad = n => String(n).padStart(2, '0')
+      return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`
+    })
+
+    const vpnCaption = derived(() => {
+      if (vpnError()) return vpnError()
+      if (vpnPhase()) return vpnStatus()?.needsPassword === false ? 'Starting the tunnel…' : 'Waiting for authorization…'
+      const here = vpnCurrentRegion()
+      if (vpnConnected()) return here ? `Your traffic leaves from ${here.city}` : 'Encrypted full tunnel active'
+      const blk = vpnBlocker()
+      if (blk) return blk.short
+      return here ? `Click to connect to ${here.country}` : ''
+    })
+
+    function publishTrayStatus() {
+      if (typeof window === 'undefined') return
+      window.dispatchEvent(new CustomEvent('buddyvpn:status', {
+        detail: {
+          connected: vpnConnected(),
+          phase: vpnPhase(),
+          forgotten: vpnForgotten(),
+          regionId: vpnRegion(),
+          regions: vpnRegions().map(r => ({ id: r.id, country: r.country, configured: r.configured })),
+        },
+      }))
+    }
+
+    async function refreshEgress() {
+      const data = await post('/api/location')
+      vpnEgress.set(data?.success ? (data.location || null) : null)
+    }
+
+    async function loadSettings() {
+      const data = await post('/api/settings')
+      if (data?.success) vpnConfig.set(data)
+    }
+
+    async function refreshVpn(force) {
+      const data = await post('/api/status', { refresh: force === true })
+      if (!data?.success) {
+        vpnError.set(data?.error || 'Could not read VPN status')
+        publishTrayStatus()
+        return
+      }
+      vpnError.set('')
+      const wasConnected = vpnConnected()
+      vpnStatus.set(data)
+
+      if (vpnRegion() === null) {
+        let saved = null
+        try { saved = localStorage.getItem('buddyvpn.region') } catch {}
+        vpnRegion.set(saved || vpnConfig()?.settings?.defaultRegion || data.defaultRegion || data.regions?.[0]?.id || null)
+      }
+
+      if (data.managedPid) {
+        const age = typeof data.uptimeSeconds === 'number' ? data.uptimeSeconds : 0
+        if (!wasConnected || vpnConnectedSince() === null)
+          vpnConnectedSince.set(Date.now() - age * 1000)
+      }
+      else {
+        vpnConnectedSince.set(null)
+      }
+
+      publishTrayStatus()
+      if (wasConnected !== Boolean(data.managedPid))
+        void refreshEgress()
+
+      if (!autoConnectDone && vpnConfig()?.settings?.autoConnect) {
+        autoConnectDone = true
+        const here = vpnCurrentRegion()
+        if (!vpnConnected() && !vpnPhase() && vpnCoreReady() && here?.configured)
+          void toggleVpn()
+      }
+    }
+
+    async function toggleVpn() {
+      if (vpnPhase()) return
+      if (!vpnConnected() && vpnBlocker()) return
+      const goingUp = !vpnConnected()
+      vpnPhase.set(goingUp ? 'connecting' : 'disconnecting')
+      vpnError.set('')
+      publishTrayStatus()
+      const res = await post(goingUp ? '/api/connect' : '/api/disconnect', goingUp ? { region: vpnRegion() } : {})
+      vpnPhase.set('')
+      if (!res.success && res.error !== 'Cancelled')
+        vpnError.set(res.error || 'Could not change the connection')
+      await refreshVpn(false)
+    }
+
+    function chooseVpnRegion(id) {
+      if (vpnConnected() || vpnPhase()) return
+      vpnRegion.set(id)
+      try { localStorage.setItem('buddyvpn.region', id) } catch {}
+      publishTrayStatus()
+    }
+
+    async function saveVpnSetting(patch) {
+      const data = await post('/api/settings/update', patch)
+      if (data?.success) vpnConfig.set(data)
+      await refreshEgress()
+    }
+
+    async function togglePairingQr() {
+      if (pairingOpen()) {
+        pairingOpen.set(false)
+        pairingState.set(null)
+        return
+      }
+      const here = vpnCurrentRegion()
+      if (!here) return
+      const data = await post('/api/pairing', { region: here.id })
+      pairingState.set(data)
+      pairingOpen.set(true)
+    }
+
+    async function removeHelper() {
+      const data = await post('/api/helper/uninstall')
+      if (data?.success) vpnConfig.set(data)
+      notifyToast('Privileged helper removed')
+    }
+
+    // ── Local Tunnels (ngrok-style) State ───────────────────────────────
+    const tunnels = state([])
+    const selectedTunnelId = state('')
+    const tunnelRequests = state([])
+    const tunnelFilter = state('')
+    const tunnelQrId = state('')
+    const tunnelBusy = state(false)
+    const tunnelError = state('')
+    const newTunnelPort = state('3000')
+    const newTunnelHost = state('localhost')
+    const newTunnelSubdomain = state('')
+    const newTunnelServer = state('api.localtunnel.dev')
+
+    const selectedTunnel = derived(() => tunnels().find(t => t.id === selectedTunnelId()) || tunnels()[0] || null)
+    const filteredTunnelRequests = derived(() => {
+      const q = tunnelFilter().trim().toLowerCase()
+      if (!q) return tunnelRequests()
+      return tunnelRequests().filter(r =>
+        r.path.toLowerCase().includes(q)
+        || r.method.toLowerCase().includes(q)
+        || String(r.status).includes(q),
+      )
+    })
+
+    async function refreshTunnels() {
+      const data = await post('/api/tunnels')
+      if (!data?.success) return
+      tunnels.set(data.tunnels || [])
+      const current = selectedTunnel()
+      if (current) {
+        if (!selectedTunnelId()) selectedTunnelId.set(current.id)
+        const reqRes = await post('/api/tunnels/requests', { id: current.id })
+        if (reqRes?.success) tunnelRequests.set(reqRes.requests || [])
+      }
+      else {
+        tunnelRequests.set([])
+      }
+    }
+
+    async function startNewTunnel() {
+      if (tunnelBusy()) return
+      tunnelBusy.set(true)
+      tunnelError.set('')
+      const res = await post('/api/tunnels/start', {
+        localPort: Number.parseInt(newTunnelPort(), 10) || 3000,
+        localHost: newTunnelHost(),
+        subdomain: newTunnelSubdomain(),
+        server: newTunnelServer(),
+      })
+      tunnelBusy.set(false)
+      if (!res.success) {
+        tunnelError.set(res.error || 'Could not start tunnel')
+        return
+      }
+      tunnels.set(res.tunnels || [])
+      if (res.tunnel?.id) selectedTunnelId.set(res.tunnel.id)
+      newTunnelSubdomain.set('')
+      notifyToast(`Tunnel active: ${res.tunnel?.url}`)
+    }
+
+    async function stopTunnel(id) {
+      const res = await post('/api/tunnels/stop', { id })
+      if (res?.tunnels) tunnels.set(res.tunnels)
+      if (selectedTunnelId() === id) selectedTunnelId.set('')
+      if (tunnelQrId() === id) tunnelQrId.set('')
+      notifyToast('Tunnel stopped')
+    }
+
+    async function selectTunnel(id) {
+      selectedTunnelId.set(id)
+      const res = await post('/api/tunnels/requests', { id })
+      if (res?.success) tunnelRequests.set(res.requests || [])
+    }
+
+    async function clearTunnelLogs() {
+      const cur = selectedTunnel()
+      if (!cur) return
+      await post('/api/tunnels/requests/clear', { id: cur.id })
+      tunnelRequests.set([])
+    }
+
+    async function replayTunnelReq(requestId) {
+      const cur = selectedTunnel()
+      if (!cur) return
+      const res = await post('/api/tunnels/replay', { id: cur.id, requestId })
+      if (res?.success) {
+        tunnelRequests.set(res.requests || [])
+        notifyToast(`Replayed → HTTP ${res.status}`)
+      }
+      else {
+        notifyToast(res?.error || 'Replay failed')
+      }
+    }
+
+    // ── Remote Desk (AnyDesk-style) State ───────────────────────────────
+    const desk = state(null)
+    const deskFrame = state(null)
+    const deskTargetId = state('')
+    const deskTargetPin = state('')
+    const deskViewOnly = state(false)
+    const deskBusy = state(false)
+    const deskError = state('')
+    const deskFitActual = state(false)
+    const deskSearch = state('')
+    const addDeskOpen = state(false)
+    const newDeskId = state('')
+    const newDeskAlias = state('')
+    const newDeskOs = state('macOS')
+    const newDeskNotes = state('')
+    const pinInput = state('')
+    const aliasInput = state('')
+    const relayInput = state('')
+
+    const deskSession = derived(() => desk()?.session || { state: 'idle', permissions: { control: true, clipboard: true, fileTransfer: true } })
+    const deskInSession = derived(() => deskSession().state !== 'idle')
+    const filteredAddressBook = derived(() => {
+      const list = desk()?.addressBook || []
+      const q = deskSearch().trim().toLowerCase()
+      const matched = q
+        ? list.filter(item =>
+            item.alias.toLowerCase().includes(q)
+            || item.id.includes(q.replace(/\s+/g, ''))
+            || (item.notes || '').toLowerCase().includes(q),
+          )
+        : list
+      return [...matched].sort((a, b) => Number(Boolean(b.favorite)) - Number(Boolean(a.favorite)))
+    })
+
+    function formatId(raw) {
+      const digits = String(raw || '').replace(/\D+/g, '')
+      if (digits.length !== 9) return raw || '--- --- ---'
+      return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6, 9)}`
+    }
+
+    async function refreshDesk() {
+      const res = await post('/api/desk/status')
+      if (!res?.success || !res.desk) return
+      desk.set(res.desk)
+      if (!aliasInput() && res.desk.alias) aliasInput.set(res.desk.alias)
+      if (relayInput() === '' && res.desk.relayUrl) relayInput.set(res.desk.relayUrl)
+    }
+
+    async function pollDeskFrame() {
+      if (deskSession().direction !== 'outgoing') return
+      if (deskSession().state !== 'connected' && deskSession().state !== 'view-only') return
+      const res = await post('/api/desk/frame')
+      if (res?.success) {
+        if (res.frame) deskFrame.set(res.frame)
+        if (res.session && desk()) desk.set({ ...desk(), session: res.session })
+      }
+    }
+
+    async function toggleDeskHosting() {
+      if (deskBusy()) return
+      deskBusy.set(true)
+      deskError.set('')
+      const res = await post(desk()?.hosting ? '/api/desk/host/stop' : '/api/desk/host/start')
+      deskBusy.set(false)
+      if (res?.desk) desk.set(res.desk)
+      if (!res?.success && res?.error) deskError.set(res.error)
+      else notifyToast(res?.desk?.hosting ? 'This desk is ready for incoming connections' : 'Stopped sharing this desk')
+    }
+
+    async function connectRemoteDesk(overrideId, overrideViewOnly) {
+      const target = overrideId || deskTargetId()
+      if (!target || deskBusy()) return
+      deskBusy.set(true)
+      deskError.set('')
+      const res = await post('/api/desk/connect', {
+        targetDeskId: target,
+        pin: deskTargetPin() || undefined,
+        viewOnly: overrideViewOnly !== undefined ? overrideViewOnly : deskViewOnly(),
+      })
+      deskBusy.set(false)
+      if (res?.desk) desk.set(res.desk)
+      if (!res?.success) deskError.set(res?.error || 'Could not connect to remote desk')
+    }
+
+    async function disconnectRemoteDesk() {
+      const res = await post('/api/desk/disconnect')
+      deskFrame.set(null)
+      if (res?.desk) desk.set(res.desk)
+    }
+
+    async function respondIncoming(accept, viewOnly) {
+      const req = desk()?.incomingRequest
+      if (!req) return
+      const res = await post('/api/desk/incoming/respond', {
+        requestId: req.requestId,
+        accept,
+        viewOnly: viewOnly === true,
+      })
+      if (res?.desk) desk.set(res.desk)
+    }
+
+    async function saveDeskConfig(patch) {
+      const res = await post('/api/desk/config', patch)
+      if (res?.desk) desk.set(res.desk)
+      notifyToast('Desk settings saved')
+    }
+
+    async function saveUnattendedPin() {
+      const res = await post('/api/desk/pin', { pin: pinInput() })
+      if (res?.desk) desk.set(res.desk)
+      pinInput.set('')
+      notifyToast(res?.desk?.hasUnattendedPin ? 'Unattended PIN updated' : 'Unattended PIN cleared')
+    }
+
+    async function changeDeskQuality(q) {
+      const res = await post('/api/desk/quality', { quality: q })
+      if (res?.desk) desk.set(res.desk)
+    }
+
+    async function syncDeskClipboard() {
+      const res = await post('/api/desk/clipboard', {})
+      notifyToast(res?.success ? 'Clipboard pushed to remote desk' : 'Clipboard is empty')
+    }
+
+    function sendStagePointer(kind, event) {
+      if (deskSession().state !== 'connected' || !deskSession().permissions?.control) return
+      const el = event.currentTarget
+      const rect = el.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
+      const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+      const button = event.button === 2 ? 'right' : event.button === 1 ? 'middle' : 'left'
+      void post('/api/desk/input', { event: { kind, x, y, button } })
+    }
+
+    function sendStageWheel(event) {
+      if (deskSession().state !== 'connected' || !deskSession().permissions?.control) return
+      const el = event.currentTarget
+      const rect = el.getBoundingClientRect()
+      const x = rect.width ? (event.clientX - rect.left) / rect.width : 0.5
+      const y = rect.height ? (event.clientY - rect.top) / rect.height : 0.5
+      void post('/api/desk/input', { event: { kind: 'scroll', x, y, dx: event.deltaX, dy: event.deltaY } })
+    }
+
+    function sendStageKey(event) {
+      if (deskSession().state !== 'connected' || !deskSession().permissions?.control) return
+      event.preventDefault()
+      void post('/api/desk/input', {
+        event: {
+          kind: 'key',
+          key: event.key,
+          code: event.code,
+          action: 'press',
+          modifiers: {
+            shift: event.shiftKey,
+            ctrl: event.ctrlKey,
+            alt: event.altKey,
+            meta: event.metaKey,
+          },
+        },
+      })
+    }
+
+    async function handleFileUpload(event) {
+      const file = event.target?.files?.[0]
+      if (!file) return
+      const reader = new FileReader()
+      reader.onload = async () => {
+        const result = String(reader.result || '')
+        const base64 = result.includes(',') ? result.split(',')[1] : result
+        const res = await post('/api/desk/file', { filename: file.name, base64 })
+        if (res?.desk) desk.set(res.desk)
+        notifyToast(res?.success ? `Sent ${file.name}` : (res?.error || 'Transfer failed'))
+      }
+      reader.readAsDataURL(file)
+      event.target.value = ''
+    }
+
+    async function saveAddressBookEntry() {
+      const res = await post('/api/desk/address/upsert', {
+        id: newDeskId(),
+        alias: newDeskAlias(),
+        os: newDeskOs(),
+        notes: newDeskNotes(),
+      })
+      if (!res?.success) {
+        deskError.set(res?.error || 'Could not save desk')
+        return
+      }
+      if (desk()) desk.set({ ...desk(), addressBook: res.addressBook })
+      newDeskId.set('')
+      newDeskAlias.set('')
+      newDeskNotes.set('')
+      addDeskOpen.set(false)
+      notifyToast('Saved to Address Book')
+    }
+
+    async function toggleFavoriteDesk(entry) {
+      const res = await post('/api/desk/address/upsert', { ...entry, favorite: !entry.favorite })
+      if (res?.success && desk()) desk.set({ ...desk(), addressBook: res.addressBook })
+    }
+
+    async function removeAddressBookEntry(id) {
+      const res = await post('/api/desk/address/remove', { id })
+      if (res?.success && desk()) desk.set({ ...desk(), addressBook: res.addressBook })
+    }
+
+    async function openMacPermission(kind) {
+      await post('/api/desk/permissions/open', { kind })
+    }
+
+    function startWindowDrag(event) {
+      if (event.button !== 0) return
+      const target = event.target
+      if (target instanceof Element && target.closest('button, a, input, select, textarea')) return
+      if (window.craft?.window?.startDrag) window.craft.window.startDrag()
+    }
+
+    onMount(() => {
+      void loadSettings().then(() => refreshVpn(false)).then(() => refreshEgress())
+      void refreshTunnels()
+      void refreshDesk()
+
+      const clockInterval = setInterval(() => {
+        if (vpnConnected()) vpnClockTick.set(vpnClockTick() + 1)
+      }, 1000)
+      const pollInterval = setInterval(() => {
+        if (!vpnPhase()) void refreshVpn(false)
+        void refreshTunnels()
+        void refreshDesk()
+      }, 3000)
+      const frameInterval = setInterval(() => {
+        void pollDeskFrame()
+      }, 280)
+
+      const onTrayAction = (ev) => {
+        const action = ev.detail?.action || ''
+        if (action === 'toggle') void toggleVpn()
+        else if (action.startsWith('region:')) chooseVpnRegion(action.slice(7))
+      }
+      const onKey = (ev) => {
+        if ((ev.metaKey || ev.ctrlKey) && ev.key === ',') {
+          ev.preventDefault()
+          activeTab.set(activeTab() === 'settings' ? 'desk' : 'settings')
+        }
+      }
+      window.addEventListener('buddyvpn:tray', onTrayAction)
+      window.addEventListener('keydown', onKey)
+
+      return () => {
+        clearInterval(clockInterval)
+        clearInterval(pollInterval)
+        clearInterval(frameInterval)
+        window.removeEventListener('buddyvpn:tray', onTrayAction)
+        window.removeEventListener('keydown', onKey)
+      }
+    })
+  </script>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- COMPACT MENU BAR POPOVER (?compact=1)                           -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div :if="compact()" class="compact-shell">
+    <div class="flex items-center justify-between pb-2">
+      <div class="flex items-center gap-2">
+        <span class="dot" :class="vpnConnected() ? (vpnForgotten() ? 'dot-orange' : 'dot-green') : (vpnPhase() ? 'dot-orange' : 'dot-gray')"></span>
+        <span class="font-semibold text-[13px]">BuddyVPN</span>
+      </div>
+      <span class="badge-pill pill-neutral mono" :if="desk()?.formattedDeskId" @click="copyText(desk()?.deskId, 'Desk ID')" style="cursor:pointer;" title="Copy Desk ID">{{ desk()?.formattedDeskId }}</span>
+    </div>
+
+    <div class="text-center pt-1 pb-2">
+      <div class="text-[17px] font-semibold" :style="{ color: vpnError() ? 'var(--red)' : (vpnPhase() || vpnForgotten()) ? 'var(--orange)' : vpnConnected() ? 'var(--green)' : 'var(--ink)' }">{{ vpnStatusLabel() }}</div>
+      <div class="mono text-[12px] h-[16px]" style="color: var(--secondary);">{{ vpnClockText() }}</div>
+    </div>
+
+    <div class="flex flex-col items-center justify-center py-3 gap-2">
+      <button
+        type="button"
+        class="power-btn compact-power"
+        :class="vpnPhase() ? 'state-busy' : (vpnConnected() ? 'state-on' : '')"
+        :disabled="Boolean(vpnPhase()) || (Boolean(vpnBlocker()) && !vpnConnected())"
+        :aria-label="vpnConnected() ? 'Disconnect' : 'Connect'"
+        @click="toggleVpn"
+      >
+        <span class="power-ring"></span>
+        <svg :if="!vpnConnected()" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 3v9"></path>
+          <path d="M6.3 6.3a8.5 8.5 0 1 0 11.4 0"></path>
+        </svg>
+        <svg :if="vpnConnected()" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6.5" y="6.5" width="11" height="11" rx="2.5"></rect>
+        </svg>
+      </button>
+      <div class="text-[11px] text-center" style="color: var(--tertiary);">{{ vpnCaption() }}</div>
+    </div>
+
+    <div class="card p-2.5 mt-auto flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px]" style="color: var(--tertiary);">Exit Location</span>
+        <select
+          class="input mono text-[11px]"
+          style="width:auto; padding:3px 8px;"
+          :disabled="vpnConnected() || Boolean(vpnPhase())"
+          :value="vpnRegion() || ''"
+          @change="chooseVpnRegion($event.target.value)"
+        >
+          <option :for="r in vpnRegions()" :value="r.id">{{ r.country }} ({{ r.badge }})</option>
+        </select>
+      </div>
+      <div class="flex items-center justify-between text-[11px] pt-1" style="border-top: 1px solid var(--line-soft); color: var(--secondary);">
+        <span>Tunnels: <strong style="color:var(--ink);">{{ tunnels().length }}</strong></span>
+        <span>Desk: <strong :style="{ color: desk()?.hosting ? 'var(--green)' : 'var(--secondary)' }">{{ desk()?.hosting ? 'Sharing' : 'Off' }}</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- FULL DESKTOP APPLICATION (STX + Craft)                          -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div :if="!compact()" class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="drag-strip" @mousedown="startWindowDrag"></div>
+
+      <div class="px-3 pb-3">
+        <div class="card p-3 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-semibold uppercase tracking-wider" style="color: var(--tertiary);">Your Desk ID</span>
+            <span class="badge-pill" :class="desk()?.hosting ? 'pill-green' : 'pill-neutral'">
+              <span class="dot" :class="desk()?.hosting ? 'dot-green' : 'dot-gray'"></span>
+              {{ desk()?.hosting ? 'Online' : 'Offline' }}
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="mono text-[16px] font-bold tracking-wide">{{ desk()?.formattedDeskId || '--- --- ---' }}</span>
+            <button type="button" class="btn" style="padding: 4px 8px; font-size: 11px;" @click="copyText(desk()?.deskId, 'Desk ID')">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="px-2.5 flex flex-col gap-1 flex-1">
+        <button type="button" class="nav-btn" :class="activeTab() === 'desk' ? 'active' : ''" @click="activeTab.set('desk')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span class="flex-1">Remote Desk</span>
+          <span :if="deskInSession()" class="badge-pill pill-green">Live</span>
+        </button>
+
+        <button type="button" class="nav-btn" :class="activeTab() === 'vpn' ? 'active' : ''" @click="activeTab.set('vpn')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span class="flex-1">VPN</span>
+          <span class="dot" :class="vpnConnected() ? (vpnForgotten() ? 'dot-orange' : 'dot-green') : (vpnPhase() ? 'dot-orange' : 'dot-gray')"></span>
+        </button>
+
+        <button type="button" class="nav-btn" :class="activeTab() === 'tunnels' ? 'active' : ''" @click="activeTab.set('tunnels')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
+          <span class="flex-1">Local Tunnels</span>
+          <span :if="tunnels().length > 0" class="badge-pill pill-blue">{{ tunnels().length }}</span>
+        </button>
+
+        <button type="button" class="nav-btn" :class="activeTab() === 'settings' ? 'active' : ''" @click="activeTab.set('settings')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="flex-1">Settings</span>
+        </button>
+      </nav>
+
+      <!-- Always-accessible 1-click VPN quick widget -->
+      <div class="p-3" style="border-top: 1px solid var(--line-soft);">
+        <div class="card p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="dot" :class="vpnConnected() ? (vpnForgotten() ? 'dot-orange' : 'dot-green') : (vpnPhase() ? 'dot-orange' : 'dot-gray')"></span>
+              <div class="min-w-0">
+                <div class="text-[12px] font-semibold truncate">{{ vpnStatusLabel() }}</div>
+                <div class="text-[11px] truncate" style="color: var(--tertiary);">
+                  {{ vpnCurrentRegion()?.country || 'No region' }}{{ vpnClockText() ? ' · ' + vpnClockText() : '' }}
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn"
+              :class="vpnConnected() ? 'btn-danger' : 'btn-primary'"
+              style="padding: 5px 10px; font-size: 11px;"
+              :disabled="Boolean(vpnPhase()) || (Boolean(vpnBlocker()) && !vpnConnected())"
+              @click="toggleVpn"
+            >
+              {{ vpnPhase() ? '…' : vpnConnected() ? 'Stop' : 'VPN On' }}
+            </button>
+          </div>
+          <div :if="vpnEgress()?.ip" class="mono text-[10px] truncate" style="color: var(--secondary);">
+            {{ vpnConnected() ? 'Exit:' : 'IP:' }} {{ vpnEgress().ip }}{{ vpnEgress().city ? ' · ' + vpnEgress().city : '' }}
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="content-pane">
+      <header class="topbar" @mousedown="startWindowDrag">
+        <div class="flex items-center gap-3">
+          <h1 class="text-[14px] font-semibold">
+            {{ activeTab() === 'desk' ? 'Remote Desk' : activeTab() === 'vpn' ? 'WireGuard VPN' : activeTab() === 'tunnels' ? 'Local Tunnels' : 'Settings' }}
+          </h1>
+          <span :if="activeTab() === 'desk' && desk()?.hosting" class="badge-pill pill-green">Sharing enabled</span>
+          <span :if="activeTab() === 'vpn' && vpnConnected()" class="badge-pill pill-green">Full tunnel + kill switch</span>
+          <span :if="activeTab() === 'tunnels' && tunnels().length > 0" class="badge-pill pill-blue">{{ tunnels().length }} active</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span :if="toast()" class="badge-pill pill-blue">{{ toast() }}</span>
+          <button type="button" class="btn" @click="toggleDeskHosting">
+            <span class="dot" :class="desk()?.hosting ? 'dot-green' : 'dot-gray'"></span>
+            {{ desk()?.hosting ? 'Stop Desk Share' : 'Share This Desk' }}
+          </button>
+        </div>
+      </header>
+
+      <div class="scroll-area">
+        <!-- Incoming Remote Desk Access Request Banner (visible on ANY tab) -->
+        <div :if="desk()?.incomingRequest" class="card p-4 mb-5 flex flex-wrap items-center justify-between gap-4" style="border-color: var(--accent); background: var(--accent-soft);">
+          <div>
+            <div class="text-[13px] font-semibold">Incoming Remote Desk Request</div>
+            <div class="text-[12px] mt-0.5" style="color: var(--secondary);">
+              <strong>{{ desk().incomingRequest.peerName }}</strong> ({{ formatId(desk().incomingRequest.peerId) }} · {{ desk().incomingRequest.peerOs }}) wants to connect to this Mac.
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="btn btn-success" @click="respondIncoming(true, false)">Accept &amp; Control</button>
+            <button type="button" class="btn" @click="respondIncoming(true, true)">View Only</button>
+            <button type="button" class="btn btn-danger" @click="respondIncoming(false, false)">Decline</button>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- TAB 1: REMOTE DESK (ANYDESK COMPETITOR)                     -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <section :if="activeTab() === 'desk'" class="flex flex-col gap-5 max-w-[980px] mx-auto">
+          <!-- Connect Bar -->
+          <form class="card p-4 flex flex-wrap items-end gap-3" @submit.prevent="connectRemoteDesk()">
+            <div class="flex-1 min-w-[200px]">
+              <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">Remote Desk Address</label>
+              <input
+                type="text"
+                class="input mono text-[14px]"
+                placeholder="Enter 9-digit Desk ID (e.g. 482 910 374)"
+                x-model="deskTargetId"
+              />
+            </div>
+            <div class="w-[150px]">
+              <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">PIN (Optional)</label>
+              <input type="password" class="input mono" placeholder="Unattended PIN" x-model="deskTargetPin" />
+            </div>
+            <label class="flex items-center gap-2 pb-2 text-[12px] cursor-pointer" style="color: var(--secondary);">
+              <input type="checkbox" x-model="deskViewOnly" />
+              <span>View only</span>
+            </label>
+            <button type="submit" class="btn btn-primary" :disabled="deskBusy() || !deskTargetId().trim()">
+              {{ deskBusy() ? 'Connecting…' : 'Connect' }}
+            </button>
+          </form>
+
+          <div :if="deskError() || deskSession().error" class="card p-3 text-[12px]" style="border-color: var(--red); background: var(--red-soft); color: var(--red);">
+            {{ deskError() || deskSession().error }}
+          </div>
+
+          <!-- Active Remote Session Stage -->
+          <div :if="deskInSession()" class="card p-4 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="dot" :class="deskSession().state === 'connected' ? 'dot-green' : deskSession().state === 'view-only' ? 'dot-orange' : 'dot-gray'"></span>
+                <div>
+                  <div class="text-[13px] font-semibold">
+                    {{ deskSession().remoteName || formatId(deskSession().remoteDeskId) }}
+                    <span class="mono text-[11px] font-normal ml-1.5" style="color: var(--tertiary);">{{ formatId(deskSession().remoteDeskId) }}</span>
+                  </div>
+                  <div class="text-[11px]" style="color: var(--secondary);">
+                    {{ deskSession().state === 'awaiting-approval' ? 'Waiting for remote host approval…' : deskSession().state === 'connected' ? 'Interactive Control' : deskSession().state === 'view-only' ? 'View-Only Session' : deskSession().state }}
+                    <span :if="deskSession().frameWidth > 0"> · {{ deskSession().frameWidth }}×{{ deskSession().frameHeight }}</span>
+                    <span :if="deskSession().fps > 0"> · {{ deskSession().fps }} fps</span>
+                    <span :if="deskSession().latencyMs"> · {{ deskSession().latencyMs }}ms</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <select class="input text-[12px]" style="width:auto; padding:5px 8px;" :value="deskSession().quality" @change="changeDeskQuality($event.target.value)">
+                  <option value="low">Low (fast)</option>
+                  <option value="balanced">Balanced</option>
+                  <option value="high">High</option>
+                  <option value="lossless">Lossless PNG</option>
+                </select>
+                <button type="button" class="btn" @click="deskFitActual.set(!deskFitActual())">{{ deskFitActual() ? 'Fit Screen' : '1:1 Scale' }}</button>
+                <button type="button" class="btn" @click="syncDeskClipboard">Push Clipboard</button>
+                <label class="btn cursor-pointer">
+                  <span>Send File</span>
+                  <input type="file" style="display:none;" @change="handleFileUpload" />
+                </label>
+                <button type="button" class="btn btn-danger" @click="disconnectRemoteDesk">Disconnect</button>
+              </div>
+            </div>
+
+            <div
+              class="desk-stage"
+              :class="deskFitActual() ? 'fit-actual' : ''"
+              tabindex="0"
+              @click="sendStagePointer('mouse-click', $event)"
+              @dblclick="sendStagePointer('mouse-dblclick', $event)"
+              @contextmenu.prevent="sendStagePointer('mouse-click', $event)"
+              @wheel.prevent="sendStageWheel($event)"
+              @keydown="sendStageKey($event)"
+            >
+              <img :if="deskFrame()?.dataUrl" :src="deskFrame().dataUrl" alt="Remote desktop frame" />
+              <div :if="!deskFrame()?.dataUrl" class="text-center p-8" style="color: #98989d;">
+                <div class="text-[14px] font-medium text-white mb-1">
+                  {{ deskSession().direction === 'incoming' ? 'Sharing your screen with ' + (deskSession().remoteName || 'remote peer') : deskSession().state === 'awaiting-approval' ? 'Waiting for remote host to accept…' : 'Establishing encrypted screen stream…' }}
+                </div>
+                <div class="text-[12px]">
+                  {{ deskSession().direction === 'incoming' ? 'Click Disconnect above at any time to immediately revoke access.' : 'Click inside the stage once connected to send mouse and keyboard input.' }}
+                </div>
+              </div>
+            </div>
+
+            <div :if="(desk()?.transfers || []).length > 0" class="flex flex-wrap gap-2 pt-1">
+              <span :for="t in (desk()?.transfers || []).slice(0, 4)" class="badge-pill" :class="t.ok ? 'pill-green' : 'pill-red'">
+                {{ t.direction === 'sent' ? '↑' : '↓' }} {{ t.filename }}
+              </span>
+            </div>
+          </div>
+
+          <!-- This Desk + Permissions Summary -->
+          <div class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+            <div class="card p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">This Machine</div>
+                  <div class="text-[14px] font-semibold mt-0.5">{{ desk()?.alias || 'This Mac' }}</div>
+                </div>
+                <span class="badge-pill" :class="desk()?.hosting ? 'pill-green' : 'pill-neutral'">{{ desk()?.hosting ? 'Accepting' : 'Not sharing' }}</span>
+              </div>
+
+              <div class="flex items-center justify-between p-3 rounded-[10px]" style="background: var(--surface-inset);">
+                <span class="mono text-[22px] font-bold tracking-wider">{{ desk()?.formattedDeskId || '--- --- ---' }}</span>
+                <button type="button" class="btn" @click="copyText(desk()?.deskId, 'Desk ID')">Copy ID</button>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <span style="color: var(--secondary);">Access mode:</span>
+                <select class="input text-[12px]" style="width:auto; padding:4px 8px;" :value="desk()?.accessMode || 'prompt'" @change="saveDeskConfig({ accessMode: $event.target.value })">
+                  <option value="prompt">Ask before connecting</option>
+                  <option value="unattended">Unattended (requires PIN)</option>
+                  <option value="off">Reject incoming</option>
+                </select>
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" class="btn flex-1" :class="desk()?.hosting ? 'btn-danger' : 'btn-primary'" @click="toggleDeskHosting">
+                  {{ desk()?.hosting ? 'Stop Sharing This Desk' : 'Start Sharing This Desk' }}
+                </button>
+                <button type="button" class="btn" @click="deskTargetId.set(desk()?.deskId || ''); connectRemoteDesk(desk()?.deskId, true)" :disabled="!desk()?.hosting" title="Loopback preview of your own screen">
+                  Self Test
+                </button>
+              </div>
+            </div>
+
+            <div class="card p-4 flex flex-col gap-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">macOS Remote Access Permissions</div>
+              <div class="flex items-center justify-between p-2.5 rounded-[10px]" style="background: var(--surface-inset);">
+                <div>
+                  <div class="text-[12px] font-semibold">Screen Recording</div>
+                  <div class="text-[11px]" style="color: var(--secondary);">Required to stream this Mac’s display.</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="badge-pill" :class="desk()?.systemPermissions?.screenRecording ? 'pill-green' : 'pill-orange'">
+                    {{ desk()?.systemPermissions?.screenRecording ? 'Granted' : 'Needed' }}
+                  </span>
+                  <button :if="!desk()?.systemPermissions?.screenRecording" type="button" class="btn" style="padding:4px 8px; font-size:11px;" @click="openMacPermission('screen-recording')">Open</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 rounded-[10px]" style="background: var(--surface-inset);">
+                <div>
+                  <div class="text-[12px] font-semibold">Accessibility</div>
+                  <div class="text-[11px]" style="color: var(--secondary);">Required for remote mouse &amp; keyboard control.</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="badge-pill" :class="desk()?.systemPermissions?.accessibility ? 'pill-green' : 'pill-orange'">
+                    {{ desk()?.systemPermissions?.accessibility ? 'Granted' : 'Needed' }}
+                  </span>
+                  <button :if="!desk()?.systemPermissions?.accessibility" type="button" class="btn" style="padding:4px 8px; font-size:11px;" @click="openMacPermission('accessibility')">Open</button>
+                </div>
+              </div>
+
+              <div class="text-[11px]" style="color: var(--tertiary);">
+                Relay: <span class="mono">{{ desk()?.relayUrl || desk()?.localRelayUrl || 'local' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address Book -->
+          <div class="card p-4 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-[13px] font-semibold">Address Book</div>
+                <div class="text-[11px]" style="color: var(--secondary);">Saved remote Macs, servers, and team workstations.</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="text" class="input text-[12px]" style="width:200px; padding:5px 10px;" placeholder="Filter desks…" x-model="deskSearch" />
+                <button type="button" class="btn btn-primary" @click="addDeskOpen.set(!addDeskOpen())">
+                  {{ addDeskOpen() ? 'Cancel' : '+ Add Desk' }}
+                </button>
+              </div>
+            </div>
+
+            <form :if="addDeskOpen()" class="p-3 rounded-[10px] grid gap-2.5" style="background: var(--surface-inset); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));" @submit.prevent="saveAddressBookEntry">
+              <input type="text" class="input mono" placeholder="9-digit Desk ID" x-model="newDeskId" required />
+              <input type="text" class="input" placeholder="Alias (e.g. Studio Mac)" x-model="newDeskAlias" required />
+              <select class="input" x-model="newDeskOs">
+                <option value="macOS">macOS</option>
+                <option value="Linux">Linux</option>
+                <option value="Windows">Windows</option>
+              </select>
+              <input type="text" class="input" placeholder="Notes (optional)" x-model="newDeskNotes" />
+              <button type="submit" class="btn btn-primary">Save Desk</button>
+            </form>
+
+            <div :if="filteredAddressBook().length === 0" class="text-center py-6 text-[12px]" style="color: var(--tertiary);">
+              No saved desks yet. Add a machine’s 9-digit Desk ID for 1-click access.
+            </div>
+
+            <div :if="filteredAddressBook().length > 0" class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));">
+              <div :for="entry in filteredAddressBook()" class="p-3.5 rounded-[12px] flex flex-col gap-2.5" style="background: var(--surface-inset); border: 1px solid var(--line-soft);">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-semibold text-[13px] truncate">{{ entry.alias }}</div>
+                    <div class="mono text-[12px]" style="color: var(--accent);">{{ formatId(entry.id) }}</div>
+                  </div>
+                  <button type="button" class="btn" style="padding:3px 7px; font-size:12px;" @click="toggleFavoriteDesk(entry)" :title="entry.favorite ? 'Unstar' : 'Favorite'">
+                    {{ entry.favorite ? '★' : '☆' }}
+                  </button>
+                </div>
+                <div class="flex items-center justify-between text-[11px]" style="color: var(--secondary);">
+                  <span>{{ entry.os || 'macOS' }}</span>
+                  <span :if="entry.notes" class="truncate max-w-[140px]">{{ entry.notes }}</span>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button type="button" class="btn btn-primary flex-1" style="padding:5px 8px;" @click="connectRemoteDesk(entry.id, false)">Connect</button>
+                  <button type="button" class="btn" style="padding:5px 8px;" @click="connectRemoteDesk(entry.id, true)">View</button>
+                  <button type="button" class="btn btn-danger" style="padding:5px 8px;" @click="removeAddressBookEntry(entry.id)">×</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Sessions -->
+          <div :if="(desk()?.recentSessions || []).length > 0" class="card p-4 flex flex-col gap-2">
+            <div class="text-[12px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">Recent Sessions</div>
+            <div :for="recent in (desk()?.recentSessions || []).slice(0, 5)" class="flex items-center justify-between py-2" style="border-top: 1px solid var(--line-soft);">
+              <div>
+                <span class="font-medium">{{ recent.alias }}</span>
+                <span class="mono text-[11px] ml-2" style="color: var(--secondary);">{{ formatId(recent.id) }}</span>
+              </div>
+              <button type="button" class="btn" style="padding:4px 10px;" @click="connectRemoteDesk(recent.id, false)">Reconnect</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- TAB 2: VPN (ONE-CLICK WIREGUARD VPN)                        -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <section :if="activeTab() === 'vpn'" class="flex flex-col gap-5 max-w-[780px] mx-auto">
+          <div class="card p-6 flex flex-col items-center gap-4">
+            <div class="text-center">
+              <div class="text-[24px] font-bold tracking-tight" :style="{ color: vpnError() ? 'var(--red)' : (vpnPhase() || vpnForgotten()) ? 'var(--orange)' : vpnConnected() ? 'var(--green)' : 'var(--ink)' }">
+                {{ vpnStatusLabel() }}
+              </div>
+              <div class="mono text-[13px] mt-0.5 h-[18px]" style="color: var(--secondary);">{{ vpnClockText() }}</div>
+            </div>
+
+            <div :if="vpnForgotten() && vpnCoordinator().message" class="p-3 rounded-[10px] text-[12px] w-full max-w-[460px] text-center" style="background: var(--orange-soft); color: var(--orange); border: 1px solid var(--orange);">
+              {{ vpnCoordinator().message }}
+            </div>
+
+            <div :if="vpnEgress()?.ip" class="flex items-center gap-3 px-4 py-2 rounded-full" style="background: var(--surface-inset);">
+              <span class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">
+                {{ vpnConnected() ? 'Traffic leaves from' : 'Your location' }}
+              </span>
+              <span class="text-[13px] font-semibold" :style="{ color: vpnConnected() ? 'var(--green)' : 'var(--ink)' }">
+                {{ [vpnEgress().city, vpnEgress().country].filter(Boolean).join(', ') || 'Unknown' }}
+              </span>
+              <span class="mono text-[12px]" style="color: var(--secondary);">{{ vpnEgress().ip }}</span>
+            </div>
+
+            <div class="py-3 flex flex-col items-center gap-3">
+              <button
+                type="button"
+                class="power-btn"
+                :class="vpnPhase() ? 'state-busy' : (vpnConnected() ? 'state-on' : '')"
+                :disabled="Boolean(vpnPhase()) || (Boolean(vpnBlocker()) && !vpnConnected())"
+                :aria-label="vpnConnected() ? 'Disconnect VPN' : 'Connect VPN'"
+                @click="toggleVpn"
+              >
+                <span class="power-ring"></span>
+                <svg :if="!vpnConnected()" width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M12 3v9"></path>
+                  <path d="M6.3 6.3a8.5 8.5 0 1 0 11.4 0"></path>
+                </svg>
+                <svg :if="vpnConnected()" width="46" height="46" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6.5" y="6.5" width="11" height="11" rx="2.5"></rect>
+                </svg>
+              </button>
+              <div class="text-[12px]" style="color: var(--secondary);">{{ vpnCaption() }}</div>
+            </div>
+
+            <div :if="vpnBlocker() && !vpnConnected()" class="mono text-[11px] px-3 py-1.5 rounded-[8px]" style="background: var(--surface-inset); color: var(--secondary);">
+              {{ vpnBlocker().detail }}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <span class="badge-pill pill-green">WireGuard v1 (Zig)</span>
+              <span class="badge-pill pill-blue">Full-Tunnel Always On</span>
+              <span class="badge-pill pill-blue">Kill Switch Armed</span>
+            </div>
+          </div>
+
+          <!-- Exit Regions -->
+          <div class="card p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[13px] font-semibold">Exit Locations</div>
+                <div class="text-[11px]" style="color: var(--secondary);">
+                  {{ vpnConnected() ? 'Disconnect to switch exit location.' : 'Pick where your encrypted tunnel exits to the internet.' }}
+                </div>
+              </div>
+              <button type="button" class="btn" @click="togglePairingQr">
+                {{ pairingOpen() ? 'Hide Phone QR' : 'Pair Phone (QR)' }}
+              </button>
+            </div>
+
+            <div class="grid gap-2.5" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+              <button
+                :for="r in vpnRegions()"
+                type="button"
+                class="p-3.5 rounded-[12px] flex items-center gap-3 text-left transition-all"
+                style="border: 1px solid var(--line); cursor: pointer;"
+                :style="{ background: vpnRegion() === r.id ? 'var(--accent-soft)' : 'var(--surface-inset)', borderColor: vpnRegion() === r.id ? 'var(--accent)' : 'var(--line-soft)', opacity: (vpnConnected() || Boolean(vpnPhase())) ? 0.7 : 1 }"
+                :disabled="vpnConnected() || Boolean(vpnPhase())"
+                @click="chooseVpnRegion(r.id)"
+              >
+                <span class="mono font-bold text-[12px] w-[36px] h-[36px] rounded-[9px] flex items-center justify-center" style="background: var(--surface); color: var(--ink);">{{ r.badge }}</span>
+                <div class="flex-1 min-w-0">
+                  <div class="font-semibold text-[13px] truncate">{{ r.country }}</div>
+                  <div class="text-[11px] truncate" style="color: var(--secondary);">{{ r.city }}</div>
+                </div>
+                <span :if="!r.configured" class="badge-pill pill-neutral">No server</span>
+                <span :if="r.configured && vpnRegion() === r.id" class="font-bold text-[14px]" style="color: var(--accent);">✓</span>
+              </button>
+            </div>
+
+            <div :if="pairingOpen() && pairingState()" class="p-4 rounded-[12px] flex flex-col items-center gap-2 text-center" style="background: var(--surface-inset);">
+              <div :if="pairingState().svg" class="qr-box" x-html="pairingState().svg"></div>
+              <div class="text-[12px]" :style="{ color: pairingState().success ? 'var(--orange)' : 'var(--red)' }">
+                {{ pairingState().success ? 'Point your phone camera at this code to join BuddyVPN mobile to this location. Hide it right after pairing.' : pairingState().error }}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- TAB 3: LOCAL TUNNELS (NGROK COMPETITOR)                     -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <section :if="activeTab() === 'tunnels'" class="flex flex-col gap-5 max-w-[980px] mx-auto">
+          <form class="card p-4 grid gap-3" style="grid-template-columns: 100px 140px 1fr 1fr auto; align-items: end;" @submit.prevent="startNewTunnel">
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">Port</label>
+              <input type="number" class="input mono" min="1" max="65535" x-model="newTunnelPort" required />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">Local Host</label>
+              <input type="text" class="input mono" x-model="newTunnelHost" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">Subdomain (optional)</label>
+              <input type="text" class="input mono" placeholder="auto-generated" x-model="newTunnelSubdomain" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold uppercase tracking-wide mb-1.5" style="color: var(--tertiary);">Tunnel Server</label>
+              <input type="text" class="input mono" x-model="newTunnelServer" />
+            </div>
+            <button type="submit" class="btn btn-primary" :disabled="tunnelBusy()">
+              {{ tunnelBusy() ? 'Starting…' : '+ Expose Port' }}
+            </button>
+          </form>
+
+          <div :if="tunnelError()" class="card p-3 text-[12px]" style="border-color: var(--red); background: var(--red-soft); color: var(--red);">
+            {{ tunnelError() }}
+          </div>
+
+          <div class="grid gap-4" style="grid-template-columns: 320px 1fr; align-items: start;">
+            <!-- Active Tunnels Column -->
+            <div class="card p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <div class="text-[13px] font-semibold">Active Tunnels</div>
+                <span class="badge-pill pill-neutral">{{ tunnels().length }}</span>
+              </div>
+
+              <div :if="tunnels().length === 0" class="text-center py-8 text-[12px]" style="color: var(--tertiary);">
+                No active tunnels.<br/>Expose any localhost port above to get an instant public HTTPS URL.
+              </div>
+
+              <div
+                :for="t in tunnels()"
+                class="p-3 rounded-[11px] flex flex-col gap-2 cursor-pointer"
+                style="border: 1px solid var(--line-soft);"
+                :style="{ background: selectedTunnel()?.id === t.id ? 'var(--accent-soft)' : 'var(--surface-inset)', borderColor: selectedTunnel()?.id === t.id ? 'var(--accent)' : 'var(--line-soft)' }"
+                @click="selectTunnel(t.id)"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="dot dot-green"></span>
+                    <span class="font-semibold text-[13px] truncate">{{ t.subdomain }}</span>
+                  </div>
+                  <span class="mono text-[11px]" style="color: var(--secondary);">:{{ t.localPort }}</span>
+                </div>
+                <div class="mono text-[11px] truncate" style="color: var(--accent);">{{ t.url }}</div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button type="button" class="btn flex-1" style="padding:4px 7px; font-size:11px;" @click.stop="copyText(t.url, 'Tunnel URL')">Copy URL</button>
+                  <button type="button" class="btn" style="padding:4px 7px; font-size:11px;" @click.stop="tunnelQrId.set(tunnelQrId() === t.id ? '' : t.id)">QR</button>
+                  <button type="button" class="btn btn-danger" style="padding:4px 7px; font-size:11px;" @click.stop="stopTunnel(t.id)">Stop</button>
+                </div>
+                <div :if="tunnelQrId() === t.id && t.qrSvg" class="flex justify-center pt-2">
+                  <div class="qr-box" x-html="t.qrSvg"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Request Inspector -->
+            <div class="card p-4 flex flex-col gap-3 min-w-0">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-[13px] font-semibold">Live Request Inspector</div>
+                  <div class="mono text-[11px]" style="color: var(--secondary);">
+                    {{ selectedTunnel() ? selectedTunnel().url + ' → ' + selectedTunnel().localHost + ':' + selectedTunnel().localPort : 'Select or start a tunnel to inspect requests' }}
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <input type="text" class="input mono text-[12px]" style="width:180px; padding:4px 9px;" placeholder="Filter path, status…" x-model="tunnelFilter" />
+                  <button type="button" class="btn" :disabled="!selectedTunnel()" @click="clearTunnelLogs">Clear</button>
+                </div>
+              </div>
+
+              <div :if="filteredTunnelRequests().length === 0" class="text-center py-10 text-[12px]" style="color: var(--tertiary);">
+                Waiting for incoming HTTP requests…
+              </div>
+
+              <div :if="filteredTunnelRequests().length > 0" class="flex flex-col" style="border-top: 1px solid var(--line-soft);">
+                <div :for="req in filteredTunnelRequests()" class="flex items-center gap-3 py-2 text-[12px]" style="border-bottom: 1px solid var(--line-soft);">
+                  <span class="method-badge w-[52px]" :class="'m-' + req.method.toLowerCase()">{{ req.method }}</span>
+                  <span class="mono flex-1 truncate">{{ req.path }}</span>
+                  <span class="badge-pill mono" :class="req.status < 300 ? 'pill-green' : req.status < 400 ? 'pill-blue' : req.status < 500 ? 'pill-orange' : 'pill-red'">{{ req.status }}</span>
+                  <span class="mono text-[11px] w-[54px] text-right" style="color: var(--secondary);">{{ req.durationMs }}ms</span>
+                  <span class="mono text-[11px] w-[62px] text-right" style="color: var(--tertiary);">{{ req.timestamp }}</span>
+                  <button type="button" class="btn" style="padding:3px 8px; font-size:11px;" @click="replayTunnelReq(req.id)">Replay</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <!-- TAB 4: SETTINGS                                             -->
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <section :if="activeTab() === 'settings'" class="flex flex-col gap-5 max-w-[740px] mx-auto">
+          <!-- Remote Desk Settings -->
+          <div class="card p-4 flex flex-col gap-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">Remote Desk</div>
+
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <div class="font-medium">Machine Alias</div>
+                <div class="text-[11px]" style="color: var(--secondary);">Shown to peers connecting to this Mac.</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="text" class="input text-[12px]" style="width:180px;" x-model="aliasInput" />
+                <button type="button" class="btn" @click="saveDeskConfig({ alias: aliasInput() })">Save</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
+              <div>
+                <div class="font-medium">Relay Server URL</div>
+                <div class="text-[11px]" style="color: var(--secondary);">Blank uses the built-in local relay ({{ desk()?.localRelayUrl }}).</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="text" class="input mono text-[12px]" style="width:220px;" placeholder="wss://api.localtunnel.dev/desk/ws" x-model="relayInput" />
+                <button type="button" class="btn" @click="saveDeskConfig({ relayUrl: relayInput() })">Save</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
+              <div>
+                <div class="font-medium">Unattended Access PIN</div>
+                <div class="text-[11px]" style="color: var(--secondary);">
+                  {{ desk()?.hasUnattendedPin ? 'PIN is set (scrypt-hashed). Enter a new PIN or save blank to clear.' : 'Set a PIN so trusted peers can connect while you are away.' }}
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="password" class="input mono text-[12px]" style="width:160px;" placeholder="New PIN" x-model="pinInput" />
+                <button type="button" class="btn" @click="saveUnattendedPin">{{ pinInput() ? 'Set PIN' : 'Clear PIN' }}</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- VPN Settings -->
+          <div :if="vpnConfig()" class="card p-4 flex flex-col gap-3">
+            <div class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">VPN &amp; Network</div>
+
+            <label class="flex items-center justify-between gap-4">
+              <div>
+                <div class="font-medium">Default Location</div>
+                <div class="text-[11px]" style="color: var(--secondary);">Selected when BuddyVPN opens.</div>
+              </div>
+              <select class="input text-[12px]" style="width:180px;" :value="vpnConfig().settings.defaultRegion" @change="saveVpnSetting({ defaultRegion: $event.target.value })">
+                <option :for="r in vpnRegions()" :value="r.id">{{ r.country }}</option>
+              </select>
+            </label>
+
+            <label class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
+              <div>
+                <div class="font-medium">Connect on Launch</div>
+                <div class="text-[11px]" style="color: var(--secondary);">Bring up the VPN automatically when the app opens.</div>
+              </div>
+              <input type="checkbox" class="toggle" :checked="vpnConfig().settings.autoConnect" @change="saveVpnSetting({ autoConnect: $event.target.checked })" />
+            </label>
+
+            <label class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
+              <div>
+                <div class="font-medium">Start at Login</div>
+                <div class="text-[11px]" style="color: var(--secondary);">Open BuddyVPN when you log in to macOS.</div>
+              </div>
+              <input type="checkbox" class="toggle" :checked="vpnConfig().settings.launchAtLogin" @change="saveVpnSetting({ launchAtLogin: $event.target.checked })" />
+            </label>
+
+            <label class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
+              <div>
+                <div class="font-medium">DNS Resolver</div>
+                <div class="text-[11px]" style="color: var(--secondary);">Applies on next VPN connect.</div>
+              </div>
+              <select class="input text-[12px]" style="width:180px;" :disabled="vpnConnected()" :value="vpnConfig().settings.dns" @change="saveVpnSetting({ dns: $event.target.value })">
+                <option :for="choice in (vpnConfig().dnsChoices || [])" :value="choice.id">{{ choice.label }}</option>
+              </select>
+            </label>
+
+            <label class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
+              <div>
+                <div class="font-medium">Allow Local Network</div>
+                <div class="text-[11px]" style="color: var(--secondary);">Reach LAN printers &amp; local machines while VPN is active.</div>
+              </div>
+              <input type="checkbox" class="toggle" :disabled="vpnConnected()" :checked="vpnConfig().settings.allowLan" @change="saveVpnSetting({ allowLan: $event.target.checked })" />
+            </label>
+
+            <label class="flex items-center justify-between gap-4 pt-2" style="border-top: 1px solid var(--line-soft);">
+              <div>
+                <div class="font-medium">Show My Egress Location</div>
+                <div class="text-[11px]" style="color: var(--secondary);">Checks public exit IP on connect/disconnect.</div>
+              </div>
+              <input type="checkbox" class="toggle" :checked="vpnConfig().settings.showLocation" @change="saveVpnSetting({ showLocation: $event.target.checked })" />
+            </label>
+          </div>
+
+          <!-- About & Helper -->
+          <div :if="vpnConfig()" class="card p-4 flex flex-col gap-2.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wide" style="color: var(--tertiary);">About</div>
+            <div class="grid gap-1.5 text-[12px]" style="grid-template-columns: 110px 1fr;">
+              <span style="color: var(--tertiary);">Version</span>
+              <span class="mono">v{{ vpnConfig().versions?.app || version }}</span>
+              <span style="color: var(--tertiary);">Core CLI</span>
+              <span class="mono">{{ vpnConfig().versions?.cli || 'bundled' }}</span>
+              <span style="color: var(--tertiary);">Desk ID</span>
+              <span class="mono">{{ desk()?.formattedDeskId }}</span>
+              <span :if="vpnStatus()?.identity?.publicKey" style="color: var(--tertiary);">WireGuard Key</span>
+              <span :if="vpnStatus()?.identity?.publicKey" class="mono break-all">{{ vpnStatus().identity.publicKey }}</span>
+              <span style="color: var(--tertiary);">Helper</span>
+              <span class="mono">{{ vpnConfig().helperPresent ? (vpnConfig().helperReady ? 'installed' : 'updates on next connect') : 'not installed' }}</span>
+            </div>
+            <button :if="vpnConfig().helperPresent" type="button" class="btn btn-danger mt-2" @click="removeHelper">
+              Remove Privileged Helper
+            </button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Menu bar tray controller (listens to buddyvpn:status and drives window.craft.tray) -->
+  <script type="module" src="/tray.js"></script>
+</body>
+</html>

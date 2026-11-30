@@ -1431,6 +1431,40 @@ cli
   })
 
 cli
+  .command('desk:relay', 'Run the Remote Desk signaling & streaming relay server (AnyDesk-style)')
+  .option('-p, --port <port>', 'Port to listen on', { default: '51822' })
+  .option('--host <host>', 'Host to bind to', { default: '0.0.0.0' })
+  .action(async (options: { port: string, host: string }) => {
+    try {
+      const { DeskRelay } = await import('../src/desk')
+      const port = Number.parseInt(options.port) || 51822
+      const relay = new DeskRelay({ port, host: options.host })
+      relay.start()
+
+      console.log('')
+      console.log('  localtunnels Remote Desk relay')
+      console.log('')
+      console.log(`  Listening:  ws://${options.host === '0.0.0.0' ? 'localhost' : options.host}:${relay.port}`)
+      console.log(`  Status:     http://${options.host === '0.0.0.0' ? 'localhost' : options.host}:${relay.port}/status`)
+      console.log('')
+      console.log('  Press Ctrl+C to stop')
+      console.log('')
+
+      const shutdown = () => {
+        relay.stop()
+        process.exit(0)
+      }
+      process.on('SIGINT', shutdown)
+      process.on('SIGTERM', shutdown)
+      await new Promise(() => {})
+    }
+    catch (error: any) {
+      console.error(`\n  Desk relay failed: ${error.message}`)
+      process.exit(1)
+    }
+  })
+
+cli
   .command('info', 'Show information about localtunnels')
   .action(() => {
     console.log(`

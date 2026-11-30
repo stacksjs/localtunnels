@@ -1,25 +1,28 @@
 /**
- * The agent: a Bun server on loopback that the window talks to.
+ * The agent: a Bun server on loopback that the Craft desktop window talks to.
  *
- * The window is a web view, so everything it needs about this Mac has to
- * arrive over HTTP. That server is this file. It binds 127.0.0.1 on a port the
- * OS picks, serves the window's static payload, and answers four endpoints.
+ * Serves the STX-compiled app UI (VPN + Remote Desk + Local Tunnels) and owns
+ * the loopback JSON API for:
+ *   - VPN control plane (`/api/status`, `/api/connect`, `/api/disconnect`,
+ *     `/api/location`, `/api/pairing`, `/api/settings*`, `/api/helper/uninstall`)
+ *   - Local Tunnels / ngrok-style port sharing (`/api/tunnels*`)
+ *   - Remote Desk / AnyDesk-style screen sharing & control (`/api/desk*`)
  *
- * Bound to loopback, never to an interface: the API brings up a VPN and can
- * raise an authorization prompt, and neither belongs on the network. A VPN app
- * listening on 0.0.0.0 would be a particularly poor joke.
+ * Bound strictly to `127.0.0.1` — never `0.0.0.0`.
  */
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import process from 'node:process'
-import { DEFAULT_REGION, REGIONS } from './regions'
 import { renderSVG } from 'uqr'
-import { pairingUrl } from './pairing'
-import { connect, connectionPid, connectionUptime, coordinatorHealth, disconnect, readServers } from './vpn/control'
 import { version } from '../package.json'
+import { DeskManager } from './desk'
 import { DNS_LABELS } from './dns'
 import { loginItemEnabled, setLoginItem } from './login-item'
+import { pairingUrl } from './pairing'
+import { DEFAULT_REGION, REGIONS } from './regions'
 import { readSettings, writeSettings } from './settings'
+import { TunnelManager } from './tunnels'
+import { connect, connectionPid, connectionUptime, coordinatorHealth, disconnect, readServers } from './vpn/control'
 import { readCore, readIdentity, readTunnels } from './vpn/core'
 import { lookupLocation } from './vpn/geo'
 import { helperLogPath, helperPresent, helperReady, uninstallHelper } from './vpn/helper'
@@ -35,39 +38,32 @@ const MIME: Record<string, string> = {
 }
 
 function webRoot(): string {
-  // In the bundle this is `Contents/Resources/web`, passed by the launcher. In
-  // a source run it is the package's own `web/`.
+  // In the compiled .app bundle this points to `Contents/Resources/web`
+  // (populated by `scripts/build-web.ts` from `views/*.stx`). In a source run
+  // we prefer prebuilt `dist/web` or fall back to live STX rendering of `views/app.stx`.
   return process.env.BUDDYVPN_WEB_ROOT || path.join(import.meta.dir, '../web')
+}
+
+function viewsDir(): string {
+  return path.join(import.meta.dir, '../views')
 }
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    },
   })
 }
 
-/**
- * Everything the window paints, in one response.
- *
- * One call rather than four, because the window shows a single coherent
- * picture — a core that is healthy, a location that has a server, a tunnel
- * that is up — and four calls would let it paint three quarters of a state
- * that never existed.
- */
-/** Settings plus the state of the two things that are not stored in the file. */
 function settingsPayload(): Record<string, unknown> {
   const settings = readSettings()
   return {
     success: true,
-    // Read from disk rather than trusted from the file: the login item is a
-    // plist somebody can remove in System Settings, and the stored flag would
-    // then describe something that is no longer true.
     settings: { ...settings, launchAtLogin: loginItemEnabled() },
     dnsChoices: Object.entries(DNS_LABELS).map(([id, label]) => ({ id, label })),
-    // Present and current are different questions; a helper from an older
-    // build is installed but not usable, and saying "not installed" hid the
-    // only control that removes it.
     helperPresent: helperPresent(),
     helperReady: helperReady(),
     logPath: helperLogPath(),
@@ -76,8 +72,6 @@ function settingsPayload(): Record<string, unknown> {
 }
 
 function updateSettings(patch: Record<string, unknown>): Record<string, unknown> {
-  // The login item is an action, not a value, so it is applied before the
-  // file is written and its real outcome is what gets stored.
   let loginError: string | undefined
   if (typeof patch.launchAtLogin === 'boolean') {
     const applied = setLoginItem(patch.launchAtLogin)
@@ -85,28 +79,14 @@ function updateSettings(patch: Record<string, unknown>): Record<string, unknown>
     loginError = applied.error
   }
   writeSettings(patch as Parameters<typeof writeSettings>[0])
-  // A changed resolver or LAN rule only takes effect on the next connect;
-  // the window says so rather than implying a live change.
   return { ...settingsPayload(), error: loginError }
 }
 
-/**
- * The pairing code for one region, as a link and as something to point a
- * camera at.
- *
- * The SVG is rendered here rather than in the window because the window has
- * no encoder and should not grow one: this is the process that already holds
- * the secret, and handing it a drawing rather than the values keeps the
- * number of places that can leak it at one.
- */
 function pairingFor(regionId: string): Record<string, unknown> {
   const entry = readServers()[regionId]
   const url = pairingUrl(regionId, entry)
-  if (!url) {
-    // A region with nothing deployed has no coordinator, so there is nothing
-    // to hand over. Saying so beats a code that is scanned and then fails.
+  if (!url)
     return { success: false, error: 'No server is deployed in that location yet' }
-  }
   return { success: true, region: regionId, url, svg: renderSVG(url, { border: 1 }) }
 }
 
@@ -124,35 +104,13 @@ function status(refresh: boolean): Response {
     identity: readIdentity(),
     tunnels,
     connected,
-    /**
-     * Whether the coordinator is still hearing from this tunnel.
-     *
-     * `connected` above cannot answer this, and that is the whole point of
-     * it being separate: it is true whenever a utun with our range exists,
-     * which it is throughout the failure where this node has been dropped
-     * from the directory and the exit has withdrawn the route home. The
-     * interface is up, the handshakes succeed, and nothing comes back.
-     *
-     * Only asked while connected. A warning from the last run reported over
-     * a tunnel that is not even up would be noise.
-     */
     coordinator: connected ? coordinatorHealth() : { reachable: true, message: null, detail: null },
     managedPid,
-    /** How long the tunnel has been up. The window shows this as its clock. */
     uptimeSeconds: managedPid === null ? null : connectionUptime(managedPid),
-    /**
-     * Whether connecting will ask for a password.
-     *
-     * Only so the window can say the right thing. "Waiting for
-     * authorization" under a dialog that is never going to appear is how a
-     * helper working perfectly looks identical to one that has hung.
-     */
     needsPassword: !helperReady(),
     defaultRegion: DEFAULT_REGION,
     regions: REGIONS.map(region => ({
       ...region,
-      // Whether this location can be connected to at all. The window disables
-      // the button and says why rather than letting it fail at the prompt.
       configured: Boolean(servers[region.id]),
     })),
   })
@@ -168,8 +126,50 @@ async function body(request: Request): Promise<Record<string, unknown>> {
   }
 }
 
-/** Serve a file from the payload, refusing anything that escapes it. */
-function asset(pathname: string): Response {
+let cachedStxHtml: string | null = null
+
+async function renderAppStx(): Promise<string | null> {
+  const stxFile = path.join(viewsDir(), 'app.stx')
+  if (!fs.existsSync(stxFile))
+    return null
+  if (cachedStxHtml && process.env.BUDDYVPN_DEV_RELOAD !== '1')
+    return cachedStxHtml
+
+  const { renderTemplate } = await import('@stacksjs/stx')
+  const html = await renderTemplate(stxFile, {
+    injectCSS: true,
+    processClientScripts: true,
+    context: {
+      appName: 'BuddyVPN',
+      version,
+    },
+  })
+  cachedStxHtml = html
+  return html
+}
+
+/** Serve an STX-compiled view or static asset from the payload, refusing path escape. */
+async function asset(pathname: string): Promise<Response> {
+  if (pathname === '/' || pathname === '/index.html') {
+    // In a bundled .app (`BUDDYVPN_WEB_ROOT` set), serve the precompiled
+    // STX HTML from `Contents/Resources/web/index.html`. In a source run,
+    // render `views/app.stx` through `@stacksjs/stx` directly so edits take
+    // effect without a manual rebuild.
+    if (!process.env.BUDDYVPN_WEB_ROOT) {
+      try {
+        const rendered = await renderAppStx()
+        if (rendered) {
+          return new Response(rendered, {
+            headers: { 'Content-Type': 'text/html; charset=utf-8' },
+          })
+        }
+      }
+      catch (error) {
+        console.error('[buddyvpn] failed to render views/app.stx:', error)
+      }
+    }
+  }
+
   const root = webRoot()
   const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '')
   const resolved = path.resolve(root, relative)
@@ -183,24 +183,6 @@ function asset(pathname: string): Response {
   })
 }
 
-/**
- * Bring this app's tunnel down as the agent goes.
- *
- * Quitting used to leave it running. The window closes, the launcher kills
- * the agent, and the tunnel — a separate process, running as root, detached
- * from both — carried on holding the default route, the DNS override, the
- * disabled IPv6 and an armed kill switch, with nothing left on screen that
- * could turn any of it off. Recoverable by launching the app again, which
- * finds the tunnel by scanning for it, but nobody should have to guess that.
- *
- * A VPN with no interface is not a VPN anybody chose to be running. Quit
- * means off.
- *
- * Returns a function rather than registering one, so the once-only guard
- * belongs to the caller and can be tested without sending real signals: exit
- * arrives both as a signal and as `exit`, and tearing a tunnel down twice
- * means the second attempt runs against whatever took its place.
- */
 export function agentShutdown(stop: () => unknown): () => void {
   let done = false
   return () => {
@@ -211,21 +193,21 @@ export function agentShutdown(stop: () => unknown): () => void {
       stop()
     }
     catch {
-      // Nothing useful is left to do with this: the process is on its way
-      // out, and a throw here would only replace a tidy exit with a crash.
+      // Best-effort teardown on process exit.
     }
   }
 }
 
 export async function runAgent(): Promise<void> {
   const requested = Number.parseInt(process.env.BUDDYVPN_PORT ?? '0', 10)
+  const tunnelManager = new TunnelManager()
+  const deskManager = new DeskManager()
 
-  /*
-   * `disconnect` is synchronous all the way down — it shells out and waits —
-   * so it completes inside a signal handler, where an async teardown would
-   * be abandoned at the first await.
-   */
-  const shutdown = agentShutdown(disconnect)
+  const shutdown = agentShutdown(() => {
+    tunnelManager.stopAll()
+    deskManager.shutdown()
+    disconnect()
+  })
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const)
     process.on(signal, () => {
       shutdown()
@@ -244,6 +226,7 @@ export async function runAgent(): Promise<void> {
 
       if (request.method === 'POST') {
         switch (url.pathname) {
+          // ── VPN endpoints ──────────────────────────────────────────
           case '/api/status':
             return status((await body(request)).refresh === true)
           case '/api/connect': {
@@ -252,25 +235,11 @@ export async function runAgent(): Promise<void> {
           }
           case '/api/disconnect':
             return json(disconnect())
-          /*
-           * Its own endpoint rather than a field on status, because it costs
-           * a request to a third party and status is polled every few
-           * seconds. The window asks for it when it opens and after the
-           * connection changes, which is when the answer can differ.
-           */
           case '/api/location': {
             if (!readSettings().showLocation)
               return json({ success: true, location: null, disabled: true })
             return json({ success: true, location: await lookupLocation() })
           }
-          /*
-           * The code that hands this network to a phone.
-           *
-           * Asked for rather than included in status, and never drawn until
-           * somebody asks: it carries the coordinator's shared secret, and a
-           * secret that is on screen by default is a secret shown to whoever
-           * walks past.
-           */
           case '/api/pairing': {
             const region = (await body(request)).region
             if (typeof region !== 'string')
@@ -284,6 +253,127 @@ export async function runAgent(): Promise<void> {
           case '/api/helper/uninstall': {
             const removed = uninstallHelper()
             return json({ ...removed, ...settingsPayload() })
+          }
+
+          // ── Local Tunnels (ngrok-style) endpoints ──────────────────
+          case '/api/tunnels':
+            return json({ success: true, tunnels: tunnelManager.list() })
+          case '/api/tunnels/start': {
+            const payload = await body(request)
+            const started = await tunnelManager.start({
+              localPort: payload.localPort as number | string | undefined,
+              localHost: typeof payload.localHost === 'string' ? payload.localHost : undefined,
+              subdomain: typeof payload.subdomain === 'string' ? payload.subdomain : undefined,
+              server: typeof payload.server === 'string' ? payload.server : undefined,
+              secure: typeof payload.secure === 'boolean' ? payload.secure : undefined,
+            })
+            return json({ ...started, tunnels: tunnelManager.list() })
+          }
+          case '/api/tunnels/stop': {
+            const id = (await body(request)).id
+            if (typeof id !== 'string')
+              return json({ success: false, error: 'Missing tunnel id' }, 400)
+            const stopped = await tunnelManager.stop(id)
+            return json({ ...stopped, tunnels: tunnelManager.list() })
+          }
+          case '/api/tunnels/requests': {
+            const id = (await body(request)).id
+            if (typeof id !== 'string')
+              return json({ success: false, error: 'Missing tunnel id' }, 400)
+            return json({ success: true, requests: tunnelManager.getRequests(id) })
+          }
+          case '/api/tunnels/requests/clear': {
+            const id = (await body(request)).id
+            if (typeof id !== 'string')
+              return json({ success: false, error: 'Missing tunnel id' }, 400)
+            return json({ success: tunnelManager.clearRequests(id), requests: [] })
+          }
+          case '/api/tunnels/replay': {
+            const payload = await body(request)
+            if (typeof payload.id !== 'string' || typeof payload.requestId !== 'number')
+              return json({ success: false, error: 'Missing tunnel id or requestId' }, 400)
+            const replayed = await tunnelManager.replay(payload.id, payload.requestId)
+            return json({ ...replayed, requests: tunnelManager.getRequests(payload.id) })
+          }
+
+          // ── Remote Desk (AnyDesk-style) endpoints ──────────────────
+          case '/api/desk/status':
+            return json({ success: true, desk: deskManager.snapshot() })
+          case '/api/desk/frame':
+            return json({ success: true, frame: deskManager.getLatestFrame(), session: deskManager.snapshot().session })
+          case '/api/desk/config': {
+            const payload = await body(request)
+            return json({ success: true, desk: deskManager.updateConfig(payload as any) })
+          }
+          case '/api/desk/pin': {
+            const payload = await body(request)
+            const pin = typeof payload.pin === 'string' ? payload.pin : null
+            return json({ success: true, desk: deskManager.setUnattendedPin(pin) })
+          }
+          case '/api/desk/host/start':
+            return json(await deskManager.startHosting())
+          case '/api/desk/host/stop':
+            return json({ success: true, desk: deskManager.stopHosting() })
+          case '/api/desk/incoming/respond': {
+            const payload = await body(request)
+            return json({
+              success: true,
+              desk: deskManager.respondToIncoming({
+                requestId: String(payload.requestId || ''),
+                accept: payload.accept === true,
+                viewOnly: payload.viewOnly === true,
+                permissions: payload.permissions as any,
+              }),
+            })
+          }
+          case '/api/desk/connect': {
+            const payload = await body(request)
+            return json(await deskManager.connect({
+              targetDeskId: String(payload.targetDeskId || ''),
+              pin: typeof payload.pin === 'string' ? payload.pin : undefined,
+              relayUrl: typeof payload.relayUrl === 'string' ? payload.relayUrl : undefined,
+              viewOnly: payload.viewOnly === true,
+            }))
+          }
+          case '/api/desk/disconnect':
+            return json({ success: true, desk: deskManager.disconnectSession() })
+          case '/api/desk/input': {
+            const payload = await body(request)
+            const ok = payload.event ? deskManager.sendInput(payload.event as any) : false
+            return json({ success: ok })
+          }
+          case '/api/desk/quality': {
+            const quality = (await body(request)).quality
+            if (typeof quality !== 'string')
+              return json({ success: false, error: 'Missing quality' }, 400)
+            return json({ success: true, desk: deskManager.setSessionQuality(quality as any) })
+          }
+          case '/api/desk/clipboard': {
+            const payload = await body(request)
+            return json(deskManager.pushClipboard(typeof payload.text === 'string' ? payload.text : undefined))
+          }
+          case '/api/desk/file': {
+            const payload = await body(request)
+            if (typeof payload.filename !== 'string' || typeof payload.base64 !== 'string')
+              return json({ success: false, error: 'Missing filename or base64 data' }, 400)
+            return json({ ...deskManager.sendFile(payload.filename, payload.base64), desk: deskManager.snapshot() })
+          }
+          case '/api/desk/address/upsert': {
+            const payload = await body(request)
+            return json(deskManager.upsertAddress(payload as any))
+          }
+          case '/api/desk/address/remove': {
+            const id = (await body(request)).id
+            if (typeof id !== 'string')
+              return json({ success: false, error: 'Missing Desk ID' }, 400)
+            return json({ success: true, addressBook: deskManager.removeAddress(id) })
+          }
+          case '/api/desk/permissions/open': {
+            const kind = (await body(request)).kind
+            const ok = kind === 'accessibility'
+              ? deskManager.openPermission('accessibility')
+              : deskManager.openPermission('screen-recording')
+            return json({ success: ok })
           }
           default:
             return json({ success: false, error: 'Unknown endpoint' }, 404)

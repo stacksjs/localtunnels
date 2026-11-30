@@ -1,6 +1,8 @@
 import type { ServerWebSocket } from 'bun'
+import type { DeskSocketData } from './desk'
 import type { ClientState, ServerStats, TunnelClientEvents, TunnelOptions, TunnelRequest, TunnelServerEvents } from './types'
 import { version } from '../package.json'
+import { DeskRelay } from './desk'
 import { TypedEventEmitter } from './types'
 import { canSystemConnect, cleanupMacOSResolver, ensureMacOSResolver, isLocalOrIpHost, resolveHostname } from './hosts'
 import { calculateBackoff, debugLog, delay, generateSubdomain, incrementSubdomain, isValidSubdomain } from './utils'
@@ -86,7 +88,8 @@ interface RequestLogEntry {
 
 const MAX_REQUEST_LOG = 100
 
-interface WebSocketData {
+interface WebSocketData extends DeskSocketData {
+  kind?: 'tunnel' | 'desk'
   subdomain: string
   connectedAt: number
   lastSeen: number
@@ -115,7 +118,8 @@ export class TunnelServer extends TypedEventEmitter<TunnelServerEvents> {
   private idleCleanupInterval: ReturnType<typeof setInterval> | null = null
   private activeConnections = 0
   private totalConnections = 0
-  private devtoolsHtml: string | null = null
+  private devtoolsCache: Map<string, string> = new Map()
+  private deskRelay: DeskRelay = new DeskRelay()
   private stats: InternalStats = {
     connections: 0,
     requests: 0,
@@ -382,40 +386,60 @@ export class TunnelServer extends TypedEventEmitter<TunnelServerEvents> {
     const avgTime = logs.length > 0
       ? Math.round(logs.reduce((sum, r) => sum + Number.parseInt(r.time), 0) / logs.length)
       : 0
+    const proto = this.options.secure ? 'https' : 'http'
     return {
+      subdomain,
+      tunnelUrl: `${proto}://${subdomain}.${this.options.domain}`,
+      server: this.options.domain,
+      secure: this.options.secure,
+      version,
       totalRequests: logs.length,
       s2xx,
       s3xx,
       s4xx,
       s5xx,
       avgResponseTime: avgTime,
+      bytesIn: this.stats.bytesIn,
+      bytesOut: this.stats.bytesOut,
+      activeSubdomains: Array.from(this.subdomainSockets.keys()),
       uptime: Math.floor((Date.now() - this.stats.startTime.getTime()) / 1000),
     }
   }
 
   private async serveDevtools(subdomain: string): Promise<Response> {
-    if (!this.devtoolsHtml) {
-      try {
-        this.devtoolsHtml = await Bun.file(new URL('./ui/devtools/index.stx', import.meta.url).pathname).text()
-      }
-      catch {
-        return new Response('DevTools not available', { status: 404 })
-      }
+    const proto = this.options.secure ? 'https' : 'http'
+    const tunnelUrl = `${proto}://${subdomain}.${this.options.domain}`
+    const cacheKey = `${subdomain}|${tunnelUrl}`
+    const cached = this.devtoolsCache.get(cacheKey)
+    if (cached) {
+      return new Response(cached, {
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      })
     }
 
-    // Inject context variables into the HTML
-    const proto = this.options.secure ? 'https' : 'http'
-    const contextScript = `<script>
-    window.TUNNEL_SUBDOMAIN = '${subdomain}';
-    window.TUNNEL_SERVER = '${this.options.domain}';
-    window.TUNNEL_SECURE = ${this.options.secure};
-    window.TUNNEL_URL = '${proto}://${subdomain}.${this.options.domain}';
-    </script>`
-
-    const html = this.devtoolsHtml.replace('</head>', `${contextScript}\n</head>`)
-    return new Response(html, {
-      headers: { 'Content-Type': 'text/html; charset=utf-8' },
-    })
+    try {
+      const templatePath = new URL('./ui/devtools/index.stx', import.meta.url).pathname
+      const { renderTemplate } = await import('@stacksjs/stx')
+      const html = await renderTemplate(templatePath, {
+        injectCSS: true,
+        processClientScripts: true,
+        context: {
+          version,
+          subdomain,
+          tunnelUrl,
+          serverDomain: this.options.domain,
+          secure: this.options.secure,
+          protocol: this.options.secure ? 'wss://' : 'ws://',
+        },
+      })
+      this.devtoolsCache.set(cacheKey, html)
+      return new Response(html, {
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      })
+    }
+    catch {
+      return new Response('DevTools not available', { status: 404 })
+    }
   }
 
   /**
@@ -566,11 +590,26 @@ export class TunnelServer extends TypedEventEmitter<TunnelServerEvents> {
 
         if (this.options.verbose) debugLog('server', `Received request for subdomain: ${subdomain}, path: ${path}`, true)
 
-        // Handle WebSocket upgrade
+        // Handle WebSocket upgrade (Remote Desk relay vs HTTP tunnel client)
         if (req.headers.get('upgrade') === 'websocket') {
+          if (path === '/desk/ws' || path.startsWith('/desk/ws?')) {
+            const upgraded = server.upgrade(req, {
+              data: {
+                kind: 'desk',
+                role: 'unknown',
+                subdomain: '',
+                connectedAt: Date.now(),
+                lastSeen: Date.now(),
+              },
+            })
+            return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 })
+          }
+
           debugLog('server', `Upgrading connection for client`, this.options.verbose)
           const upgraded = server.upgrade(req, {
             data: {
+              kind: 'tunnel',
+              role: 'unknown',
               subdomain: '',
               connectedAt: Date.now(),
               lastSeen: Date.now(),
@@ -586,7 +625,32 @@ export class TunnelServer extends TypedEventEmitter<TunnelServerEvents> {
 
         // Serve devtools API endpoints
         if (path === '/devtools/api/requests' && subdomain) {
+          if (req.method === 'DELETE') {
+            this.subdomainRequestLogs.set(subdomain, [])
+            return Response.json({ success: true, cleared: true })
+          }
           return Response.json(this.subdomainRequestLogs.get(subdomain) || [])
+        }
+        if (path === '/devtools/api/replay' && req.method === 'POST' && subdomain && this.subdomainSockets.has(subdomain)) {
+          const payload = await req.json().catch(() => ({})) as { id?: number, requestId?: number }
+          const targetId = payload.requestId ?? payload.id
+          const logs = this.subdomainRequestLogs.get(subdomain) || []
+          const original = logs.find(entry => entry.id === targetId)
+          if (!original)
+            return Response.json({ success: false, error: 'Request not found' }, { status: 404 })
+
+          const headers = new Headers()
+          for (const [k, v] of Object.entries(original.headers)) {
+            if (v !== '<redacted>')
+              headers.set(k, v)
+          }
+          const replayReq = new Request(new URL(original.path, 'http://localhost').toString(), {
+            method: original.method,
+            headers,
+            ...(original.body && original.method !== 'GET' && original.method !== 'HEAD' ? { body: original.body } : {}),
+          })
+          const replayRes = await this.forwardRequest(replayReq, original.path, subdomain, server.requestIP(req)?.address)
+          return Response.json({ success: true, ok: true, status: replayRes.status })
         }
         if (path === '/devtools/api/stats' && subdomain) {
           return Response.json(this.getSubdomainStats(subdomain))
@@ -617,6 +681,10 @@ export class TunnelServer extends TypedEventEmitter<TunnelServerEvents> {
         perMessageDeflate: false,
 
         message: (ws, message) => {
+          if (ws.data.kind === 'desk') {
+            this.deskRelay.handleMessage(ws, String(message))
+            return
+          }
           try {
             const data = JSON.parse(String(message))
             if (this.options.verbose) debugLog('server', `Received WebSocket message: ${data.type}`, true)
@@ -682,11 +750,17 @@ export class TunnelServer extends TypedEventEmitter<TunnelServerEvents> {
         },
 
         open: (ws) => {
+          if (ws.data.kind === 'desk')
+            return
           debugLog('server', `WebSocket opened`, this.options.verbose)
           ws.send(MSG_CONNECTED)
         },
 
         close: (ws) => {
+          if (ws.data.kind === 'desk') {
+            this.deskRelay.handleClose(ws)
+            return
+          }
           if (ws.data.subdomain) {
             debugLog('server', `WebSocket closed for subdomain: ${ws.data.subdomain}`, this.options.verbose)
             this.removeSocket(ws.data.subdomain, ws)
@@ -699,6 +773,11 @@ export class TunnelServer extends TypedEventEmitter<TunnelServerEvents> {
       },
     })
 
+    // Reflect OS-assigned ephemeral port when started with `port: 0`.
+    if (this.server.port) {
+      this.options.port = this.server.port
+    }
+
     // Start idle connection cleanup interval
     this.idleCleanupInterval = setInterval(() => {
       this.cleanupIdleConnections()
@@ -707,6 +786,10 @@ export class TunnelServer extends TypedEventEmitter<TunnelServerEvents> {
 
     debugLog('server', `Server started on ${this.options.host}:${this.options.port}`, this.options.verbose)
     this.emit('start', { host: this.options.host, port: this.options.port })
+  }
+
+  public getPort(): number {
+    return this.server?.port ?? this.options.port
   }
 
   private cleanupIdleConnections(): void {

@@ -137,12 +137,21 @@ export async function deploySite(config: SiteDeployConfig = {}): Promise<SiteDep
     const rewrittenCount = await rewriteDocsLinks(docsDir)
     log(`Rewrote links in ${rewrittenCount} HTML files`)
 
-    // Copy marketing landing page as root index.html
+    // Compile the STX marketing landing page into root index.html
     const marketingPath = new URL('../ui/marketing/index.stx', import.meta.url).pathname
     const marketingFile = Bun.file(marketingPath)
     if (await marketingFile.exists()) {
-      await Bun.write(join(stageDir, 'index.html'), marketingFile)
-      log('Copied marketing page as root index.html')
+      const { renderTemplate } = await import('@stacksjs/stx')
+      const pkg = JSON.parse(await readFile(new URL('../../package.json', import.meta.url).pathname, 'utf-8')) as { version?: string }
+      const rendered = await renderTemplate(marketingPath, {
+        injectCSS: true,
+        processClientScripts: true,
+        context: {
+          version: pkg.version ?? '0.3.0',
+        },
+      })
+      await Bun.write(join(stageDir, 'index.html'), rendered)
+      log('Compiled STX marketing page to root index.html')
 
       // Copy marketing fonts to /fonts/
       const fontsDir = new URL('../ui/marketing/fonts', import.meta.url).pathname
