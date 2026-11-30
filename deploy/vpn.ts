@@ -167,7 +167,7 @@ async function main(): Promise<void> {
   log(`  Listening:   udp/${WG_PORT}, server key ${serverPublicKey}`)
   log('')
   log(`  Coordinator: ${coordinatorUrl} (auth key in ${serversPath})`)
-  log(`  BuddyVPN:    ${region} is configured — open the app and press Connect`)
+  log(`  VPN App:     ${region} is configured. Open the VPN app and press Connect`)
   log('')
   log(`  Verify e2e:  bun run verify:vpn`)
   log(`  Tear down:   bun run destroy:vpn`)

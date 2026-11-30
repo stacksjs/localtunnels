@@ -86,7 +86,7 @@ const year = new Date().getFullYear()
       padding: 0 24px;
     }
 
-    /* ---------- App Section Tone Ramps (exact match to BuddyVPN desktop app) ---------- */
+    /* ---------- App Section Tone Ramps (matched to VPN & Remote Desk apps) ---------- */
     [data-tone='overview'] {
       --tone-a: #d27bff;
       --tone-b: #7a2fe0;
@@ -702,7 +702,7 @@ const year = new Date().getFullYear()
         <div class="hero-shot">
           <img
             src="/images/desktop-overview.png"
-            alt="BuddyVPN Overview window on macOS showing Remote Desk, VPN, and Local Tunnels"
+            alt="Desktop Overview window on macOS showing Remote Desk, VPN, and Local Tunnels"
             width="1280"
             height="800"
           />
@@ -784,7 +784,7 @@ const year = new Date().getFullYear()
         <div class="shot-frame">
           <img
             src="/images/desktop-remote-desk.png"
-            alt="BuddyVPN Remote Desk view showing 9-digit Desk ID, saved machines, unattended PIN, and macOS permissions"
+            alt="Remote Desk view showing 9-digit Desk ID, saved machines, unattended PIN, and macOS permissions"
             width="1280"
             height="800"
           />
@@ -795,7 +795,7 @@ const year = new Date().getFullYear()
         <div class="shot-frame">
           <img
             src="/images/desktop-vpn.png"
-            alt="BuddyVPN VPN view showing connect orb, exit locations, and mobile QR pairing"
+            alt="VPN view showing connect orb, exit locations, and mobile QR pairing"
             width="1280"
             height="800"
           />
@@ -850,7 +850,7 @@ const year = new Date().getFullYear()
           <div class="bento-shot">
             <img
               src="/images/desktop-tunnels.png"
-              alt="BuddyVPN Local Tunnels screen showing active public HTTPS URL and live request inspector"
+              alt="Local Tunnels screen showing active public HTTPS URL and live request inspector"
               width="1280"
               height="800"
             />
@@ -885,7 +885,7 @@ const year = new Date().getFullYear()
         <div class="pillar pillar-tinted" data-tone="desk">
           <span class="pillar-tile" aria-hidden="true"><span class="i-f7-device-phone-portrait"></span></span>
           <h3>Mobile remote navigation</h3>
-          <p>Connect to your Mac from the BuddyVPN mobile app over Craft UIKit with a 4-way pointer pad, fine and fast cursor speeds, scroll buttons, and macOS shortcuts.</p>
+          <p>Connect to your Mac from the Remote Desk mobile app over Craft UIKit and Android with a 4-way pointer pad, fine and fast cursor speeds, scroll buttons, and macOS shortcuts.</p>
         </div>
 
         <div class="pillar" data-tone="vpn">

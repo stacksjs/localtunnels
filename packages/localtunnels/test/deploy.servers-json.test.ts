@@ -8,7 +8,27 @@ import {
   readServerMap,
   writeServerEntry,
 } from '../../../deploy/servers-json'
-import { parseServers } from '../../buddyvpn/src/vpn/control'
+
+const VALID_COORDINATOR_URL = /^wss?:\/\/[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*(?::\d{1,5})?$/i
+const VALID_AUTH_KEY = /^[A-Za-z0-9+/_=-]{16,128}$/
+const VALID_EXIT_KEY = /^(?:auto|[A-Za-z0-9+/]{43}=)$/
+const KNOWN_REGIONS = new Set(['us-west', 'us-east', 'eu-central', 'eu-west', 'ap-east'])
+
+/** Mirrors ts-vpn/desktop `parseServers` contract so deploy output stays compatible with stacksjs/vpn. */
+function parseServers(raw: unknown): Record<string, { coordinatorUrl: string, authKey?: string, useExit?: string }> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  const out: Record<string, { coordinatorUrl: string, authKey?: string, useExit?: string }> = {}
+  for (const [region, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!KNOWN_REGIONS.has(region) || !value || typeof value !== 'object') continue
+    const rec = value as Record<string, unknown>
+    if (typeof rec.coordinatorUrl !== 'string' || !VALID_COORDINATOR_URL.test(rec.coordinatorUrl)) continue
+    const entry: { coordinatorUrl: string, authKey?: string, useExit?: string } = { coordinatorUrl: rec.coordinatorUrl }
+    if (typeof rec.authKey === 'string' && VALID_AUTH_KEY.test(rec.authKey)) entry.authKey = rec.authKey
+    if (typeof rec.useExit === 'string' && VALID_EXIT_KEY.test(rec.useExit)) entry.useExit = rec.useExit
+    out[region] = entry
+  }
+  return out
+}
 
 const scratch = () => mkdtempSync(join(tmpdir(), 'lt-servers-json-'))
 

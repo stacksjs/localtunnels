@@ -9,31 +9,31 @@
 
 # localtunnels
 
-> Open-source **localhost tunnels**, **private VPN** (`BuddyVPN`), and **Remote Desk** built with **Bun**, **Zig**, **Craft**, and **STX**.
+> Open-source **localhost tunnels**, **private VPN**, and **Remote Desk** infrastructure built with **Bun**, **Zig**, **Craft**, and **STX**.
 
 ---
 
 ## Screenshots
 
 <p align="center">
-  <img src=".github/art/screenshots/desktop-overview.png" alt="BuddyVPN Overview window on macOS showing Remote Desk, VPN, and Local Tunnels" width="100%" />
+  <img src=".github/art/screenshots/desktop-overview.png" alt="Desktop Overview window on macOS showing Remote Desk, VPN, and Local Tunnels" width="100%" />
 </p>
 
 <table>
   <tr>
     <td width="50%">
       <strong>Remote Desk</strong><br />
-      <img src=".github/art/screenshots/desktop-remote-desk.png" alt="BuddyVPN Remote Desk desktop view with 9-digit Desk ID, unattended PIN, saved machines, and macOS permission status" />
+      <img src=".github/art/screenshots/desktop-remote-desk.png" alt="Remote Desk desktop view with 9-digit Desk ID, unattended PIN, saved machines, and macOS permission status" />
     </td>
     <td width="50%">
       <strong>VPN</strong><br />
-      <img src=".github/art/screenshots/desktop-vpn.png" alt="BuddyVPN VPN desktop view with connect orb, exit locations, and QR phone pairing" />
+      <img src=".github/art/screenshots/desktop-vpn.png" alt="VPN desktop view with connect orb, exit locations, and QR phone pairing" />
     </td>
   </tr>
   <tr>
     <td width="50%">
       <strong>Local Tunnels</strong><br />
-      <img src=".github/art/screenshots/desktop-tunnels.png" alt="BuddyVPN Local Tunnels desktop view with quick port expose, active tunnel URL, and live request replay" />
+      <img src=".github/art/screenshots/desktop-tunnels.png" alt="Local Tunnels desktop view with quick port expose, active tunnel URL, and live request replay" />
     </td>
     <td width="50%">
       <strong>Built-in Web DevTools (<code>/devtools</code>)</strong><br />
@@ -48,9 +48,8 @@
 
 - **Local Tunnels**: Expose any localhost port over HTTPS with binary-safe forwarding, standard proxy headers (`X-Forwarded-For` / `-Host` / `-Proto`), `APP_NAME`-aware subdomains, automatic collision handling, and DNS-over-HTTPS resolution on macOS `.dev`.
 - **Built-in STX DevTools & Metrics**: Inspect live HTTP traffic at `/devtools` with method and text filters, latency timelines, JSON syntax highlighting, cURL export, one-click **Replay**, and Prometheus `/metrics` + `/status`.
-- **Remote Desk**: Reach remote Macs by a 9-digit Desk ID over a zero-storage WebSocket relay (`/desk/ws` or standalone `lt desk:relay`), with interactive host approval, scrypt-hashed unattended PINs, CoreGraphics mouse/keyboard/scroll injection, clipboard sync, file transfer, view-only mode, and a saved Address Book.
-- **Private VPN (`BuddyVPN`)**: Built on the WireGuard v1 protocol (`Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s`) in a dependency-free Zig core (`libltvpn`), with full-tunnel routing, packet-filter kill switch, peer-discovery coordinator, UDP hole punching with encrypted relay fallback, and one-click macOS menu bar and mobile toggles.
-- **Native Desktop & Mobile Apps (STX + Craft)**: macOS desktop app (`packages/buddyvpn`) using `@stacksjs/components` (`AppearancePicker`, `SettingsGroup`, `SettingsRow`, `Switch`) with section-toned windows, collapsible sidebar, and `⌘1..⌘4` navigation, plus an iOS/Android native UIKit app (`packages/buddyvpn-mobile`) with a 4-way pointer pad, scroll controls, remote keystrokes, clipboard push, and one-tap macOS shortcuts (`⌘ Space`, `⌘ Tab`, `Return`, `Esc`).
+- **Remote Desk**: Reach remote Macs by a 9-digit Desk ID over a zero-storage WebSocket relay (`/desk/ws` or standalone `lt desk:relay`), with interactive host approval, scrypt-hashed unattended PINs, CoreGraphics mouse/keyboard/scroll injection, clipboard sync, file transfer, view-only mode, and a saved Address Book. Powered by [ts-remote-desk](https://github.com/stacksjs/ts-remote-desk) and the standalone [Remote Desk](https://github.com/stacksjs/remote-desk) Stacks app (macOS, web, iOS, Android).
+- **Private VPN**: Built on a dependency-free Zig core (`libltvpn`), with full-tunnel routing, packet-filter kill switch, peer-discovery coordinator, UDP hole punching with encrypted relay fallback, and one-click desktop and mobile toggles. Powered by [ts-vpn](https://github.com/stacksjs/ts-vpn) and the standalone [VPN](https://github.com/stacksjs/vpn) Stacks app (macOS, web, iOS, Android).
 - **Self-Hostable Anywhere**: Run the tunnel server and Remote Desk relay anywhere Bun runs, or deploy to AWS EC2 or Hetzner Cloud in one command via [ts-cloud](https://github.com/stacksjs/ts-cloud).
 
 ---
@@ -180,7 +179,7 @@ const pinHash = hashPin('2468')
 console.log(verifyPin('2468', pinHash)) // true
 ```
 
-In the **BuddyVPN** desktop app (`packages/buddyvpn`), Remote Desk gives you:
+In the standalone [**Remote Desk**](https://github.com/stacksjs/remote-desk) desktop & mobile app (built with Stacks, STX, Craft, and `ts-remote-desk`), you get:
 
 - Your Mac's permanent 9-digit Desk ID with 1-click copy and Online/Offline sharing status
 - Interactive host approval (`Accept & Control` / `View Only` / `Decline`) or unattended PIN access
@@ -190,39 +189,18 @@ In the **BuddyVPN** desktop app (`packages/buddyvpn`), Remote Desk gives you:
 
 ---
 
-## Native Desktop & Mobile Apps (STX + Craft)
+## Companion Stacks Apps (Desktop, Web, iOS & Android)
 
-All desktop and mobile UIs are authored in **`.stx`** templates wrapping **Craft** (`@stacksjs/stx` + `@stacksjs/desktop` + `craft-native`).
+The standalone desktop and mobile apps are authored in **`.stx`** templates wrapping **Craft** (`@stacksjs/stx` + `@stacksjs/desktop` + `craft-native`):
 
-### Desktop App (`packages/buddyvpn`)
-
-The macOS desktop app unifies **Remote Desk**, **WireGuard VPN** (with an always-accessible 1-click sidebar VPN widget and a compact `?compact=1` menu bar popover), **Local Tunnels**, and **Settings**:
-
-```sh
-# Compile STX desktop UI -> packages/buddyvpn/web/index.html
-bun run --cwd packages/buddyvpn build:web
-
-# Run the desktop agent locally
-bun run --cwd packages/buddyvpn dev
-
-# Build the signed macOS BuddyVPN.app & .dmg
-bun run build:app
-```
-
-### Mobile App (`packages/buddyvpn-mobile`)
-
-Native iOS & Android screens compiled directly from `.stx` into Craft native UIKit/View trees (`connect.stx`, `locations.stx`, `settings.stx`, `desk.stx`, `tunnels.stx`):
-
-- **1-Tap WireGuard VPN**: connect/disconnect, QR pairing from BuddyVPN macOS, exit location picker, and Cloudflare / Google / Quad9 DNS presets.
-- **Remote Desk Computer Navigation (`screens/desk.stx`)**: connect to your Mac by 9-digit Desk ID + optional PIN, watch the live display stream, and **navigate your computer from your phone** using the precision/fast pointer D-pad, Click / 2× Click / Right Click, Scroll ↑/↓, remote keystroke typing, Mac clipboard push, and 1-tap macOS shortcuts (`⌘ Space`, `⌘ Tab`, `Return`, `Delete`, `Esc`, `⌘ C`, `⌘ V`, arrow keys).
-- **Local Tunnels Inspector (`screens/tunnels.stx`)**: monitor live tunnel request counters, inspect recent HTTP traffic, and trigger 1-tap request replay.
+- [**VPN**](https://github.com/stacksjs/vpn) (`ts-vpn`): unified private VPN app for macOS, web, iOS, and Android with one-click connect, exit location selector, QR phone pairing, Apple System Settings window, self-updater, and native iOS `NEPacketTunnelProvider` sources.
+- [**Remote Desk**](https://github.com/stacksjs/remote-desk) (`ts-remote-desk`): self-hosted remote desktop app for macOS, web, iOS, and Android with 9-digit Desk IDs, unattended PINs, Address Book, live viewer, and mobile touch trackpad + macOS shortcut bar.
 
 ```sh
-# Compile all 5 native Craft screens
-bun run --cwd packages/buddyvpn-mobile build:web
-
-# Run mobile screen & native contract tests
-bun test packages/buddyvpn-mobile/test
+# Inside either app (stacksjs/vpn or stacksjs/remote-desk)
+bun run dev:desktop
+bun run build:ios
+bun run build:android
 ```
 
 ---
@@ -299,9 +277,7 @@ bun run destroy:vpn
 | Package | Path | Description |
 |---|---|---|
 | `localtunnels` | [`packages/localtunnels`](packages/localtunnels) | CLI (`lt`), HTTP/WS `TunnelServer` & `TunnelClient`, STX DevTools & Marketing UIs, `localtunnels/desk`, `localtunnels/vpn`, `localtunnels/cloud` |
-| `@localtunnels/buddyvpn` | [`packages/buddyvpn`](packages/buddyvpn) | Native macOS Craft + STX desktop app (Remote Desk + WireGuard VPN + Local Tunnels + menu bar popover) |
-| `buddyvpn-mobile` | [`packages/buddyvpn-mobile`](packages/buddyvpn-mobile) | Native iOS & Android Craft + STX app (VPN + QR pairing + Remote Desk computer navigation + Tunnels inspector) |
-| `vpn-core` | [`packages/vpn-core`](packages/vpn-core) | Dependency-free Zig WireGuard v1 (`libltvpn`) native library & RFC test vectors |
+| `vpn-core` | [`packages/vpn-core`](packages/vpn-core) | Dependency-free Zig VPN core (`libltvpn`) native library & RFC test vectors |
 
 ---
 
