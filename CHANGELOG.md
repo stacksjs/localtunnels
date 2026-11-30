@@ -1,5 +1,19 @@
 # Changelog
 
+[Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.4...v0.3.5)
+
+## ✨ Features
+
+- **ui**: adopt SystemCleaner STX shell components and refresh marketing UI and copy ([64dcafe](https://github.com/stacksjs/localtunnels/commit/64dcafe)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🔧 Chores
+
+- release v0.3.5 ([0584d14](https://github.com/stacksjs/localtunnels/commit/0584d14)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.3...v0.3.4)
 
 ## ✨ Features

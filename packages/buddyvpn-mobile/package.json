@@ -1,7 +1,7 @@
 {
   "name": "@localtunnels/buddyvpn-mobile",
   "type": "module",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "private": true,
   "description": "BuddyVPN for iOS — the phone app, drawn in a Craft native shell.",
   "license": "MIT",
