@@ -2022,6 +2022,15 @@
 
     async function checkUpdateBadge() {
       try {
+        const autoEnabled = (() => { try { return localStorage.getItem('bv:auto-update') !== 'false' } catch { return true } })()
+        const lastCheck = (() => { try { return Number(localStorage.getItem('bv:last-auto-check') || 0) } catch { return 0 } })()
+        const dayMs = 24 * 60 * 60 * 1000
+        if (autoEnabled && Date.now() - lastCheck >= dayMs) {
+          try { localStorage.setItem('bv:last-auto-check', String(Date.now())) } catch {}
+          const checked = await api('/api/self-update/check')
+          updateAvailable.set(checked?.state === 'available' || checked?.state === 'installed')
+          return
+        }
         const res = await api('/api/self-update/status')
         updateAvailable.set(res?.state === 'available' || res?.state === 'installed')
       }

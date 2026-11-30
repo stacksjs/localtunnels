@@ -66,6 +66,15 @@ export interface MobileConfig {
     appearance: 'system' | 'light' | 'dark'
     capabilities: MobileCapabilities
   }
+  android: {
+    appName: string
+    packageName: string
+    version: string
+    versionCode: number
+    urlSchemes: string[]
+    appearance: 'system' | 'light' | 'dark'
+    capabilities: Omit<MobileCapabilities, 'networkExtension'>
+  }
 }
 
 const config: MobileConfig = {
@@ -97,6 +106,20 @@ const config: MobileConfig = {
        * com.apple.developer.networking.networkextension.
        */
       networkExtension: false,
+      haptics: true,
+      secureStorage: true,
+      pushNotifications: false,
+      deepLinks: true,
+    },
+  },
+  android: {
+    appName: 'BuddyVPN',
+    packageName: 'org.localtunnels.buddyvpn',
+    version: '0.3.8',
+    versionCode: 1,
+    urlSchemes: ['buddyvpn'],
+    appearance: 'system',
+    capabilities: {
       haptics: true,
       secureStorage: true,
       pushNotifications: false,

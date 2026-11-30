@@ -113,14 +113,24 @@ const { ios } = config
 const nativeScreens: Record<string, string> = {
   '/': 'connect',
   '/locations': 'locations',
+  '/desk': 'desk',
+  '/tunnels': 'tunnels',
   '/settings': 'settings',
 }
+
+const tabs = [
+  { id: '/', title: 'VPN', symbol: 'shield.lefthalf.filled' },
+  { id: '/desk', title: 'Remote Desk', symbol: 'desktopcomputer' },
+  { id: '/tunnels', title: 'Tunnels', symbol: 'link' },
+  { id: '/settings', title: 'Settings', symbol: 'gearshape' },
+]
 
 const craft = {
   appName: ios.appName,
   bundleId: ios.bundleId,
   renderer: 'native' as const,
   nativeScreens,
+  tabs,
   // An absolute path, not a filename: the builder opens this to copy it into
   // the project, resolving it against the working directory rather than
   // against the config. A bare name only works when the build happens to run
