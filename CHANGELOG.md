@@ -1,5 +1,19 @@
 # Changelog
 
+[Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.7...v0.3.8)
+
+## ✨ Features
+
+- **buddyvpn**: add standalone macOS Settings window, live self-updater, and tight 1080x680 height ([5c03cfe](https://github.com/stacksjs/localtunnels/commit/5c03cfe)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🔧 Chores
+
+- release v0.3.8 ([6d8917f](https://github.com/stacksjs/localtunnels/commit/6d8917f)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.6...v0.3.7)
 
 ## ✨ Features
