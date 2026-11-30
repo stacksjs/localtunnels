@@ -1,5 +1,19 @@
 # Changelog
 
+[Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.8...v0.3.9)
+
+## ✨ Features
+
+- **mobile**: add Android build, wire all 5 iOS/Android routes with tabs, and enable daily auto-update check ([da63fba](https://github.com/stacksjs/localtunnels/commit/da63fba)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🔧 Chores
+
+- release v0.3.9 ([44f84df](https://github.com/stacksjs/localtunnels/commit/44f84df)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.7...v0.3.8)
 
 ## ✨ Features
