@@ -1,5 +1,19 @@
 # Changelog
 
+[Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.9...v0.3.10)
+
+## ♻️ Code Refactoring
+
+- **vpn**: remove duplicate buddyvpn app packages in favor of unified stacksjs/vpn app ([7984677](https://github.com/stacksjs/localtunnels/commit/7984677)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🔧 Chores
+
+- release v0.3.10 ([db70c3c](https://github.com/stacksjs/localtunnels/commit/db70c3c)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.8...v0.3.9)
 
 ## ✨ Features

@@ -14,7 +14,7 @@
     },
     "packages/localtunnels": {
       "name": "localtunnels",
-      "version": "0.3.9",
+      "version": "0.3.10",
       "bin": {
         "localtunnel": "./dist/bin/cli.js",
         "lt": "./dist/bin/cli.js",
@@ -32,7 +32,7 @@
     },
     "packages/vpn-core": {
       "name": "@localtunnels/vpn-core",
-      "version": "0.3.9",
+      "version": "0.3.10",
     },
   },
   "overrides": {
