@@ -9,14 +9,14 @@
 
 # localtunnels
 
-> Open-source **localhost tunnels**, **WireGuard v1 VPN** (`BuddyVPN`), and **Remote Desk** built with **Bun**, **Zig**, **Craft**, and **STX**.
+> Open-source **localhost tunnels**, **private VPN** (`BuddyVPN`), and **Remote Desk** built with **Bun**, **Zig**, **Craft**, and **STX**.
 
 ---
 
 ## Screenshots
 
 <p align="center">
-  <img src=".github/art/screenshots/desktop-overview.png" alt="BuddyVPN Overview window on macOS showing Remote Desk, WireGuard VPN, and Local Tunnels" width="100%" />
+  <img src=".github/art/screenshots/desktop-overview.png" alt="BuddyVPN Overview window on macOS showing Remote Desk, VPN, and Local Tunnels" width="100%" />
 </p>
 
 <table>
@@ -26,8 +26,8 @@
       <img src=".github/art/screenshots/desktop-remote-desk.png" alt="BuddyVPN Remote Desk desktop view with 9-digit Desk ID, unattended PIN, saved machines, and macOS permission status" />
     </td>
     <td width="50%">
-      <strong>WireGuard v1 VPN</strong><br />
-      <img src=".github/art/screenshots/desktop-vpn.png" alt="BuddyVPN WireGuard VPN desktop view with connect orb, exit locations, and QR phone pairing" />
+      <strong>VPN</strong><br />
+      <img src=".github/art/screenshots/desktop-vpn.png" alt="BuddyVPN VPN desktop view with connect orb, exit locations, and QR phone pairing" />
     </td>
   </tr>
   <tr>
@@ -49,7 +49,7 @@
 - **Local Tunnels**: Expose any localhost port over HTTPS with binary-safe forwarding, standard proxy headers (`X-Forwarded-For` / `-Host` / `-Proto`), `APP_NAME`-aware subdomains, automatic collision handling, and DNS-over-HTTPS resolution on macOS `.dev`.
 - **Built-in STX DevTools & Metrics**: Inspect live HTTP traffic at `/devtools` with method and text filters, latency timelines, JSON syntax highlighting, cURL export, one-click **Replay**, and Prometheus `/metrics` + `/status`.
 - **Remote Desk**: Reach remote Macs by a 9-digit Desk ID over a zero-storage WebSocket relay (`/desk/ws` or standalone `lt desk:relay`), with interactive host approval, scrypt-hashed unattended PINs, CoreGraphics mouse/keyboard/scroll injection, clipboard sync, file transfer, view-only mode, and a saved Address Book.
-- **WireGuard v1 VPN (`BuddyVPN`)**: Native `Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s` implementation in a dependency-free Zig core (`libltvpn`), with full-tunnel routing, packet-filter kill switch, peer-discovery coordinator, UDP hole punching with encrypted relay fallback, and one-click macOS menu bar and mobile toggles.
+- **Private VPN (`BuddyVPN`)**: Built on the WireGuard v1 protocol (`Noise_IKpsk2_25519_ChaChaPoly_BLAKE2s`) in a dependency-free Zig core (`libltvpn`), with full-tunnel routing, packet-filter kill switch, peer-discovery coordinator, UDP hole punching with encrypted relay fallback, and one-click macOS menu bar and mobile toggles.
 - **Native Desktop & Mobile Apps (STX + Craft)**: macOS desktop app (`packages/buddyvpn`) using `@stacksjs/components` (`AppearancePicker`, `SettingsGroup`, `SettingsRow`, `Switch`) with section-toned windows, collapsible sidebar, and `⌘1..⌘4` navigation, plus an iOS/Android native UIKit app (`packages/buddyvpn-mobile`) with a 4-way pointer pad, scroll controls, remote keystrokes, clipboard push, and one-tap macOS shortcuts (`⌘ Space`, `⌘ Tab`, `Return`, `Esc`).
 - **Self-Hostable Anywhere**: Run the tunnel server and Remote Desk relay anywhere Bun runs, or deploy to AWS EC2 or Hetzner Cloud in one command via [ts-cloud](https://github.com/stacksjs/ts-cloud).
 

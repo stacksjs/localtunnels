@@ -72,7 +72,7 @@
       </button>
       <button type="button" class="profile-menu-item" role="menuitem" @click="toggleVpn(); closeProfileMenu()">
         <span class="i-f7-shield-lefthalf-fill" aria-hidden="true"></span>
-        <span :text="vpnConnected() ? 'Disconnect VPN' : 'Connect WireGuard VPN'"></span>
+        <span :text="vpnConnected() ? 'Disconnect VPN' : 'Connect VPN'"></span>
       </button>
       <div class="profile-menu-sep" role="separator"></div>
       <button type="button" class="profile-menu-item" role="menuitem" @click="selectTab('settings'); closeProfileMenu()">

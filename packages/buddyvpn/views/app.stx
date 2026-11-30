@@ -1538,7 +1538,7 @@
     const TAB_META = {
       overview: { title: 'Overview', tone: 'overview' },
       desk: { title: 'Remote Desk', tone: 'desk' },
-      vpn: { title: 'WireGuard VPN', tone: 'vpn' },
+      vpn: { title: 'VPN', tone: 'vpn' },
       tunnels: { title: 'Local Tunnels', tone: 'tunnels' },
       settings: { title: 'Settings', tone: '' },
     }
@@ -1728,16 +1728,16 @@
       return `${h}:${m}:${s}`
     })
     const vpnHeadline = derived(() => {
-      if (vpnPhase() === 'connecting') return 'Establishing WireGuard tunnel...'
-      if (vpnPhase() === 'disconnecting') return 'Closing WireGuard tunnel...'
-      if (vpnCoordinatorUnreachable()) return 'Tunnel stalled'
+      if (vpnPhase() === 'connecting') return 'Connecting VPN...'
+      if (vpnPhase() === 'disconnecting') return 'Disconnecting VPN...'
+      if (vpnCoordinatorUnreachable()) return 'Connection stalled'
       if (vpnConnected()) return `Protected via ${currentRegionLabel()}`
       return 'Ready to connect'
     })
     const vpnLede = derived(() => {
       if (vpnConnected())
-        return 'All traffic is routed through your WireGuard exit node with local DNS protection.'
-      return 'Route this Mac through your own WireGuard exit servers with optional kill switch and mobile QR pairing.'
+        return 'All traffic is encrypted through your private exit node with local DNS protection.'
+      return 'Encrypt your Mac through your own private exit servers with an optional kill switch and phone QR pairing.'
     })
     const vpnPublicKeyShort = derived(() => {
       const pub = vpnIdentity()?.publicKey
@@ -1774,12 +1774,12 @@
       if (n === 3) return 'Desk, VPN, and tunnels are active'
       const parts = []
       if (deskActive()) parts.push('Remote Desk')
-      if (vpnConnected()) parts.push('WireGuard VPN')
+      if (vpnConnected()) parts.push('VPN')
       if (runningTunnelsCount() > 0) parts.push(`${runningTunnelsCount()} live ${runningTunnelsCount() === 1 ? 'tunnel' : 'tunnels'}`)
       return `${parts.join(' and ')} active`
     })
     const overviewLede = derived(() => {
-      return 'Control remote Macs, route traffic through your own WireGuard nodes, and expose local ports over HTTPS from one local-first app.'
+      return 'Control remote Macs, encrypt traffic through your own VPN servers, and expose local ports over HTTPS from one local-first app.'
     })
     const deskSummaryCaption = derived(() => {
       if (deskSessionActive()) return `Connected to ${deskSession()?.remoteName || deskSession()?.remoteDeskId}`
@@ -1838,10 +1838,10 @@
     function copyVpnPublicKey() {
       const pub = vpnIdentity()?.publicKey
       if (!pub) {
-        showToast('Connect once to generate a WireGuard key')
+        showToast('Connect once to generate a device key')
         return
       }
-      copyText(pub, 'WireGuard public key copied')
+      copyText(pub, 'Device public key copied')
     }
 
     function openMainWindow() {
@@ -1976,7 +1976,7 @@
         try {
           const res = await api('/api/disconnect')
           if (!res.success && res.error) vpnError.set(res.error)
-          else showToast('WireGuard VPN disconnected')
+          else showToast('VPN disconnected')
         }
         finally {
           vpnPhase.set('')

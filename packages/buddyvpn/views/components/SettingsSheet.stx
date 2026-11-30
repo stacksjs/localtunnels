@@ -74,7 +74,7 @@
 
       <SettingsRow
         label="DNS resolver"
-        description="Resolver used while WireGuard is connected."
+        description="Resolver used while VPN is connected."
         icon="i-f7-antenna-radiowaves-left-right"
         tone="purple"
         setting="dns"
@@ -156,7 +156,7 @@
       <SettingsRow label="BuddyVPN version" setting="app-version">
         <span class="settings-val mono-num" :text="versions().app || '{{ version }}'"></span>
       </SettingsRow>
-      <SettingsRow label="CLI &amp; WireGuard core" setting="cli-version">
+      <SettingsRow label="CLI &amp; VPN engine" setting="cli-version">
         <span class="settings-val mono-num" :text="versions().cli || 'Bundled'"></span>
       </SettingsRow>
       <SettingsRow label="Privileged helper" :description="helperMeta().ready ? 'Installed and ready for password-free VPN toggles.' : 'Not installed; macOS will ask for your password on connect.'" setting="helper">

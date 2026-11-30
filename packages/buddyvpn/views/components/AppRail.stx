@@ -52,7 +52,7 @@
       <span class="side-tile" aria-hidden="true">
         <span class="i-f7-shield-lefthalf-fill"></span>
       </span>
-      <span class="side-label">WireGuard VPN</span>
+      <span class="side-label">VPN</span>
       <span class="side-pulse" aria-hidden="true"></span>
       <kbd class="side-shortcut">⌘3</kbd>
     </button>

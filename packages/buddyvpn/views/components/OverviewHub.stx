@@ -73,7 +73,7 @@
     <button type="button" class="hub-module" data-tone="vpn" @click="selectTab('vpn')">
       <span class="hub-module-head">
         <span class="hub-module-tile" aria-hidden="true"><span class="i-f7-shield-lefthalf-fill"></span></span>
-        <span class="hub-module-name">WireGuard VPN</span>
+        <span class="hub-module-name">VPN</span>
       </span>
       <span class="hub-module-orb" aria-hidden="true"><span class="i-f7-shield-lefthalf-fill"></span></span>
       <span class="hub-module-value" :text="vpnConnected() ? vpnTimerText() : currentRegionShort()"></span>

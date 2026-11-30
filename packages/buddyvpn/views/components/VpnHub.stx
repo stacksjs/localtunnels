@@ -40,7 +40,7 @@
     </div>
 
     <div class="hub-intro">
-      <h1 class="hub-name">WireGuard VPN</h1>
+      <h1 class="hub-name">VPN</h1>
       <p class="hub-headline" :text="vpnHeadline()"></p>
       <p class="hub-lede" :text="vpnLede()"></p>
 
@@ -49,7 +49,7 @@
           <span class="hub-feature-icon" aria-hidden="true"><span class="i-f7-lock-fill"></span></span>
           <span class="hub-feature-text">
             <span class="hub-feature-name">Kill switch</span>
-            <span class="hub-feature-desc">Blocks non-VPN traffic if the WireGuard tunnel drops unexpectedly.</span>
+            <span class="hub-feature-desc">Blocks unprotected traffic if the VPN connection drops unexpectedly.</span>
           </span>
           <span class="hub-feature-metric" :text="settingsState().killSwitch ? 'On' : 'Off'"></span>
           <span class="hub-feature-chevron i-f7-chevron-right" aria-hidden="true"></span>
@@ -59,7 +59,7 @@
           <span class="hub-feature-icon" aria-hidden="true"><span class="i-f7-qrcode"></span></span>
           <span class="hub-feature-text">
             <span class="hub-feature-name">Pair phone or tablet</span>
-            <span class="hub-feature-desc">Scan a WireGuard QR code to add this exit region on iOS or Android.</span>
+            <span class="hub-feature-desc">Scan a QR code to add this exit region on iOS or Android.</span>
           </span>
           <span class="hub-feature-metric" :text="pairingOpen() ? 'Hide QR' : 'Show QR'"></span>
           <span class="hub-feature-chevron i-f7-chevron-right" aria-hidden="true"></span>
@@ -68,7 +68,7 @@
         <button type="button" class="hub-feature" @click="copyVpnPublicKey()">
           <span class="hub-feature-icon" aria-hidden="true"><span class="i-f7-doc-on-doc"></span></span>
           <span class="hub-feature-text">
-            <span class="hub-feature-name">Device WireGuard key</span>
+            <span class="hub-feature-name">Device public key</span>
             <span class="hub-feature-desc mono-num" :text="vpnPublicKeyShort()"></span>
           </span>
           <span class="hub-feature-metric">Copy</span>
@@ -135,7 +135,7 @@
           <div class="pairing-qr" :show="Boolean(pairingData()?.svg)" :html="pairingData()?.svg || ''"></div>
           <p class="hub-panel-empty" :show="!pairingData()?.svg" :text="pairingError() || 'Loading pairing QR code...'"></p>
           <p class="hub-panel-note" :show="Boolean(pairingData()?.svg)">
-            Scan in the BuddyVPN mobile app or WireGuard client to pair <strong :text="currentRegionLabel()"></strong>.
+            Scan in the BuddyVPN mobile app to pair <strong :text="currentRegionLabel()"></strong>.
           </p>
         </div>
 
@@ -166,7 +166,7 @@
               <span class="hub-info-val mono-num" :text="vpnLocationLabel()"></span>
             </div>
             <div class="hub-info-line">
-              <span class="hub-info-label">WireGuard core</span>
+              <span class="hub-info-label">VPN engine</span>
               <span class="hub-info-val" :text="vpnCoreStatus()"></span>
             </div>
           </div>
