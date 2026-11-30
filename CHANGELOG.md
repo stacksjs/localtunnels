@@ -1,5 +1,19 @@
 # Changelog
 
+[Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.6...v0.3.7)
+
+## ✨ Features
+
+- **ui**: optimize narrow layouts, topnav collision, tunnel presets, and honest allowLan settings ([568386a](https://github.com/stacksjs/localtunnels/commit/568386a)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🔧 Chores
+
+- release v0.3.7 ([2dd7d26](https://github.com/stacksjs/localtunnels/commit/2dd7d26)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.5...v0.3.6)
 
 ## 🔧 Chores

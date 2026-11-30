@@ -1,7 +1,7 @@
 {
   "name": "@localtunnels/buddyvpn",
   "type": "module",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "private": true,
   "description": "BuddyVPN — the localtunnels VPN, as a macOS app.",
   "license": "MIT",
