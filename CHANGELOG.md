@@ -1,5 +1,19 @@
 # Changelog
 
+[Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.3...v0.3.4)
+
+## ✨ Features
+
+- polish STX+Craft desktop UI, add mobile computer navigation, complete marketing page with real screenshots, and refresh README ([a8a4283](https://github.com/stacksjs/localtunnels/commit/a8a4283)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## 🔧 Chores
+
+- release v0.3.4 ([9a33599](https://github.com/stacksjs/localtunnels/commit/9a33599)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.2...v0.3.3)
 
 ## ✨ Features
