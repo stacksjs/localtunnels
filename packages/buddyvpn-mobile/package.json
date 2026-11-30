@@ -11,7 +11,7 @@
     "typecheck": "bunx tsc --noEmit --project tsconfig.json"
   },
   "devDependencies": {
-    "@stacksjs/stx": "0.2.974",
+    "@stacksjs/stx": "0.2.978",
     "craft-native": "0.0.554"
   }
 }

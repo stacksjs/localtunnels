@@ -75,9 +75,13 @@
         <span :text="vpnConnected() ? 'Disconnect VPN' : 'Connect VPN'"></span>
       </button>
       <div class="profile-menu-sep" role="separator"></div>
-      <button type="button" class="profile-menu-item" role="menuitem" @click="selectTab('settings'); closeProfileMenu()">
+      <button type="button" class="profile-menu-item" role="menuitem" @click="openSettings('software-update'); closeProfileMenu()">
+        <span class="i-f7-arrow-down-circle-fill" aria-hidden="true"></span>
+        <span>Check for Updates…</span>
+      </button>
+      <button type="button" class="profile-menu-item" role="menuitem" @click="openSettings(); closeProfileMenu()">
         <span class="i-f7-gear-alt-fill" aria-hidden="true"></span>
-        <span>Settings</span>
+        <span>Settings…</span>
         <kbd class="profile-menu-kbd">⌘,</kbd>
       </button>
     </div>

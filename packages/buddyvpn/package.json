@@ -12,9 +12,9 @@
     "dev": "bun run src/launcher.ts agent"
   },
   "dependencies": {
-    "@stacksjs/components": "0.2.973",
-    "@stacksjs/desktop": "0.2.974",
-    "@stacksjs/stx": "0.2.974",
+    "@stacksjs/components": "0.2.978",
+    "@stacksjs/desktop": "0.2.978",
+    "@stacksjs/stx": "0.2.978",
     "craft-native": "0.0.554",
     "localtunnels": "workspace:*",
     "uqr": "^0.1.2"

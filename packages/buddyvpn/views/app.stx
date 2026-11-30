@@ -267,6 +267,14 @@
       flex: none;
     }
     .side-row[data-scanning='true'] .side-pulse { display: inline-block; }
+    .side-update-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff453a;
+      box-shadow: 0 0 0 2px rgb(255 69 58 / .25);
+      flex: none;
+    }
 
     .side-count {
       display: inline-flex;
@@ -605,8 +613,8 @@
       min-height: 100%;
       flex-direction: column;
       justify-content: center;
-      gap: clamp(18px, 3.2cqh, 30px);
-      padding: clamp(18px, 3cqh, 28px) clamp(24px, 4cqw, 40px) clamp(22px, 3.4cqh, 34px);
+      gap: clamp(12px, 2.2cqh, 22px);
+      padding: clamp(10px, 1.8cqh, 20px) clamp(20px, 3.2cqw, 34px) clamp(14px, 2.2cqh, 22px);
       color: #fff;
     }
 
@@ -935,7 +943,7 @@
     .hub-panel {
       display: flex;
       flex-direction: column;
-      min-height: 220px;
+      min-height: 0;
       padding: 15px 16px;
       border: 1px solid rgb(255 255 255 / .16);
       border-radius: 18px;
@@ -1620,7 +1628,21 @@
     }
     .toast-pill > span:first-child { width: 14px; height: 14px; color: #34d399; }
 
-    /* ---------- Responsive Container Queries (adapts cleanly to pane width) ---------- */
+    /* ---------- Responsive Container Queries (adapts cleanly to pane width & height) ---------- */
+    @container page (max-height: 660px) {
+      .hub { justify-content: flex-start; gap: 12px; padding: 10px 22px 14px; }
+      .hub-stage { grid-template-columns: 146px minmax(0, 1fr); gap: 20px; }
+      .hub-orb { width: 108px; height: 108px; }
+      .hub-orb-icon { width: 44px; height: 44px; }
+      .hub-run-button { width: 64px; height: 64px; font-size: 12px; }
+      .hub-headline { font-size: clamp(24px, 3.2cqw, 32px); }
+      .hub-lede { font-size: 13px; margin-bottom: 10px; }
+      .hub-feature { padding: 8px 12px; }
+      .hub-panel { padding: 14px 16px; }
+      .hub-panel-body { gap: 9px; }
+      .hub-stat { padding: 8px 10px; }
+    }
+
     @container page (max-width: 820px) {
       .hub { padding: 18px 20px 26px; justify-content: flex-start; }
       .hub-panels { grid-template-columns: 1fr; }
@@ -1659,7 +1681,6 @@
           <DeskHub />
           <VpnHub />
           <TunnelsHub />
-          <SettingsSheet />
         </main>
       </div>
     </div>
@@ -1674,20 +1695,21 @@
 
   <script client>
     const APPEARANCE_KEY = 'buddyvpn-appearance'
+    const SETTINGS_STORAGE_KEY = 'buddyvpn'
     const REGION_KEY = 'buddyvpn-region'
     const TAB_META = {
       overview: { title: 'Overview', tone: 'overview' },
       desk: { title: 'Remote Desk', tone: 'desk' },
       vpn: { title: 'VPN', tone: 'vpn' },
       tunnels: { title: 'Local Tunnels', tone: 'tunnels' },
-      settings: { title: 'Settings', tone: '' },
     }
 
     const searchParams = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams()
     const isCompact = state(searchParams.has('compact'))
-    const initialTab = ['overview', 'desk', 'vpn', 'tunnels', 'settings'].includes(searchParams.get('tab') || '')
+    const initialTab = ['overview', 'desk', 'vpn', 'tunnels'].includes(searchParams.get('tab') || '')
       ? (searchParams.get('tab') || 'overview')
       : 'overview'
+    const updateAvailable = state(false)
 
     const activeTab = state(initialTab)
     const navHistory = state([initialTab])
@@ -1964,6 +1986,48 @@
       if (typeof document !== 'undefined')
         document.documentElement.toggleAttribute('data-sidebar-collapsed', next)
     }
+    function openSettings(pane) {
+      const url = new URL('/settings', location.origin)
+      if (pane) url.searchParams.set('pane', pane)
+      const craftOpen = globalThis.craft?.window?.open
+      if (typeof craftOpen === 'function') {
+        craftOpen.call(globalThis.craft.window, {
+          name: 'settings',
+          title: 'Settings',
+          url: url.toString(),
+          width: 715,
+          height: 640,
+          minWidth: 660,
+          minHeight: 460,
+          titlebarHidden: true,
+          webWindowMaterial: true,
+          chromeControls: false,
+          persistentStorage: true,
+        }).then(() => {
+          if (pane && typeof BroadcastChannel === 'function') {
+            try {
+              const ch = new BroadcastChannel(`stx:settings-window:${SETTINGS_STORAGE_KEY}`)
+              ch.postMessage({ pane })
+              ch.close()
+            }
+            catch {}
+          }
+        }).catch(() => {
+          window.open(url.toString(), 'buddyvpn-settings', 'width=715,height=640,resizable=yes')
+        })
+        return
+      }
+      window.open(url.toString(), 'buddyvpn-settings', 'width=715,height=640,resizable=yes')
+    }
+
+    async function checkUpdateBadge() {
+      try {
+        const res = await api('/api/self-update/status')
+        updateAvailable.set(res?.state === 'available' || res?.state === 'installed')
+      }
+      catch {}
+    }
+
     function toggleProfileMenu() { profileMenuOpen.update(v => !v) }
     function closeProfileMenu() { profileMenuOpen.set(false) }
 
@@ -2516,7 +2580,7 @@
       else if (event.key === '2') { event.preventDefault(); selectTab('desk') }
       else if (event.key === '3') { event.preventDefault(); selectTab('vpn') }
       else if (event.key === '4') { event.preventDefault(); selectTab('tunnels') }
-      else if (event.key === ',') { event.preventDefault(); selectTab('settings') }
+      else if (event.key === ',') { event.preventDefault(); openSettings() }
       else if (event.key === '[') { event.preventDefault(); goBack() }
       else if (event.key === ']') { event.preventDefault(); goForward() }
     }, { target: window })
@@ -2540,6 +2604,7 @@
       refreshLocation()
       refreshDesk()
       refreshTunnels()
+      checkUpdateBadge()
 
       const pollTimer = setInterval(() => {
         refreshVpnStatus(false)
@@ -2557,10 +2622,28 @@
           pollDeskFrame()
       }, 250)
 
+      let appearanceChannel = null
+      if (typeof BroadcastChannel === 'function') {
+        try {
+          appearanceChannel = new BroadcastChannel(APPEARANCE_KEY)
+          appearanceChannel.onmessage = (ev) => {
+            const next = ev.data?.colorMode
+            if (next) applyAppearance(next === 'system' ? 'auto' : next)
+          }
+        }
+        catch {}
+      }
+      const onStorage = (ev) => {
+        if (ev.key === APPEARANCE_KEY) applyAppearance(readStoredAppearance())
+      }
+      window.addEventListener('storage', onStorage)
+
       onDestroy(() => {
         clearInterval(pollTimer)
         clearInterval(clockTimer)
         clearInterval(frameTimer)
+        window.removeEventListener('storage', onStorage)
+        if (appearanceChannel) { try { appearanceChannel.close() } catch {} }
       })
     })
   </script>

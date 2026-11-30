@@ -20,6 +20,7 @@ import { DNS_LABELS } from './dns'
 import { loginItemEnabled, setLoginItem } from './login-item'
 import { pairingUrl } from './pairing'
 import { DEFAULT_REGION, REGIONS } from './regions'
+import { selfUpdater } from './self-update'
 import { readSettings, writeSettings } from './settings'
 import { TunnelManager } from './tunnels'
 import { connect, connectionPid, connectionUptime, coordinatorHealth, disconnect, readServers } from './vpn/control'
@@ -126,14 +127,15 @@ async function body(request: Request): Promise<Record<string, unknown>> {
   }
 }
 
-let cachedStxHtml: string | null = null
+const cachedStxHtml = new Map<string, string>()
 
-async function renderAppStx(): Promise<string | null> {
-  const stxFile = path.join(viewsDir(), 'app.stx')
+async function renderViewStx(viewName: 'app' | 'settings'): Promise<string | null> {
+  const stxFile = path.join(viewsDir(), `${viewName}.stx`)
   if (!fs.existsSync(stxFile))
     return null
-  if (cachedStxHtml && process.env.BUDDYVPN_DEV_RELOAD !== '1')
-    return cachedStxHtml
+  const cached = cachedStxHtml.get(viewName)
+  if (cached && process.env.BUDDYVPN_DEV_RELOAD !== '1')
+    return cached
 
   const { loadStxConfig, renderTemplate } = await import('@stacksjs/stx')
   const packageDir = path.resolve(viewsDir(), '..')
@@ -150,20 +152,20 @@ async function renderAppStx(): Promise<string | null> {
       version,
     },
   })
-  cachedStxHtml = html
+  cachedStxHtml.set(viewName, html)
   return html
 }
 
 /** Serve an STX-compiled view or static asset from the payload, refusing path escape. */
 async function asset(pathname: string): Promise<Response> {
-  if (pathname === '/' || pathname === '/index.html') {
+  if (pathname === '/' || pathname === '/index.html' || pathname === '/settings' || pathname === '/settings.html') {
+    const viewName = pathname.startsWith('/settings') ? 'settings' : 'app'
     // In a bundled .app (`BUDDYVPN_WEB_ROOT` set), serve the precompiled
-    // STX HTML from `Contents/Resources/web/index.html`. In a source run,
-    // render `views/app.stx` through `@stacksjs/stx` directly so edits take
-    // effect without a manual rebuild.
+    // STX HTML from `Contents/Resources/web/`. In a source run, render
+    // `views/*.stx` through `@stacksjs/stx` directly.
     if (!process.env.BUDDYVPN_WEB_ROOT) {
       try {
-        const rendered = await renderAppStx()
+        const rendered = await renderViewStx(viewName)
         if (rendered) {
           return new Response(rendered, {
             headers: { 'Content-Type': 'text/html; charset=utf-8' },
@@ -171,13 +173,17 @@ async function asset(pathname: string): Promise<Response> {
         }
       }
       catch (error) {
-        console.error('[buddyvpn] failed to render views/app.stx:', error)
+        console.error(`[buddyvpn] failed to render views/${viewName}.stx:`, error)
       }
     }
   }
 
   const root = webRoot()
-  const relative = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '')
+  const relative = pathname === '/'
+    ? 'index.html'
+    : pathname === '/settings'
+      ? 'settings.html'
+      : pathname.replace(/^\/+/, '')
   const resolved = path.resolve(root, relative)
   if (resolved !== root && !resolved.startsWith(`${root}${path.sep}`))
     return new Response('Not found', { status: 404 })
@@ -260,6 +266,16 @@ export async function runAgent(): Promise<void> {
             const removed = uninstallHelper()
             return json({ ...removed, ...settingsPayload() })
           }
+
+          // ── Self-updater endpoints ─────────────────────────────────
+          case '/api/self-update/status':
+            return json({ success: true, ...(await selfUpdater.getStatus()) })
+          case '/api/self-update/check':
+            return json({ success: true, ...(await selfUpdater.check()) })
+          case '/api/self-update/install':
+            return json({ success: true, ...(await selfUpdater.downloadAndInstall()) })
+          case '/api/self-update/relaunch':
+            return json({ success: true, ...(await selfUpdater.relaunch()) })
 
           // ── Local Tunnels (ngrok-style) endpoints ──────────────────
           case '/api/tunnels':
