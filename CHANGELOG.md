@@ -1,5 +1,16 @@
 # Changelog
 
+[Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.10...v0.3.11)
+
+## 🔧 Chores
+
+- release v0.3.11 ([3237dee](https://github.com/stacksjs/localtunnels/commit/3237dee)) _(by Chris <chrisbreuer93@gmail.com>)_
+- **ui**: remove remaining WireGuard jargon and em-dash from DevTools & marketing views ([c562735](https://github.com/stacksjs/localtunnels/commit/c562735)) _(by Chris <chrisbreuer93@gmail.com>)_
+
+## Contributors
+
+- _Chris <chrisbreuer93@gmail.com>_
+
 [Compare changes](https://github.com/stacksjs/localtunnels/compare/v0.3.9...v0.3.10)
 
 ## ♻️ Code Refactoring
