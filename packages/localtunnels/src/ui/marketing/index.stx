@@ -747,7 +747,7 @@ const year = new Date().getFullYear()
       </div>
     </section>
 
-    <!-- Section Tour: Remote Desk & WireGuard VPN -->
+    <!-- Section Tour: Remote Desk & Private VPN -->
     <section class="site-container section tour-stack">
       <article id="remote-desk" class="tone-panel tour-panel" data-tone="desk">
         <div class="tour-copy">
@@ -812,7 +812,7 @@ const year = new Date().getFullYear()
               <span class="i-f7-lock-shield-fill" aria-hidden="true"></span>
               <div>
                 <strong>Fast native encryption and kill switch</strong>
-                <p>Built on the WireGuard protocol in Zig, with a tiny local helper installed once so daily connects need no password prompts.</p>
+                <p>Built on a dependency-free encrypted tunnel engine in Zig, with a tiny local helper installed once so daily connects need no password prompts.</p>
               </div>
             </div>
             <div class="glass-row">

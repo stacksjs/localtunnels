@@ -3,7 +3,7 @@ import { version as pkgVersion } from '../../../package.json'
 const appVersion = typeof version !== 'undefined' ? version : pkgVersion
 const initialSubdomain = typeof subdomain !== 'undefined' ? subdomain : 'tunnel'
 const initialTunnelUrl = typeof tunnelUrl !== 'undefined' ? tunnelUrl : ''
-const pageTitle = `${initialSubdomain} — localtunnels DevTools`
+const pageTitle = `${initialSubdomain} · localtunnels DevTools`
 </script>
 
 <!DOCTYPE html>

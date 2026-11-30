@@ -239,7 +239,7 @@ describe('TunnelServer integrated DevTools STX & /desk/ws relay', () => {
     const dtRes = await fetch(`http://127.0.0.1:${port}/devtools`, { headers: { Host: hostHeader } })
     expect(dtRes.status).toBe(200)
     const dtHtml = await dtRes.text()
-    expect(dtHtml).toContain('devtest — localtunnels DevTools')
+    expect(dtHtml).toContain('devtest · localtunnels DevTools')
     expect(dtHtml).not.toContain('{{ pageTitle }}')
 
     // 3. Stats & requests APIs
