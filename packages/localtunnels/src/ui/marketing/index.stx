@@ -627,6 +627,16 @@ const year = new Date().getFullYear()
       .tour-panel, .tour-panel-reverse { grid-template-columns: 1fr; padding: 28px; }
       .bento-2, .bento-3, .footer-inner { grid-template-columns: 1fr; }
     }
+    @media (max-width: 640px) {
+      .site-container { padding: 0 16px; }
+      .nav-actions .button-secondary { display: none; }
+      .button { height: 34px; padding: 0 13px; font-size: 12.5px; }
+      .hero-panel { padding: 26px 20px; gap: 24px; }
+      .tour-panel, .tour-panel-reverse { padding: 22px 18px; gap: 24px; }
+      .bento-card { padding: 20px; }
+      .footer-cols { grid-template-columns: 1fr 1fr; }
+      .download-cmd { flex-wrap: wrap; justify-content: center; border-radius: 14px; padding: 10px 14px; }
+    }
   </style>
 </head>
 <body>

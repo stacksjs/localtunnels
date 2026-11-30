@@ -45,13 +45,13 @@
       <p class="hub-lede" :text="vpnLede()"></p>
 
       <div class="hub-features">
-        <button type="button" class="hub-feature" @click="toggleSetting('killSwitch')">
+        <button type="button" class="hub-feature" @click="toggleSetting('allowLan')">
           <span class="hub-feature-icon" aria-hidden="true"><span class="i-f7-lock-fill"></span></span>
           <span class="hub-feature-text">
-            <span class="hub-feature-name">Kill switch</span>
-            <span class="hub-feature-desc">Blocks unprotected traffic if the VPN connection drops unexpectedly.</span>
+            <span class="hub-feature-name">Always-on kill switch</span>
+            <span class="hub-feature-desc">Blocks unprotected traffic on drop. Click to toggle local LAN access.</span>
           </span>
-          <span class="hub-feature-metric" :text="settingsState().killSwitch ? 'On' : 'Off'"></span>
+          <span class="hub-feature-metric" :text="settingsState().allowLan ? 'LAN allowed' : 'Strict'"></span>
           <span class="hub-feature-chevron i-f7-chevron-right" aria-hidden="true"></span>
         </button>
 

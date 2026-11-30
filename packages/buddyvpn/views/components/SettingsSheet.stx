@@ -45,16 +45,16 @@
       </SettingsRow>
 
       <SettingsRow
-        label="Kill switch"
-        description="Drop non-VPN outbound packets if the tunnel unexpectedly disconnects."
-        icon="i-f7-lock-fill"
+        label="Allow local network"
+        description="Reach LAN devices (printers, SSH, local servers) while the always-on kill switch is armed."
+        icon="i-f7-wifi"
         tone="orange"
-        setting="kill-switch"
+        setting="allow-lan"
       >
         <Switch
           variant="mac"
-          :checked="Boolean(settingsState().killSwitch)"
-          @change="setSetting('killSwitch', Boolean($event.detail ?? $event))"
+          :checked="Boolean(settingsState().allowLan)"
+          @change="setSetting('allowLan', Boolean($event.detail ?? $event))"
         />
       </SettingsRow>
 

@@ -62,11 +62,19 @@
             @input="tunnelHostInput.set($event.target.value)"
           />
         </label>
-        <button type="submit" class="hub-cta hub-cta-primary tunnel-launch-btn" :disabled="tunnelBusy()">
+        <button type="submit" class="tunnel-launch-btn" :disabled="tunnelBusy()">
           <span class="i-f7-bolt-fill" aria-hidden="true"></span>
           <span>Start</span>
         </button>
       </form>
+
+      <div class="tunnel-presets" aria-label="Common local ports">
+        <span class="tunnel-presets-label">Quick port:</span>
+        <button type="button" class="preset-chip" :data-active="String(tunnelPortInput()) === '3000' ? 'true' : null" @click="tunnelPortInput.set('3000')">3000</button>
+        <button type="button" class="preset-chip" :data-active="String(tunnelPortInput()) === '5173' ? 'true' : null" @click="tunnelPortInput.set('5173')">5173</button>
+        <button type="button" class="preset-chip" :data-active="String(tunnelPortInput()) === '8000' ? 'true' : null" @click="tunnelPortInput.set('8000')">8000</button>
+        <button type="button" class="preset-chip" :data-active="String(tunnelPortInput()) === '8080' ? 'true' : null" @click="tunnelPortInput.set('8080')">8080</button>
+      </div>
     </div>
   </section>
 
@@ -81,31 +89,40 @@
       <div class="hub-panel-body">
         <div class="glass-list glass-list-scroll" :show="tunnelsList().length > 0">
           <div
-            class="glass-list-row tunnel-row"
+            class="tunnel-card-row"
             :for="item in tunnelsList()"
             :key="item.id"
             :data-selected="selectedTunnelId() === item.id ? 'true' : null"
             @click="selectTunnel(item.id)"
           >
-            <span class="glass-list-icon" aria-hidden="true">
-              <span :class="item.state === 'connected' ? 'i-f7-wifi' : 'i-f7-exclamationmark-triangle-fill'"></span>
-            </span>
-            <div class="glass-list-text">
-              <span class="glass-list-name mono-num" :text="item.url || ('localhost:' + item.localPort)"></span>
-              <span class="glass-list-sub" :text="'localhost:' + item.localPort + ' · ' + item.requestCount + ' requests · ' + item.state"></span>
+            <div class="tunnel-card-top">
+              <span class="glass-list-icon" aria-hidden="true">
+                <span :class="item.state === 'connected' ? 'i-f7-wifi' : 'i-f7-exclamationmark-triangle-fill'"></span>
+              </span>
+              <span class="tunnel-card-url mono-num" :text="item.url || ('localhost:' + item.localPort)"></span>
+              <button type="button" class="glass-icon-btn" aria-label="Stop tunnel" @click.stop="stopTunnel(item.id)">
+                <span class="i-f7-xmark" aria-hidden="true"></span>
+              </button>
             </div>
-            <button type="button" class="hub-panel-link" @click.stop="copyText(item.url || '', 'Tunnel URL copied')">Copy</button>
-            <a
-              class="hub-panel-link"
-              :show="Boolean(item.url)"
-              :href="item.url ? (item.url + '/devtools') : '#'"
-              target="_blank"
-              rel="noreferrer"
-              @click.stop
-            >DevTools</a>
-            <button type="button" class="glass-icon-btn" aria-label="Stop tunnel" @click.stop="stopTunnel(item.id)">
-              <span class="i-f7-xmark" aria-hidden="true"></span>
-            </button>
+            <div class="tunnel-card-bottom">
+              <div class="tunnel-card-meta">
+                <span class="mono-num" :text="'localhost:' + item.localPort"></span>
+                <span>·</span>
+                <span :text="item.requestCount + (item.requestCount === 1 ? ' request' : ' requests')"></span>
+                <span class="tunnel-live-pill" :text="item.state === 'connected' ? 'Live' : item.state"></span>
+              </div>
+              <div class="tunnel-card-actions">
+                <button type="button" class="hub-panel-link" @click.stop="copyText(item.url || '', 'Tunnel URL copied')">Copy</button>
+                <a
+                  class="hub-panel-link"
+                  :show="Boolean(item.url)"
+                  :href="item.url ? (item.url + '/devtools') : '#'"
+                  target="_blank"
+                  rel="noreferrer"
+                  @click.stop
+                >DevTools</a>
+              </div>
+            </div>
           </div>
         </div>
 
