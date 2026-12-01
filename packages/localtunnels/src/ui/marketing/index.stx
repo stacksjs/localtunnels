@@ -13,6 +13,7 @@ const year = new Date().getFullYear()
     storageKey: 'localtunnels-marketing-appearance',
     colorMode: { key: 'colorMode', attribute: 'color-mode', default: 'system' },
   })
+  <script src="https://analyticshq.org/script.js" data-site="6821e8e1ba63e21f404bef78" defer></script>
   <style>
     @font-face {
       font-family: 'Lilex';
@@ -577,6 +578,29 @@ const year = new Date().getFullYear()
     }
 
     /* ---------- Footer (SystemCleaner MarketingFooter) ---------- */
+    .updates-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-panel);
+      box-shadow: var(--shadow-card);
+      padding: 28px 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 24px;
+      align-items: center;
+    }
+    .updates-panel h3 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .updates-panel p { margin-top: 6px; font-size: 14px; color: var(--ink-secondary); }
+    .updates-form { display: flex; gap: 10px; flex-wrap: wrap; }
+    .updates-input {
+      flex: 1 1 200px; height: 38px; padding: 0 14px; border-radius: var(--r-pill);
+      border: 1px solid var(--line-strong); background: var(--page); color: var(--ink);
+      font: inherit; font-size: 13.5px;
+    }
+    .updates-msg { margin-top: 8px; font-size: 12.5px; color: var(--ink-secondary); }
+    .updates-msg.ok { color: var(--accent); font-weight: 600; }
+    .updates-msg.err { color: #d70015; }
+
     .site-footer {
       margin-top: 68px;
       border-top: 1px solid var(--line);
@@ -625,7 +649,7 @@ const year = new Date().getFullYear()
       .hero-panel { grid-template-columns: 1fr; padding: 36px 28px; }
       .hero-shot { margin-right: 0; border-radius: 14px; border-right: 1px solid rgba(255, 255, 255, .22); }
       .tour-panel, .tour-panel-reverse { grid-template-columns: 1fr; padding: 28px; }
-      .bento-2, .bento-3, .footer-inner { grid-template-columns: 1fr; }
+      .bento-2, .bento-3, .footer-inner, .updates-panel { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
       .site-container { padding: 0 16px; }
@@ -984,6 +1008,33 @@ const year = new Date().getFullYear()
         </div>
       </div>
     </section>
+
+    <!-- CommsHQ Release Updates -->
+    <section id="updates" class="site-container section">
+      <div class="updates-panel">
+        <div>
+          <h3>Release notes for Localtunnels, VPN, and Remote Desk</h3>
+          <p>Get notified when signed macOS, iOS, and Android builds or CLI updates ship. Zero spam.</p>
+        </div>
+        <div>
+          <form class="updates-form" @submit.prevent="subscribeUpdates()">
+            <input
+              type="email"
+              required
+              autocomplete="email"
+              class="updates-input"
+              placeholder="you@domain.com"
+              :value="newsletterEmail()"
+              @input="newsletterEmail.set($event.target.value)"
+            />
+            <button type="submit" class="button button-primary" :disabled="newsletterBusy()">
+              <span :text="newsletterBusy() ? 'Subscribing...' : 'Notify Me'"></span>
+            </button>
+          </form>
+          <p class="updates-msg" :class="newsletterTone()" :show="Boolean(newsletterMsg())" :text="newsletterMsg()"></p>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -1000,10 +1051,10 @@ const year = new Date().getFullYear()
 
       <div class="footer-cols">
         <div>
-          <h3>Product</h3>
+          <h3>Apps</h3>
           <ul>
-            <li><a href="#remote-desk">Remote Desk</a></li>
-            <li><a href="#vpn">VPN</a></li>
+            <li><a href="https://desk.localtunnel.dev">Remote Desk App</a></li>
+            <li><a href="https://vpn.localtunnel.dev">VPN App</a></li>
             <li><a href="#tunnels">Local Tunnels</a></li>
             <li><a href="#compare">Compare</a></li>
           </ul>
@@ -1058,6 +1109,10 @@ const year = new Date().getFullYear()
     const cliTab = state('tunnel')
     const copiedKey = state('')
     const isDark = state(typeof document !== 'undefined' && document.documentElement.classList.contains('dark'))
+    const newsletterEmail = state('')
+    const newsletterBusy = state(false)
+    const newsletterMsg = state('')
+    const newsletterTone = state('')
     let copyTimer = null
 
     const activeCliCommand = derived(() => CLI_ITEMS[cliTab()]?.cmd || CLI_ITEMS.tunnel.cmd)
@@ -1096,6 +1151,41 @@ const year = new Date().getFullYear()
         navigator.clipboard.writeText(cmd).finally(() => flashCopied('install'))
       else
         flashCopied('install')
+    }
+
+    async function subscribeUpdates() {
+      const addr = newsletterEmail().trim()
+      if (!addr || !addr.includes('@')) {
+        newsletterTone.set('err')
+        newsletterMsg.set('Enter a valid email address.')
+        return
+      }
+      newsletterBusy.set(true)
+      newsletterMsg.set('')
+      newsletterTone.set('')
+      try {
+        const res = await fetch('https://commshq.org/forms/6ed3ddd5-952d-4dd1-94a5-e94466914750/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: addr }),
+        })
+        if (!res.ok) {
+          newsletterTone.set('err')
+          newsletterMsg.set('Could not subscribe right now. Please try again.')
+        }
+        else {
+          newsletterEmail.set('')
+          newsletterTone.set('ok')
+          newsletterMsg.set('Subscribed to Localtunnels release updates.')
+        }
+      }
+      catch {
+        newsletterTone.set('err')
+        newsletterMsg.set('Network error while subscribing. Please try again.')
+      }
+      finally {
+        newsletterBusy.set(false)
+      }
     }
   </script>
 </body>
