@@ -67,13 +67,13 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@stacksjs/stx": "0.2.978",
-    "bunfig": "^0.15.6"
+    "@stacksjs/stx": "0.2.1012",
+    "bunfig": "^0.15.21"
   },
   "devDependencies": {
-    "@stacksjs/clapp": "^0.2.0",
+    "@stacksjs/clapp": "^0.2.17",
     "@stacksjs/ts-analytics": "github:stacksjs/ts-analytics",
-    "@stacksjs/ts-cloud": "^0.7.7",
-    "better-dx": "^0.2.15"
+    "@stacksjs/ts-cloud": "^0.16.161",
+    "better-dx": "^0.2.44"
   }
 }
